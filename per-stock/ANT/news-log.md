@@ -8,3 +8,4 @@ Per CLAUDE.md §6: append every material development with date, source, and a on
 | 2026-11-19 | 424B4 (acc. 0001628280-26-074944); Fox Business, TechRepublic | First trade on Nasdaq as ANT: opened $111.50, closed $97.17 (+17.1%); largest IPO on record |
 | 2026-11-19 | 424B4 p.164, p.203 | Q3'26 revenue $16.96B (+1,127% YoY), op. loss $(567)M; run-rate revenue ~$81B at 2026-10-31; NRR ~900%; ~$900.9B compute/infra commitments ($70.7B due within 12 months) |
 | 2026-11-20 | yfinance | Day-two close $88.91 (-8.5%), ~400M shares |
+- **2026-11-30** (daily watch 2026-11-30; [CNBC](https://www.cnbc.com/2026/11/30/anthropic-delays-ai-model-pretraining-january.html)) — CEO essay: pretraining of the next model delayed until January on safety and security goals; proposes a 60–90 day legal "speed limit" on models improving their successors. Existing entry hold (to 2027-03-15) unchanged.

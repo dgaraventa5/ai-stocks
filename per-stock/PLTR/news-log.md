@@ -30,3 +30,4 @@ Per CLAUDE.md §6: append every material development with date, source, and a on
 - **2026-11-04** (daily-watch re-score) — Yahoo now on the Sep quarter: rev YoY 95.9%, EPS YoY 137.2% (operational, no rule-15 item), ROIC 28.25. Score 75.79 → 76.29, rank 11 → 10. Marked re-scored.
 
 - **2026-11-09** (weekly scan 2026-11-14, NPR) — Hired former Senator Jon Tester as an adviser ahead of a Democratic Congress; Sen. Wyden says compulsory process over the DHS contracts is on the table. No probe opened yet. Relevant to R4. Source: https://www.tpr.org/2026-11-09/palantir-hires-a-former-democratic-senator-as-it-faces-scrutiny-in-new-congress
+- **2026-11-27** (daily watch 2026-11-30; [TNW](https://thenextweb.com/news/poland-palantir-ai-software-contract)) — Poland signed a five-year Maven deal reported at about $300M (~$60M a year); Poland keeps servers, keys and data. Customer win, small against group revenue; no proposal.
