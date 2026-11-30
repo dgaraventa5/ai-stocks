@@ -1,20 +1,28 @@
 {
-  "as_of": "2026-11-20",
+  "as_of": "2026-11-25",
   "halted": false,
   "positions": 17,
   "open_orders": 0,
   "drift_flags": [
+    "AMZN",
     "ASML",
-    "AVGO",
     "EME",
+    "FIX",
+    "META",
     "MSFT",
-    "MU",
     "NVDA",
+    "NVT",
+    "PLTR",
+    "SNDK",
+    "STX",
     "TSM",
-    "VRT"
+    "VRT",
+    "WDC"
   ],
   "regen_needed": [],
   "anomaly_count": 0,
   "cap_exceeded": false,
-  "unrepaired_legs": []
+  "unrepaired_legs": [
+    "META"
+  ]
 }

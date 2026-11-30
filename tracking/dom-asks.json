@@ -41,6 +41,14 @@
     "ticker": "HIVE",
     "urgent": false
   },
+  "data_fix:NVDA:fcf-period": {
+    "kind": "data_fix",
+    "raised": "2026-11-30",
+    "source": "per-stock/NVDA/context-2026-11-30.md section 2",
+    "text": "FCF margin 35.1% mixes July-quarter FCF with October-quarter revenue; on matching periods it is 41.1-41.9%. batch_score.py:399 uses Yahoo TTM revenue unless SEC supplied the FCF. Fixing the code may affect any name whose Yahoo statements lag its print.",
+    "ticker": "NVDA",
+    "urgent": false
+  },
   "data_fix:SHAZ:capacity-mw": {
     "kind": "data_fix",
     "raised": "2026-11-21",
@@ -247,6 +255,14 @@
     "source": "tracking/scheduled-run-log.md (2026-10-27)",
     "text": "New AI-rack residual-value backstop (8-K Item 2.03, max ~$43B). The run held R3 at 4; does it change R3?",
     "ticker": "AVGO",
+    "urgent": false
+  },
+  "question:NVDA:watch-ceo-condition": {
+    "kind": "question",
+    "raised": "2026-11-30",
+    "source": "8-K 5.02 acc 0001045810-26-000090",
+    "text": "Watch exit condition 1 says 'a permanent CEO is named and has been in post through one earnings call'. Does the reinstated CEO count, so the clock runs to the ~Feb 2027 call?",
+    "ticker": "NVDA",
     "urgent": false
   },
   "question:NVT:thesis-trigger": {
