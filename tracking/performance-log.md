@@ -183,3 +183,27 @@ Model: **$10,123** (+1.23% since 2026-05-26) — 16 positions, last rebalance 20
 - Top contributors since last rebalance: CRDO +0$, EME +0$, META +0$
 - Bottom contributors since last rebalance: CRDO +0$, EME +0$, META +0$
 
+## 2026-11-30
+
+Model: **$8,163** (-18.37% since 2026-05-26) — 18 positions, last rebalance 2026-11-30 (membership: -AMZN)
+
+**Since inception (2026-05-26) — strategy paper record:**
+
+| Benchmark | Return | Model alpha |
+|---|---|---|
+| SMH | -25.40% | +7.03% |
+| QQQ | -9.68% | -8.68% |
+| Equal-weight universe (40 names) | -7.69% | -10.67% |
+
+**Since latest rebalance (2026-11-30) — current portfolio from its own start (= a real-money entry baseline):**
+
+| Benchmark | Return | Model alpha |
+|---|---|---|
+| SMH | +0.00% | -0.00% |
+| QQQ | +0.00% | -0.00% |
+| Equal-weight universe | +0.00% | -0.00% |
+| **Model** | **-0.00%** | — |
+
+- Top contributors since last rebalance: META +0$, MSFT +0$, SNDK +0$
+- Bottom contributors since last rebalance: META +0$, MSFT +0$, SNDK +0$
+

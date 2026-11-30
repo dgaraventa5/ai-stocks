@@ -1297,7 +1297,7 @@
     }
   ],
   "exit_pending": {
-    "STX": "2026-11-30",
+    "NVT": "2026-11-30",
     "ALAB": "2026-11-30"
   },
   "shadow_events": {
@@ -2077,16 +2077,16 @@
       {
         "date": "2026-11-30",
         "roster": [
-          "NVT",
-          "APH",
           "RDDT",
+          "APH",
+          "STX",
+          "NVT",
           "TER",
           "ALAB",
-          "STX",
           "APP",
-          "KEYS",
-          "POWL",
-          "KLIC"
+          "KLIC",
+          "VST",
+          "POWL"
         ]
       }
     ],
@@ -2554,21 +2554,21 @@
       {
         "date": "2026-11-30",
         "roster": [
-          "VST",
-          "LRCX",
+          "KEYS",
           "RMBS",
-          "KLAC",
+          "LRCX",
           "SNPS",
           "GEV",
           "CMI",
-          "BE",
-          "LITE",
+          "KLAC",
           "AAON",
-          "TSEM",
-          "CGNX",
           "TT",
-          "NXT",
-          "NTAP"
+          "FORM",
+          "LITE",
+          "TSEM",
+          "BE",
+          "CGNX",
+          "GLW"
         ]
       }
     ],
@@ -3779,8 +3779,8 @@
           "MU",
           "SNDK",
           "TSM",
-          "NVDA",
           "FIX",
+          "NVDA",
           "ANET",
           "MSFT",
           "CRDO",
@@ -3791,16 +3791,16 @@
           "ASML",
           "EME",
           "WDC",
-          "NVT",
-          "APH",
           "RDDT",
+          "APH",
+          "STX",
+          "NVT",
           "TER",
           "ALAB",
-          "STX",
           "APP",
-          "KEYS",
-          "POWL",
-          "KLIC"
+          "KLIC",
+          "VST",
+          "POWL"
         ]
       }
     ],
