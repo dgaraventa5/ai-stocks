@@ -11,3 +11,4 @@
 - **2026-10-17** (weekly scan, SEC EDGAR) — 8-K 2026-10-13: definitive agreement to acquire ConductorOne (agentic identity platform for people and AI agents); close expected fiscal Q4 FY2027; price not disclosed.
 
 - **2026-10-24** (weekly scan, SEC EDGAR) — 8-K 2026-10-23 (Ex.1.1/4.2): issued $2.5B senior notes (5.70% 2029 to 6.50% 2036); ~$1.0B to retire 3.50% April-2027 notes, rest general purposes.
+- **2026-11-24** (weekly scan 2026-11-30; 8-K 2.02, acc. 0001327811-26-000057) — FQ3 FY27: revenue $2.705B (+11.2%), subscription +12.8%, total backlog $27.5B (+6.1%); FY27 subscription guide raised to $9.958B; $51M restructuring in the quarter.

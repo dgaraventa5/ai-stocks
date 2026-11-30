@@ -11,3 +11,4 @@ Per CLAUDE.md §6: append every material development with date, source, and a on
 | 2026-06-18 | HPE Discover 2026 | First unified AI-networking stack post-Juniper: Marvis self-driving AI on Aruba Central, QFX switches w/ UALink (non-NVLink) interconnect; ~$450M synergy target by end-2026. |
 
 - **2026-11-18** (weekly scan 2026-11-21; 8-K Items 1.01/5.02/7.01/9.01, acc. 0001645590-26-000092) — Second amendment to the Elliott cooperation agreement: board capped at 15 until the 2027 annual meeting, then 13 until expiry; Jennifer Nason (ex-JPMorgan Global Chair of Investment Banking) appointed director.
+- **2026-11-23** (weekly scan 2026-11-30; 8-K 2.02, acc. 0001645590-26-000097) — FQ4 FY26: revenue $14.5B (+50%), GAAP EPS $1.26 (above the $1.12-1.22 guide), GAAP GM 38.0% (+450 bps YoY, -210 bps QoQ). FY27 non-GAAP EPS guide raised to $5.05-5.35.

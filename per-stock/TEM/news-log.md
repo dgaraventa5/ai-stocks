@@ -17,3 +17,4 @@ Per CLAUDE.md §6: append every material development with date, source, and a on
 
 - **2026-11-02** (weekly scan 2026-11-07, SEC EDGAR) — Q3 EX-99.1: revenue $411.5M (+23%); net loss includes $42.8M unrealized securities gains; FY26 revenue guide raised to $1.60–1.605B. Source: https://www.sec.gov/Archives/edgar/data/1717115/000119312526442619/tem-20261102.htm
 - **2026-11-16** ⚠️ (weekly scan 2026-11-21; 8-K Items 1.01/9.01, acc. 0001193125-26-466240) — AstraZeneca MSA fifth amendment: new $200M commitment over 2027–2031 (~$40M/yr target, $32M/yr minimum), extended a year if short; AZ can still terminate for convenience but owes any shortfall.
+- **2026-11-25** (weekly scan 2026-11-30; 8-K 1.01/2.03, acc. 0001193125-26-478564) — ⚠️ Ares credit agreement: $385M term loan and $115M revolver, to part-fund the Personalis acquisition.

@@ -9,3 +9,4 @@
 - **2026-10-06** -- Investor Day: Q1 and FY27 guidance reaffirmed; $10B long-term ARR target (analysts cite $8B by FY2031); several PT raises (WFC $260, Citi $245). Source: 8-K Item 7.01 2026-10-06; Stocktwits recap.
 - **2026-10-12** -- Ulrick v. Zscaler (1:26-cv-02213, S.D. Ind.), employment discrimination suit filed; routine. Source: CourtListener RECAP via litigation_check.py.
 - **2026-10-16** -- Stock $207.38, +54% over 126 trading days vs IGV +22.7%; FY27 consensus EPS up 6.8% in 90 days. Source: yfinance. Briefing: context-2026-10-16.md.
+- **2026-11-23** (weekly scan 2026-11-30; 8-Ks 1.01/7.01 and 2.02, acc. 0001193125-26-471211, 0001193125-26-470942) — ⚠️ Agreed to be acquired by CrowdStrike, all stock, about $43.9B. FQ1 FY27: revenue +20%, ARR +21%, FCF $416M, GAAP net loss $27.4M vs $11.6M a year ago; no call held.

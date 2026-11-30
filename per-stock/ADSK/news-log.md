@@ -13,3 +13,4 @@ Per CLAUDE.md §6: append every material development with date, source, and a on
 | 2026-09-04 | TIKR | Stock −8% to ~$218 on Adobe CEO-succession news reigniting AI/seat-licensing fears; no Autodesk-specific news. Jefferies initiates Buy/$300; BofA reinstates Buy/$300. |
 | 2026-09-10 | 8-K accession 0001193125-26-387877 | Issued $500M 5.050% notes due 2029 + $500M 5.650% notes due 2033 to repay the $1.0B MaintainX term loan. |
 | 2026-09-15 | AEC Magazine; Autodesk News | Autodesk University 2026: Assistant extended to Inventor/Vault, Fusion AutoTimeline/AutoAssemble, Assistant Builder, Revit MCP write preview; standalone Assistant and AI pricing deferred to 2027; no adoption figures disclosed. |
+| 2026-11-24 | weekly scan 2026-11-30, 8-K 2.02, acc. 0000769397-26-000069 | FQ3 FY27: revenue $2.16B (+17%, +14% constant currency); full-year billings and revenue midpoints raised. |
