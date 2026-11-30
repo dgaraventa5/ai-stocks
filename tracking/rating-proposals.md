@@ -524,3 +524,9 @@ _Two passes Dom approved running on 2026-11-19, results approved in the same ses
 - RIOT R1 3 → 1 (Med-High). Status: APPROVED by Dom 2026-11-19, applied
 - HUT R1 3 → 1 (Med). Status: APPROVED by Dom 2026-11-19, applied
 - CIFR R1 3 → 2 (Low-Med). Status: APPROVED by Dom 2026-11-19, applied
+
+## 2026-11-30 — NVDA — M2 Relative Strength 3 → 2  (confidence Low)
+Event: yfinance adjusted closes, 126 trading days 2026-06-01 → 2026-11-30: NVDA −31.9% vs SMH −26.1% = −5.8pp; 63 days: −30.8% vs −19.3% = −11.5pp. Source: per-stock/NVDA/context-2026-11-30.md.
+Why: Band 2 "Underperforming sector by 5-20%" fits on both the 6-month and the 3-month window. Against: the 6-month reading is 0.8pp inside the band edge and moves by several points in a session (126-day gap: +1.6pp 11-24, −0.6pp 11-25, −2.0pp 11-27), and Dom set 3 on 2026-11-25 from the 11-24 close. Waiting for a few more closes is reasonable. Low for that reason.
+Effect if approved: Total 83.81 → 83.31, tradable rank 4 → 5, ✓✓ unchanged; membership change: no. Scratch copy of the current workbook, recalc percentile mode, single change in isolation.
+Status: PROPOSED

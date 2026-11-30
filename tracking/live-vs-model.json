@@ -378,6 +378,33 @@
       "live_since_deploy_pct": -29.85,
       "model_since_deploy_pct": -23.76,
       "shortfall_since_deploy_pct": -6.09
+    },
+    {
+      "date": "2026-11-23",
+      "live_pct": -26.73,
+      "model_pct": -31.94,
+      "shortfall_pct": 5.21,
+      "live_since_deploy_pct": -26.42,
+      "model_since_deploy_pct": -34.61,
+      "shortfall_since_deploy_pct": 8.19
+    },
+    {
+      "date": "2026-11-24",
+      "live_pct": -29.46,
+      "model_pct": -31.94,
+      "shortfall_pct": 2.48,
+      "live_since_deploy_pct": -29.16,
+      "model_since_deploy_pct": -34.61,
+      "shortfall_since_deploy_pct": 5.45
+    },
+    {
+      "date": "2026-11-25",
+      "live_pct": -35.08,
+      "model_pct": -31.94,
+      "shortfall_pct": -3.14,
+      "live_since_deploy_pct": -34.81,
+      "model_since_deploy_pct": -34.61,
+      "shortfall_since_deploy_pct": -0.2
     }
   ],
   "deployment_date": "2026-08-17"

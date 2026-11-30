@@ -1248,10 +1248,57 @@
         "META": "\u2713\u2713"
       },
       "cash": 0.02
+    },
+    {
+      "date": "2026-11-30",
+      "reason": "membership: -AMZN",
+      "kind": "membership",
+      "allocations": {
+        "META": 439.2,
+        "MSFT": 439.2,
+        "SNDK": 439.2,
+        "ASML": 439.2,
+        "EME": 439.2,
+        "MU": 439.2,
+        "STX": 439.2,
+        "VRT": 439.2,
+        "AVGO": 439.2,
+        "FIX": 439.2,
+        "NVDA": 439.2,
+        "NVT": 439.2,
+        "PLTR": 439.2,
+        "TSM": 439.2,
+        "CRDO": 439.2,
+        "WDC": 439.2,
+        "ALAB": 439.2,
+        "ANET": 439.2
+      },
+      "tiers": {
+        "META": "\u2713\u2713",
+        "MSFT": "\u2713\u2713",
+        "SNDK": "\u2713\u2713\u2713",
+        "ASML": "\u2713\u2713",
+        "EME": "\u2713\u2713",
+        "MU": "\u2713\u2713\u2713",
+        "STX": "\u2713\u2713",
+        "VRT": "\u2713\u2713",
+        "AVGO": "\u2713\u2713",
+        "FIX": "\u2713\u2713",
+        "NVDA": "\u2713\u2713",
+        "NVT": "\u2713\u2713",
+        "PLTR": "\u2713\u2713",
+        "TSM": "\u2713\u2713",
+        "CRDO": "\u2713\u2713",
+        "WDC": "\u2713\u2713",
+        "ALAB": "\u2713\u2713",
+        "ANET": "\u2713\u2713"
+      },
+      "cash": -0.06
     }
   ],
   "exit_pending": {
-    "AMZN": "2026-11-20"
+    "STX": "2026-11-30",
+    "ALAB": "2026-11-30"
   },
   "shadow_events": {
     "BAND_TOP": [
@@ -1613,6 +1660,26 @@
           "ASML",
           "EME",
           "NVT"
+        ]
+      },
+      {
+        "date": "2026-11-30",
+        "roster": [
+          "MU",
+          "SNDK",
+          "TSM",
+          "NVDA",
+          "FIX",
+          "ANET",
+          "MSFT",
+          "CRDO",
+          "AVGO",
+          "PLTR",
+          "META",
+          "VRT",
+          "ASML",
+          "EME",
+          "WDC"
         ]
       }
     ],
@@ -2005,6 +2072,21 @@
           "APP",
           "APH",
           "GEV"
+        ]
+      },
+      {
+        "date": "2026-11-30",
+        "roster": [
+          "NVT",
+          "APH",
+          "RDDT",
+          "TER",
+          "ALAB",
+          "STX",
+          "APP",
+          "KEYS",
+          "POWL",
+          "KLIC"
         ]
       }
     ],
@@ -2458,6 +2540,26 @@
           "LRCX",
           "KLAC",
           "SNPS",
+          "CMI",
+          "BE",
+          "LITE",
+          "AAON",
+          "TSEM",
+          "CGNX",
+          "TT",
+          "NXT",
+          "NTAP"
+        ]
+      },
+      {
+        "date": "2026-11-30",
+        "roster": [
+          "VST",
+          "LRCX",
+          "RMBS",
+          "KLAC",
+          "SNPS",
+          "GEV",
           "CMI",
           "BE",
           "LITE",
@@ -3083,6 +3185,49 @@
           "VRT": 0.036415,
           "WDC": 0.037678
         }
+      },
+      {
+        "date": "2026-11-30",
+        "roster": [
+          "ALAB",
+          "ANET",
+          "ASML",
+          "AVGO",
+          "CRDO",
+          "EME",
+          "FIX",
+          "META",
+          "MSFT",
+          "MU",
+          "NVDA",
+          "NVT",
+          "PLTR",
+          "SNDK",
+          "STX",
+          "TSM",
+          "VRT",
+          "WDC"
+        ],
+        "weights": {
+          "ALAB": 0.030953,
+          "ANET": 0.053884,
+          "ASML": 0.069393,
+          "AVGO": 0.064445,
+          "CRDO": 0.032344,
+          "EME": 0.075924,
+          "FIX": 0.047425,
+          "META": 0.075049,
+          "MSFT": 0.12,
+          "MU": 0.040342,
+          "NVDA": 0.044906,
+          "NVT": 0.048857,
+          "PLTR": 0.069181,
+          "SNDK": 0.039721,
+          "STX": 0.040292,
+          "TSM": 0.063515,
+          "VRT": 0.042711,
+          "WDC": 0.041059
+        }
       }
     ],
     "MODEL_TOP25": [
@@ -3626,6 +3771,36 @@
           "APP",
           "APH",
           "GEV"
+        ]
+      },
+      {
+        "date": "2026-11-30",
+        "roster": [
+          "MU",
+          "SNDK",
+          "TSM",
+          "NVDA",
+          "FIX",
+          "ANET",
+          "MSFT",
+          "CRDO",
+          "AVGO",
+          "PLTR",
+          "META",
+          "VRT",
+          "ASML",
+          "EME",
+          "WDC",
+          "NVT",
+          "APH",
+          "RDDT",
+          "TER",
+          "ALAB",
+          "STX",
+          "APP",
+          "KEYS",
+          "POWL",
+          "KLIC"
         ]
       }
     ],
