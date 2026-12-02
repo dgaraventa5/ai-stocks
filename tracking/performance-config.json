@@ -1294,12 +1294,51 @@
         "ANET": "\u2713\u2713"
       },
       "cash": -0.06
+    },
+    {
+      "date": "2026-12-01",
+      "reason": "membership: -ALAB, -NVT",
+      "kind": "membership",
+      "allocations": {
+        "ANET": 533.94,
+        "FIX": 533.94,
+        "AVGO": 533.94,
+        "CRDO": 533.94,
+        "NVDA": 533.94,
+        "MSFT": 533.94,
+        "VRT": 533.94,
+        "MU": 533.94,
+        "EME": 533.94,
+        "SNDK": 533.94,
+        "META": 533.94,
+        "WDC": 533.94,
+        "PLTR": 533.94,
+        "TSM": 533.94,
+        "STX": 533.94,
+        "ASML": 533.94
+      },
+      "tiers": {
+        "ANET": "\u2713\u2713",
+        "FIX": "\u2713\u2713",
+        "AVGO": "\u2713\u2713",
+        "CRDO": "\u2713\u2713",
+        "NVDA": "\u2713\u2713",
+        "MSFT": "\u2713\u2713",
+        "VRT": "\u2713\u2713",
+        "MU": "\u2713\u2713\u2713",
+        "EME": "\u2713\u2713",
+        "SNDK": "\u2713\u2713\u2713",
+        "META": "\u2713\u2713",
+        "WDC": "\u2713\u2713",
+        "PLTR": "\u2713\u2713",
+        "TSM": "\u2713\u2713",
+        "STX": "\u2713\u2713",
+        "ASML": "\u2713\u2713"
+      },
+      "cash": 0.07
     }
   ],
-  "exit_pending": {
-    "NVT": "2026-11-30",
-    "ALAB": "2026-11-30"
-  },
+  "exit_pending": {},
   "shadow_events": {
     "BAND_TOP": [
       {
@@ -3228,6 +3267,45 @@
           "VRT": 0.042711,
           "WDC": 0.041059
         }
+      },
+      {
+        "date": "2026-12-01",
+        "roster": [
+          "ANET",
+          "ASML",
+          "AVGO",
+          "CRDO",
+          "EME",
+          "FIX",
+          "META",
+          "MSFT",
+          "MU",
+          "NVDA",
+          "PLTR",
+          "SNDK",
+          "STX",
+          "TSM",
+          "VRT",
+          "WDC"
+        ],
+        "weights": {
+          "ANET": 0.058249,
+          "ASML": 0.077874,
+          "AVGO": 0.069992,
+          "CRDO": 0.035872,
+          "EME": 0.083055,
+          "FIX": 0.051857,
+          "META": 0.082789,
+          "MSFT": 0.12,
+          "MU": 0.044679,
+          "NVDA": 0.049575,
+          "PLTR": 0.07483,
+          "SNDK": 0.04413,
+          "STX": 0.044747,
+          "TSM": 0.070105,
+          "VRT": 0.046655,
+          "WDC": 0.045591
+        }
       }
     ],
     "MODEL_TOP25": [
@@ -4346,7 +4424,7 @@
     ]
   },
   "sizing_state": {
-    "last_resize_check": "2026-11"
+    "last_resize_check": "2026-12"
   },
   "methodology_seam": {
     "date": "2026-11-20",
