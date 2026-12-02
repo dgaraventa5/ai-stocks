@@ -65,6 +65,14 @@
     "ticker": "NVDA",
     "urgent": false
   },
+  "data_fix:NVT:capitulation-nan-ps": {
+    "kind": "data_fix",
+    "raised": "2026-12-01",
+    "source": "daily watch 2026-12-01, capitulation_flag.py output",
+    "text": "capitulation_flag.py fired on ALAB and NVT with P/S = nan read as 0.0th percentile; NVT forecast fc_2026-12-01_NVT_relstr_001 was logged on that reading. Likely a missing-P/S bug in the flag, not a real trough multiple",
+    "ticker": "NVT",
+    "urgent": false
+  },
   "data_fix:SHAZ:capacity-mw": {
     "kind": "data_fix",
     "raised": "2026-11-21",
@@ -277,6 +285,14 @@
     "source": "tracking/rating-proposals.md (2026-11-14 VST D5, deferred)",
     "text": "Layer-1 D5 pass you deferred VST D5 to (CEG, NEE, TLN carry the same gap): when should it run?",
     "ticker": "",
+    "urgent": false
+  },
+  "question:ALAB:exit-no-ticket": {
+    "kind": "question",
+    "raised": "2026-12-01",
+    "source": "refresh_targets.py 2026-12-01",
+    "text": "Model exited ALAB and NVT on 2026-12-01 (exit clocks from 11-30 confirmed, ranks 21 and 19). Automatic tickets are off, so no sell is queued; ask in an attended session if you want the exits traded",
+    "ticker": "ALAB",
     "urgent": false
   },
   "question:AVGO:r3-backstop": {
