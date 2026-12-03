@@ -334,7 +334,9 @@
     "urgent": false
   },
   "question:CLSK:texas-mw": {
+    "closed": "2026-12-03",
     "kind": "question",
+    "note": "Count the Texas 585 MW; CLSK stays at 1,818 MW (Dom 2026-12-03)",
     "raised": "2026-12-02",
     "source": "CLSK 10-K FYE 2026-09-30 (acc 0001193125-26-476040) Item 2",
     "text": "CLSK's 1,818 MW includes 585 MW in Texas with signed power agreements but only a conditional ERCOT designation. Count it (current method, 1,818) or treat it as pending interconnection (1,233 MW, raising EV/MW ~47%)?",
