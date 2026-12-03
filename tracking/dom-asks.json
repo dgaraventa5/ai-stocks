@@ -44,7 +44,9 @@
     "urgent": false
   },
   "data_fix:CLSK:rev-zero": {
+    "closed": "2026-12-02",
     "kind": "data_fix",
+    "note": "Fixed 2026-12-02: sec_statements drops an exactly-zero revenue fact when the same period reports positive cost of revenue (CLSK's 10-K tagged Revenues = 0 beside M cost of revenue). CLSK Rev 3y CAGR -100 -> 79.94, score 43.8 -> 48.5. Scan of 197 names: CLSK was the only current case.",
     "raised": "2026-12-02",
     "source": "refresh_objective_inputs.py CLSK 2026-12-02 (SEC: rev_3y_cagr -100.0 replaces Yahoo 79.94)",
     "text": "Rev 3y CAGR is -100 because SEC companyfacts reads FY2026 (FYE 2026-09-30) revenue as 0.0M; Yahoo's figure is +79.9%. Likely the wrong revenue tag in sec_statements; the same bug can hit other names.",
