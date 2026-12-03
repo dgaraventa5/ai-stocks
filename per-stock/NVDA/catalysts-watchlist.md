@@ -42,3 +42,5 @@ Opened after the CEO resignation (`context-2026-11-12.md`). Run by `/special-sit
 **Open items (search each run):** Wachtell Lipton board-investigation findings · House interviews 12-01/02 and Senate Banking 12-03 · S&P CreditWatch outcome · California and Missouri AG inquiries · SEC civil probe confirmation · Kistenmacher/Vanegas suits · DOJ witness subpoena and any BIS, DOJ or SEC action naming NVIDIA (not just customers) · Megaspeed and SDNY/Supermicro probe outcomes · Beijing H200 import approval · Hu v. NVIDIA (5:26-cv-05496) complaint substance.
 
 **Exit conditions (all must hold):** a permanent CEO is named and has been in post through one earnings call; the board investigation has reported; no congressional or agency action naming NVIDIA is pending. Then Dom retires the watch (disable the `ai-stocks-nvda-watch` task) and NVDA returns to the `/rating-research` rotation.
+
+*Dom's reading of condition 1 (2026-12-02, via inbox):* the reinstated CEO (8-K 5.02, acc 0001045810-26-000090, 2026-11-22) counts as the permanent CEO. Condition 1 clears after the next earnings call (about late February 2027); conditions 2 and 3 still apply.

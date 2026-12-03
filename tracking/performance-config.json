@@ -4427,13 +4427,7 @@
     "last_resize_check": "2026-12"
   },
   "methodology_seam": {
-    "date": "2026-11-20",
-    "reason": "SEC companyfacts fallback + stand-ins instead of blanked metrics (#365)"
-  },
-  "methodology_seams_open": [
-    {
-      "date": "2026-11-19",
-      "reason": "R1 forward-backlog rubric amendment + Layer-1 D5 absolute-lens pass (Dom-approved inbox review 2026-11-19)"
-    }
-  ]
+    "date": "2026-12-02",
+    "reason": "FCF margin uses revenue over the FCF period (inbox 2026-12-02); ZS removed from Layer 10"
+  }
 }

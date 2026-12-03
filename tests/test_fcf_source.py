@@ -65,3 +65,44 @@ def test_annual_year_without_capex_is_skipped_for_an_older_complete_year():
          "Capital Expenditure": {D(2024, 12, 31): -100}}
     v, note = fs.fcf_from_statements({}, a)
     assert v == 300 and "2024-12-31" in note
+
+
+# --- revenue over the FCF's own period (2026-12-02, Dom via inbox) ---------
+# NVDA 2026-11-30: Yahoo's cash flow ended at the July quarter while
+# info.totalRevenue already included October, printing a 35.1% FCF margin
+# that is ~41% on matching quarters.
+
+REV = "Total Revenue"
+
+
+def test_revenue_sums_the_same_four_quarters_as_the_fcf():
+    q = {REV: {D(2026, 12, 31): 999, **dict(zip(Q4, [40, 30, 20, 10]))}}
+    v, note = fs.revenue_for_period(q, {}, D(2026, 9, 30), fs.QUARTERLY)
+    assert v == 100 and "2026-09-30" in note
+
+
+def test_revenue_none_when_a_matching_quarter_is_blank():
+    q = {REV: {D(2026, 9, 30): 40, D(2026, 6, 30): NAN, D(2026, 3, 31): 20,
+               D(2025, 12, 31): 10}}
+    v, note = fs.revenue_for_period(q, {}, D(2026, 9, 30), fs.QUARTERLY)
+    assert v is None and "no revenue" in note
+
+
+def test_revenue_for_an_annual_fcf_uses_that_fiscal_year():
+    a = {REV: {D(2025, 12, 31): 500, D(2024, 12, 31): 400}}
+    v, _ = fs.revenue_for_period({}, a, D(2025, 12, 31), fs.ANNUAL)
+    assert v == 500
+
+
+def test_revenue_none_without_a_period():
+    v, _ = fs.revenue_for_period({REV: {}}, {}, None, None)
+    assert v is None
+
+
+def test_revenue_allows_a_few_days_of_date_drift():
+    # 52/53-week filers: the income statement column can sit a day or two
+    # off the cash-flow column for the same quarter
+    q = {REV: {D(2026, 9, 28): 40, D(2026, 6, 29): 30, D(2026, 3, 30): 20,
+               D(2025, 12, 29): 10}}
+    v, _ = fs.revenue_for_period(q, {}, D(2026, 9, 30), fs.QUARTERLY)
+    assert v == 100

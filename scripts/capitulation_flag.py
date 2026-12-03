@@ -31,6 +31,7 @@ from __future__ import annotations
 
 import argparse
 import datetime as dt
+import math
 import sys
 from pathlib import Path
 
@@ -48,10 +49,33 @@ BASE_RATE_PROB = 0.55          # deliberately uninformed: the point is to LEARN
                                # the hit rate, not to assert one
 
 
+def _finite(x) -> bool:
+    try:
+        return x is not None and math.isfinite(float(x))
+    except (TypeError, ValueError):
+        return False
+
+
+def ps_percentile(history, current) -> float | None:
+    """Share of the name's own P/S history at or below today's, in percent.
+    None when today's P/S or the whole history is missing (2026-12-02: a NaN
+    current P/S compared false against every point and read as 0.0, firing
+    the flag on ALAB and NVT with no data)."""
+    if not _finite(current):
+        return None
+    pts = [float(v) for v in history if _finite(v)]
+    if not pts:
+        return None
+    return sum(v <= float(current) for v in pts) / len(pts) * 100
+
+
 def capitulation_decision(ps_pctile: float, yoy_current: float,
                           yoy_median: float,
                           pctile_max: float = PS_TROUGH_PCTILE_MAX) -> bool:
-    """Pure decision: trough multiple AND growth holding at/above its median."""
+    """Pure decision: trough multiple AND growth holding at/above its median.
+    Never fires on a missing input."""
+    if not all(_finite(x) for x in (ps_pctile, yoy_current, yoy_median)):
+        return False
     return bool(ps_pctile <= pctile_max and yoy_current >= yoy_median)
 
 
@@ -89,10 +113,16 @@ def capitulation_check(ticker: str) -> dict:
     px = px.loc[ttm_daily.index]
     ps_series = px * shares / ttm_daily
 
-    current_ps = ps_series.iloc[-1]
-    pctile = float((ps_series <= current_ps).mean() * 100)
+    current_ps = ps_series.iloc[-1] if len(ps_series) else None
+    pctile = ps_percentile(ps_series.tolist(), current_ps)
+    if pctile is None:
+        out["notes"].append("current P/S missing — could not check (UNCHECKED)")
+        return out
 
     yoy = (rev / rev.shift(4) - 1).dropna() * 100
+    if yoy.empty:
+        out["notes"].append("no revenue YoY history — could not check (UNCHECKED)")
+        return out
     current_yoy = float(yoy.iloc[-1])
     median_yoy = float(yoy.iloc[-12:].median())
 
