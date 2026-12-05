@@ -73,6 +73,14 @@
     "ticker": "HIVE",
     "urgent": false
   },
+  "data_fix:HUT:capacity-mw": {
+    "kind": "data_fix",
+    "raised": "2026-12-05",
+    "source": "https://www.sec.gov/Archives/edgar/data/1964789/000110465926133026/tm2630922d1_8k.htm",
+    "text": "HUT signed an 18-yr $7.2B lease on ~200 MW of energized capacity with a frontier-AI developer and is removing American Bitcoin from ~200 MW (8-K 12-01). capacity-mw.json (rule 13, Dom-only) likely needs updating.",
+    "ticker": "HUT",
+    "urgent": false
+  },
   "data_fix:NVDA:fcf-period": {
     "closed": "2026-12-02",
     "kind": "data_fix",
