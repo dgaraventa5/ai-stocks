@@ -343,6 +343,14 @@
     "ticker": "CLSK",
     "urgent": false
   },
+  "question:NVDA:icfr-material-weakness": {
+    "kind": "question",
+    "raised": "2026-12-04",
+    "source": "NT 10-Q acc 0001045810-26-000095; per-stock/NVDA/context-2026-12-04.md",
+    "text": "NT 10-Q 12-04: material weaknesses in internal control; FY2026 ICFR conclusions and PwC's ICFR opinion no longer to be relied on; 10-Q due ~12-09. R4 is already 1 (floor), so the score cannot price this. Keep holding on the model, or set a manual override?",
+    "ticker": "NVDA",
+    "urgent": true
+  },
   "question:NVDA:watch-ceo-condition": {
     "closed": "2026-12-02",
     "kind": "question",
