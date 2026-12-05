@@ -44,3 +44,5 @@ Opened after the CEO resignation (`context-2026-11-12.md`). Run by `/special-sit
 **Exit conditions (all must hold):** a permanent CEO is named and has been in post through one earnings call; the board investigation has reported; no congressional or agency action naming NVIDIA is pending. Then Dom retires the watch (disable the `ai-stocks-nvda-watch` task) and NVDA returns to the `/rating-research` rotation.
 
 *Dom's reading of condition 1 (2026-12-02, via inbox):* the reinstated CEO (8-K 5.02, acc 0001045810-26-000090, 2026-11-22) counts as the permanent CEO. Condition 1 clears after the next earnings call (about late February 2027); conditions 2 and 3 still apply.
+
+*Dom's decision on the ICFR material weaknesses (2026-12-04, via inbox):* keep holding NVDA on the model; no manual override. The NT 10-Q of 2026-12-04 (acc 0001045810-26-000095; `context-2026-12-04.md`) discloses material weaknesses in internal control, and the FY2026 ICFR conclusions and PwC's ICFR opinion are no longer to be relied on. R4 is already 1, so the score cannot price this. Watch the 10-Q, due about 2026-12-09.
