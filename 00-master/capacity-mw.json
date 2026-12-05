@@ -1,7 +1,7 @@
 {
   "_meta": {
     "definition": "secured_gross_mw = energized + committed/under-construction gross facility power, MW. Speculative pipeline and pending interconnection EXCLUDED. Where the company discloses only critical IT load, converted x1.25 and flagged in basis.",
-    "updated": "2026-11-20",
+    "updated": "2026-12-02",
     "refresh_rule": "Refresh at quarterly rescore and on earnings (rule 9 pass). Used by batch_score.py to compute EV/MW for the Layer 9 capacity cohort (rule 13).",
     "band_anchor": "AI DC replacement cost ~$9-10M per gross MW (~$11-12M per IT MW), facility+power excl. IT gear"
   },
@@ -20,10 +20,10 @@
     "confidence": "Medium"
   },
   "APLD": {
-    "secured_gross_mw": 2049,
-    "basis": "1,410 MW contracted critical IT across 5 AI Factory campuses (10-Q: 'aggregate contracted critical IT load is 1,410 MW') x1.25 = 1,762.5 gross-equiv + 286 MW legacy hosting gross (Jamestown 106 + legacy Ellendale 180, both 'operating at full capacity') = 2,048.5. Same basis as prior (contracted IT x1.25 + legacy gross). 10-Q per-campus building capacity: PF1 400 (250 live at 2026-10-01) / PF2 300 / PF3 300 / DF1 300 / DF2 210 = 1,510 MW under construction or live, i.e. ~100 MW above leased; campus of the unleased 100 MW not disclosed. EXCLUDED as speculative: Finland 'up to ~1 GW of potential power capacity'; Base Electron PPA (~1,200 MW gas plant to be developed for the PF3 expansion, terminable if no financial close by 2027-03-31); ChronoScale/Microsoft 50 MW compute deployment (compute, not APLD facility power; double-count risk). ~2.15 GW grid-connected figure (June PR) not restated in Q1 FY27 filings.",
-    "asof": "2026-08-31",
-    "source": "10-Q Q1 FY27 (period 2026-08-31) filed 2026-10-07 (acc 0001144879-26-000059), lease note + MD&A 'HPC Hosting Business' / 'Data Center Hosting Business' + subsequent events; Q1 FY27 earnings 8-K Ex-99.1 filed 2026-10-07 (acc 0001144879-26-000057)",
+    "secured_gross_mw": 2236,
+    "basis": "1,560 MW contracted critical IT across 6 AI Factory leases (Nov 2026 investor presentation: 'Contracted subtotal 1,560 MW') x1.25 = 1,950 gross-equiv + 286 MW legacy blockchain hosting gross (Jamestown ~106 + Ellendale ~180) = 2,236. Same basis as prior (contracted IT x1.25 + legacy gross). Change vs 2026-08-31: +150 MW critical IT from an 18-yr lease with a high-IG hyperscaler signed 2026-11-23 (site not disclosed, delivery 2028, subject to development milestones, utility arrangements and regulatory approvals). Per-lease: PF1 400 / PF2 200 / PF3 300 / DF1 300 / DF2 210 / new 150 = 1,560; 275 MW operating + 1,285 under construction. The press release's 'over 1.6 GW' is NOT used: it includes a 100 MW PF2 expansion the deck marks as not yet signed. EXCLUDED as speculative: PF2 100 MW expansion; ~3 GW active / >5 GW extended power pipeline; 2030 goal; Finland; Base Electron PPA; ChronoScale compute. Company '2.2 GW grid-connected peak load' is consistent but not used directly.",
+    "asof": "2026-11-25",
+    "source": "8-K filed 2026-11-24 (acc 0001493152-26-054002) Item 7.01 + Ex.99.1 (150 MW lease PR, 2026-11-23); 8-K filed 2026-11-27 (acc 0001144879-26-000069) Ex.99.1 investor presentation (contract table, power pipeline, blockchain operations slides); prior: 10-Q Q1 FY27 (acc 0001144879-26-000059)",
     "confidence": "Medium"
   },
   "IREN": {
@@ -48,10 +48,10 @@
     "confidence": "High"
   },
   "CLSK": {
-    "secured_gross_mw": 1817,
-    "basis": "total contracted gross utility power at owned/leased sites (GA/TN/MS/WY), 10-Q verbatim 'approximately 1,817 MW as of June 30, 2026' (was 1,809 at 2026-03-31). Re-confirmed as '1.8 GW under contract' at 2026-09-30 in the Sept 2026 operational update; company footnote: 'includes all contracted power capacity for wholly owned or leased sites and excludes any other non-binding arrangements' (= rule-13 secured). Sandersville AI lease (175 MW critical IT, 20-yr NNN, Meta subsidiary tenant) uses EXISTING contracted Sandersville power moved off mining, so adds no MW. Texas portfolio (up to 885 MW 'secured and planned') EXCLUDED: tenant holds only a non-binding LOI; no Texas lease 8-K through 2026-11-20. Utilized 808 MW. FY 10-K (FYE 2026-09-30) not yet filed; re-check when it lands.",
-    "asof": "2026-06-30",
-    "source": "10-Q period 2026-06-30 filed 2026-08-06 (acc 0001193125-26-338382) MD&A Overview + Note 16; CleanSpark September 2026 Operational Update (2026-10-09); 8-K 2026-09-17 (acc 0001193125-26-393758) Ex.99.1; 8-K 2026-09-25 (acc 0001193125-26-402944)",
+    "secured_gross_mw": 1818,
+    "basis": "Total contracted power capacity, FY2026 10-K: 'approximately 1,818 megawatts (\"MW\") as of September 30, 2026' (1,817 at 2026-06-30). 10-K Item 2 reconciles it: 1,015 MW at operational sites (GA/MS/TN/WY) + 585 MW Texas allocated to Data Center Infrastructure (Sealy 285 + Brazoria Ph.1 300; executed long-term power agreements; Conditional ERCOT Batch Zero Baseload designation) + 218 MW non-operational sites allocated to mining = 1,818. CORRECTION 2026-12-02: the prior basis text said Texas was excluded, but the arithmetic shows the 1,817 already included the 585 Texas MW, so the method is unchanged and only the description was wrong. DECIDED by Dom 2026-12-03 (inbox): count the Texas 585 MW (signed long-term power agreements; conditional ERCOT Batch Zero designation), so 1,818 stands; excluding it would give 1,233 MW. EXCLUDED: up to 300 additional Texas MW in approval (Brazoria Ph.2); Washington GA 500 MW study; 2.1 GW 'development platform'. Sandersville AI lease (175 MW critical IT, 20-yr NNN, commencement expected Nov 2027) uses existing Sandersville contracted power, so adds no MW. Utilized/operational 1,015 MW.",
+    "asof": "2026-09-30",
+    "source": "10-K FYE 2026-09-30 filed 2026-11-24 (acc 0001193125-26-476040) Item 1, Item 2 Properties table, MD&A Data Center Infrastructure; 8-K filed 2026-11-24 (acc 0001193125-26-475677) Ex.99.1 FY26 results PR; prior: 10-Q period 2026-06-30 (acc 0001193125-26-338382)",
     "confidence": "High"
   },
   "BTDR": {

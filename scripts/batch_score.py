@@ -164,6 +164,13 @@ def _fcf_choice(t, info: dict, sec) -> dict:
     except Exception as e:
         y_fcf, y_note, y_end, y_kind = None, f"cash-flow statement error {e}", None, None
     out = {"fcf": y_fcf, "note": y_note, "rev": None, "sec": False, "lag": None}
+    # Revenue over the FCF's own period, so FCF margin never divides one
+    # period's cash flow by a newer period's revenue (2026-12-02, Dom).
+    try:
+        out["rev"], out["rev_note"] = fcf_source.revenue_for_period(
+            _rows(t.quarterly_income_stmt), _rows(t.income_stmt), y_end, y_kind)
+    except Exception as e:
+        out["rev_note"] = f"income statement error {e}"
     if sec is None:
         return out
     mrq = _mrq_date(info)
@@ -394,9 +401,13 @@ def compute_inputs(ticker: str, t: yf.Ticker, info: dict,
     gm = info.get("grossMargins")
     if gm is not None and not _is_missing(gm):
         inp["gross_mgn"] = round(gm * 100, 2)
-    # Revenue over the same period as the FCF when SEC supplied the FCF
-    # (Yahoo's TTM revenue may already include a quarter the FCF does not).
+    # Revenue over the same period as the FCF: SEC's when SEC supplied the
+    # FCF, else the same Yahoo statement quarters (fcf_source.revenue_for_period).
+    # Yahoo's info TTM revenue may already include a quarter the FCF does not.
     rev = fc["rev"] if fc["rev"] else info.get("totalRevenue")
+    if fcf is not None and not fc["rev"] and not _is_missing(fcf):
+        gaps.append(f"FCF margin: revenue not matched to the FCF period "
+                    f"({fc.get('rev_note', 'no note')}) — used Yahoo TTM revenue")
     if fcf is not None and rev and not _is_missing(fcf) and not _is_missing(rev):
         inp["fcf_mgn"] = round(fcf / rev * 100, 2)
     ebitda = info.get("ebitda")

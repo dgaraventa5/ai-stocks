@@ -270,3 +270,52 @@ def test_fcf_detail_reports_period_and_kind():
     a = {fcf_source.OCF: {D(2025, 12, 31): 9}, "Capital Expenditure": {D(2025, 12, 31): -2}}
     v, _note, end, kind = fcf_source.fcf_detail({}, a)
     assert (v, end, kind) == (7, D(2025, 12, 31), fcf_source.ANNUAL)
+
+
+# --- a zero revenue tag beside a real cost of revenue (2026-12-02) ---------
+# CLSK's FY2026 10-K tags us-gaap:Revenues = 0 (its real revenue sits in a
+# company extension companyfacts does not carry) next to CostOfRevenue of
+# $342M. The zero became Rev 3y CAGR -100.
+
+def _fy(start, end, val):
+    return {"start": start, "end": end, "val": val, "form": "10-K", "filed": "2026-11-24"}
+
+
+def _clsk_like(rev_2026=0.0, cost_2026=342.0):
+    return _cf({
+        "Revenues": [_fy("2022-10-01", "2023-09-30", 168.0),
+                     _fy("2023-10-01", "2024-09-30", 379.0),
+                     _fy("2024-10-01", "2025-09-30", 766.0),
+                     _fy("2025-10-01", "2026-09-30", rev_2026)],
+        "CostOfRevenue": [_fy("2024-10-01", "2025-09-30", 300.0),
+                          _fy("2025-10-01", "2026-09-30", cost_2026)],
+    })
+
+
+def test_zero_revenue_with_positive_cost_of_revenue_is_dropped():
+    st, _ = ss.statements(_clsk_like(), "USD")
+    assert D(2026, 9, 30) not in st["a"]["revenue"]
+    assert st["a"]["revenue"][D(2025, 9, 30)] == 766.0
+
+
+def test_zero_revenue_does_not_reach_the_cagr():
+    st, _ = ss.statements(_clsk_like(), "USD")
+    d = ss.choose_rev_cagr(79.94, {D(2025, 9, 30): 766.0}, st)
+    assert d["use"] is False          # SEC no longer newer than Yahoo
+
+
+def test_pre_revenue_company_keeps_its_zero():
+    # no cost of revenue (OKLO-like): a zero revenue is real, not a tag error
+    st, _ = ss.statements(_cf({"Revenues": [_fy("2025-10-01", "2026-09-30", 0.0)]}), "USD")
+    assert st["a"]["revenue"][D(2026, 9, 30)] == 0.0
+
+
+def test_real_revenue_is_untouched():
+    st, _ = ss.statements(_clsk_like(rev_2026=900.0), "USD")
+    assert st["a"]["revenue"][D(2026, 9, 30)] == 900.0
+
+
+def test_negative_revenue_is_real_and_kept():
+    # PLUG 2020: -$93M net revenue after warrant charges, beside real costs
+    st, _ = ss.statements(_clsk_like(rev_2026=-93.0), "USD")
+    assert st["a"]["revenue"][D(2026, 9, 30)] == -93.0

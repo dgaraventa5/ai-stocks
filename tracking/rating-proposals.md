@@ -529,10 +529,10 @@ _Two passes Dom approved running on 2026-11-19, results approved in the same ses
 Event: yfinance adjusted closes, 126 trading days 2026-06-01 → 2026-11-30: NVDA −31.9% vs SMH −26.1% = −5.8pp; 63 days: −30.8% vs −19.3% = −11.5pp. Source: per-stock/NVDA/context-2026-11-30.md.
 Why: Band 2 "Underperforming sector by 5-20%" fits on both the 6-month and the 3-month window. Against: the 6-month reading is 0.8pp inside the band edge and moves by several points in a session (126-day gap: +1.6pp 11-24, −0.6pp 11-25, −2.0pp 11-27), and Dom set 3 on 2026-11-25 from the 11-24 close. Waiting for a few more closes is reasonable. Low for that reason.
 Effect if approved: Total 83.81 → 83.31, tradable rank 4 → 5, ✓✓ unchanged; membership change: no. Scratch copy of the current workbook, recalc percentile mode, single change in isolation.
-Status: PROPOSED
+Status: DECLINED by Dom 2026-12-02 via inbox — re-measured 2026-12-02: 126-day gap vs SMH narrowed to −0.5pp (band 3); only the 63-day window (−14.9pp) reads band 2. Keep 3.
 
 ## 2026-11-30 — MSFT — R4 Regulatory/Litigation Risk 3 → 2  (confidence Med)
 Event: Reuters 2026-11-30 (via WKZO, two unnamed sources): the European Commission is set to designate Azure a Digital Markets Act gatekeeper, final decision in the coming weeks; preliminary position issued 2026-06-25 (Commission). FTC cloud/AI probe reported ongoing with demands to at least six rivals (Bloomberg Law, Feb 2026, via search summary). Briefing: per-stock/MSFT/context-2026-11-30.md.
 Why: Band 2 'Material litigation or active regulatory investigations'. The 3 rests on a 2026-05-18 row that predates the June position. Against: not final, anonymous sourcing, no fine or finding of wrongdoing, and the FQ1 FY27 10-Q (Note 13) calls nothing material and does not mention either matter. Could wait for the Commission's decision. Litigation script skipped (privacy guard).
 Effect if approved: Total 80.42 → 79.67, rank 7 → 8; membership change: no. Computed on a scratch copy of the workbook (recalc percentile mode), single change in isolation.
-Status: PROPOSED
+Status: DECLINED by Dom 2026-12-02 via inbox — wait for the Commission's final DMA gatekeeper decision; re-propose when it lands.

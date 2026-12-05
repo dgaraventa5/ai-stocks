@@ -138,6 +138,43 @@ def _pick(gaap, tags, unit, build) -> tuple[dict, str | None]:
     return merged, tag
 
 
+COST_OF_REVENUE_TAGS = ("CostOfRevenue", "CostOfGoodsAndServicesSold",
+                        "CostOfGoodsSold", "CostOfServices")
+
+
+def _drop_zero_revenue(gaap: dict, unit: str) -> tuple[dict, list[str]]:
+    """Revenue facts minus any exactly-zero value whose period reports a positive cost
+    of revenue (2026-12-02). Sales cannot be zero while cost of sales is
+    $342M: CLSK's FY2026 10-K tagged us-gaap:Revenues = 0 beside its real
+    cost of revenue (its revenue sits in a company extension companyfacts
+    omits), and the zero became Rev 3y CAGR -100. Filtering the facts, not
+    the series, keeps the zero out of the derived Q4 (FY - 9M) as well.
+    A pre-revenue company reports no cost of revenue and keeps its zero.
+    Negative revenue is kept: it can be real (EQT 2021, derivative losses
+    inside revenue; PLUG 2020, warrant charges)."""
+    costly = {(f.get("start"), f.get("end"))
+              for t in COST_OF_REVENUE_TAGS for f in _facts(gaap, t, unit)
+              if _num(f.get("val")) > 0}
+    out, dropped = dict(gaap), []
+    for t in DURATION_TAGS["revenue"]:
+        facts = _facts(gaap, t, unit)
+        keep = [f for f in facts
+                if not (_num(f.get("val")) == 0
+                        and (f.get("start"), f.get("end")) in costly)]
+        if len(keep) != len(facts):
+            dropped += [f"{t} {f.get('start')}..{f.get('end')} = {f.get('val')}"
+                        for f in facts if f not in keep]
+            out[t] = {"units": {**(gaap[t].get("units") or {}), unit: keep}}
+    return out, dropped
+
+
+def _num(v) -> float:
+    try:
+        return float(v)
+    except (TypeError, ValueError):
+        return float("nan")
+
+
 def statements(companyfacts: dict, currency: str | None
                ) -> tuple[dict | None, str]:
     """Parse companyfacts into quarterly / annual / instant series.
@@ -148,7 +185,9 @@ def statements(companyfacts: dict, currency: str | None
     if not gaap:
         return None, "no us-gaap XBRL facts (IFRS or 6-K filer)"
     unit = currency or "USD"
-    st = {"unit": unit, "q": {}, "a": {}, "i": {}, "tag": {}}
+    gaap, dropped = _drop_zero_revenue(gaap, unit)
+    st = {"unit": unit, "q": {}, "a": {}, "i": {}, "tag": {},
+          "revenue_dropped": dropped}
     for name, tags in DURATION_TAGS.items():
         st["q"][name], st["tag"][name] = _pick(gaap, tags, unit, _quarterly)
         st["a"][name], atag = _pick(gaap, tags, unit, _annual)
@@ -263,6 +302,8 @@ def sec_rev_cagr(st: dict):
     if not rev:
         return None, ["SEC: no annual revenue"], None
     v, notes = revenue_cagr.rev_3y_cagr(rev, {})
+    notes = list(notes) + [f"SEC: ignored zero revenue beside positive cost of "
+                           f"revenue ({d})" for d in st.get("revenue_dropped") or []]
     return v, notes, max(rev)
 
 

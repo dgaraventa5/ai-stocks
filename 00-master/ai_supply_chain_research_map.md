@@ -295,7 +295,7 @@ Most foundation model labs are private (OpenAI, Anthropic, xAI, Mistral). Public
 - **CrowdStrike (CRWD)** — endpoint security using AI; protects AI infrastructure attack surface
 - **Palo Alto Networks (PANW)** — largest pure-play security platform; platformization + CyberArk (identity) + Chronosphere (observability); NGFW demand from AI-datacenter buildouts (added 2026-06-17, QQQ diff)
 - **Fortinet (FTNT)** — FortiASIC SPU + FortiOS Security Fabric; firewall refresh cycle + unified SASE (added 2026-06-17, QQQ diff)
-- **Zscaler (ZS)** — Zero Trust Exchange cloud security; AI Protect for data/AI-workload security (added 2026-06-17, QQQ diff)
+- **Zscaler (ZS)** — Zero Trust Exchange cloud security; AI Protect for data/AI-workload security (added 2026-06-17, QQQ diff) — *being acquired by CrowdStrike (all stock, 8-K 2026-11-23); removed from the Watchlist 2026-12-02*
 
 ### AI data layer
 - **MongoDB (MDB)** — document database with Atlas Vector Search for RAG / AI applications

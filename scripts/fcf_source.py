@@ -104,3 +104,34 @@ def fcf_detail(quarterly: dict, annual: dict
                          f"with capex in the quarterly statement{extra})"), d, ANNUAL
     return None, ("no statement FCF: neither four consecutive quarters nor a "
                   "fiscal year with both operating cash flow and capex"), None, None
+
+
+REVENUE = "Total Revenue"
+DATE_DRIFT_DAYS = 7     # 52/53-week filers' statement columns can differ by days
+
+
+def revenue_for_period(quarterly_income: dict, annual_income: dict,
+                       end: dt.date | None, kind: str | None
+                       ) -> tuple[float | None, str]:
+    """(revenue over the FCF's own period or None, note) — 2026-12-02.
+
+    FCF margin divided statement FCF by info.totalRevenue, which can already
+    include a quarter the cash-flow statement lacks (NVDA 2026-11-30: July-
+    quarter FCF over October-quarter revenue, 35.1% vs ~41% matched). This
+    sums the same four quarters (or takes the same fiscal year) instead.
+    """
+    if end is None or kind not in (QUARTERLY, ANNUAL):
+        return None, "no FCF period to match revenue to"
+    stmt = quarterly_income if kind == QUARTERLY else annual_income
+    rev = _clean((stmt or {}).get(REVENUE))
+    upto = sorted((d for d in rev if (d - end).days <= DATE_DRIFT_DAYS), reverse=True)
+    if kind == ANNUAL:
+        if upto and abs((upto[0] - end).days) <= DATE_DRIFT_DAYS:
+            return rev[upto[0]], f"revenue fiscal year {upto[0]}"
+        return None, f"no revenue for fiscal year {end}"
+    four = upto[:4]
+    if (len(four) == 4 and abs((four[0] - end).days) <= DATE_DRIFT_DAYS
+            and FOUR_QUARTER_SPAN_DAYS[0] <= (four[0] - four[3]).days
+            <= FOUR_QUARTER_SPAN_DAYS[1]):
+        return sum(rev[d] for d in four), f"revenue quarterly TTM to {four[0]}"
+    return None, f"no revenue for the four quarters to {end}"

@@ -75,3 +75,30 @@ def test_log_forecast_allows_new_after_resolution(tmp_path):
     again = cf.log_capitulation_forecast(
         'CRM', rows=_ROWS, path=path, today=dt.date(2026, 12, 2))
     assert again is not None and again['id'] != first['id']
+
+
+# --- missing P/S is "could not check", never a trough (2026-12-02) ---------
+# ALAB/NVT 2026-12-01: a NaN current P/S compared false against every point,
+# so the percentile read 0.0 and the flag fired on no data.
+
+NAN = float("nan")
+
+
+def test_percentile_is_none_when_current_ps_is_missing():
+    assert cf.ps_percentile([5.0, 6.0, 7.0], NAN) is None
+    assert cf.ps_percentile([5.0, 6.0, 7.0], None) is None
+
+
+def test_percentile_ignores_missing_points_in_the_history():
+    assert cf.ps_percentile([5.0, NAN, 7.0, 6.0], 6.0) == 2 / 3 * 100
+
+
+def test_percentile_is_none_on_an_empty_history():
+    assert cf.ps_percentile([NAN, NAN], 6.0) is None
+
+
+def test_decision_never_fires_on_missing_inputs():
+    assert cf.capitulation_decision(NAN, 13.3, 11.0) is False
+    assert cf.capitulation_decision(None, 13.3, 11.0) is False
+    assert cf.capitulation_decision(5.0, NAN, 11.0) is False
+    assert cf.capitulation_decision(5.0, 13.3, NAN) is False
