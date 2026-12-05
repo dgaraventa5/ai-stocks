@@ -1,1 +1,6 @@
-{}
+{
+  "ask:data_fix:HUT:capacity-mw": {
+    "page": "42db69da-11c0-8125-940b-e6ea5196992d",
+    "priority": 3
+  }
+}
