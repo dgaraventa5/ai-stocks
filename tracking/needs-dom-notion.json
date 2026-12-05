@@ -35,6 +35,10 @@
     "page": "42ab69da-11c0-813b-9710-eb7da3073343",
     "priority": 2
   },
+  "ask:question:NVDA:icfr-material-weakness": {
+    "page": "42db69da-11c0-815a-b725-cd694c91ce25",
+    "priority": 1
+  },
   "ask:question:NVDA:watch-ceo-condition": {
     "page": "428b69da-11c0-8123-bf39-c745990651fa",
     "priority": 2

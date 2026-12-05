@@ -1,5 +1,5 @@
 {
-  "as_of": "2026-12-03",
+  "as_of": "2026-12-04",
   "halted": false,
   "positions": 17,
   "open_orders": 0,
@@ -9,12 +9,15 @@
     "AVGO",
     "CRDO",
     "EME",
+    "FIX",
     "META",
     "MSFT",
     "MU",
     "NVDA",
-    "SNDK",
-    "TSM"
+    "STX",
+    "TSM",
+    "VRT",
+    "WDC"
   ],
   "regen_needed": [],
   "anomaly_count": 0,
