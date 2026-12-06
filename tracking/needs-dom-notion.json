@@ -1,6 +1,54 @@
 {
+  "ask:data_fix:FIX:expectations-ps": {
+    "page": "42eb69da-11c0-813a-90fa-ca406b00139c",
+    "priority": 2
+  },
   "ask:data_fix:HUT:capacity-mw": {
     "page": "42db69da-11c0-8125-940b-e6ea5196992d",
     "priority": 3
+  },
+  "ask:question:-:docket-check-blocked": {
+    "page": "42eb69da-11c0-8162-9b03-f681c4272377",
+    "priority": 3
+  },
+  "ask:question:FIX:r4-texas": {
+    "page": "42eb69da-11c0-818c-9cb8-c972f0e672d2",
+    "priority": 2
+  },
+  "rating:2026-12-06:KLIC:D1": {
+    "page": "42eb69da-11c0-818c-aa68-c0f816c5f6ba",
+    "priority": 2
+  },
+  "rating:2026-12-06:KLIC:D4": {
+    "page": "42eb69da-11c0-81f0-803e-dcda42903904",
+    "priority": 2
+  },
+  "rating:2026-12-06:KLIC:D5": {
+    "page": "42eb69da-11c0-81f5-8994-cc24e1105f27",
+    "priority": 2
+  },
+  "rating:2026-12-06:KLIC:M1": {
+    "page": "42eb69da-11c0-8146-a7ed-ea14af2a9da7",
+    "priority": 2
+  },
+  "rating:2026-12-06:KLIC:M2": {
+    "page": "42eb69da-11c0-814c-b0c2-c574f61fcfd3",
+    "priority": 2
+  },
+  "rating:2026-12-06:KLIC:R2": {
+    "page": "42eb69da-11c0-817e-b1e0-dc6eb3f0cf97",
+    "priority": 2
+  },
+  "rating:2026-12-06:TER:R2": {
+    "page": "42eb69da-11c0-8148-9740-d66b9bd541ba",
+    "priority": 2
+  },
+  "rating:2026-12-06:WDC:M2": {
+    "page": "42eb69da-11c0-8163-8b13-c1efe6e9a240",
+    "priority": 2
+  },
+  "rating:2026-12-06:WDC:R1": {
+    "page": "42eb69da-11c0-81df-9e9f-dd001c749ab0",
+    "priority": 2
   }
 }

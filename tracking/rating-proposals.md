@@ -536,3 +536,59 @@ Event: Reuters 2026-11-30 (via WKZO, two unnamed sources): the European Commissi
 Why: Band 2 'Material litigation or active regulatory investigations'. The 3 rests on a 2026-05-18 row that predates the June position. Against: not final, anonymous sourcing, no fine or finding of wrongdoing, and the FQ1 FY27 10-Q (Note 13) calls nothing material and does not mention either matter. Could wait for the Commission's decision. Litigation script skipped (privacy guard).
 Effect if approved: Total 80.42 → 79.67, rank 7 → 8; membership change: no. Computed on a scratch copy of the workbook (recalc percentile mode), single change in isolation.
 Status: DECLINED by Dom 2026-12-02 via inbox — wait for the Commission's final DMA gatekeeper decision; re-propose when it lands.
+
+## 2026-12-06 — KLIC — D1 AI Revenue % 4 → 3  (confidence Med)
+Event: FY2026 10-K (filed 2026-11-19), MD&A segment table: Advanced Solutions (TCB, die-attach — the direct AI line) $112.7M of $1,183M revenue = 9.5%, with an operating loss of $(38.4)M. The ball-bonder rise the 10-K credits to "AI adoption and global data center buildouts" is mainly China packaging capacity. Source: per-stock/KLIC/context-2026-12-06.md.
+Why: Band 3 "10-25%. Meaningful AI exposure but legacy/non-AI is still majority." The direct AI line is under 10%; even with part of general-semi counted as AI demand, AI-driven revenue does not reach band 4's 25-50%.
+Effect if approved: Total 72.11 → 71.11, rank 24 → 28 (tradable 23 → 26); membership change: no. Computed on a scratch copy of the workbook (recalc percentile mode), single change in isolation.
+Status: PROPOSED
+
+## 2026-12-06 — KLIC — D4 Capacity Investment 5 → 4  (confidence Low)
+Event: FY2026 10-K Liquidity: FY27 capex guided at $30-34M; Item 1 Backlog: $720M backlog, mostly cancellable "with limited or no penalties." Singapore Advanced Solutions capacity raised to ~$500M a year (Q4 call recap, Finviz).
+Why: Band 4 "Active expansion in progress. Capacity growing meaningfully YoY" (the rubric anchors most semi-equipment in this cycle at 4). Band 5 needs "Major buildout funded... customer commitments backing it", and the capex and cancellable backlog do not meet that.
+Effect if approved: Total 72.11 → 71.11, rank 24 → 28 (tradable 23 → 26); membership change: no. Scratch copy, single change in isolation.
+Status: PROPOSED
+
+## 2026-12-06 — KLIC — D5 Hyperscaler Exposure 4 → 3  (confidence Med)
+Event: FY2026 10-K Note 16: the largest customers are Chinese OSATs (Haoseng 16.1%, Huatian 13.5%); first panel-level TCB tools went to two Taiwan packaging houses (press release 2026-11-18). No hyperscaler revenue or program is disclosed.
+Why: Band 3 sits at the rubric's semi-equipment anchor (3-4). Band 4 needs a demonstrated hyperscaler anchor, which is absent; the subagent read the facts as band 2 ("Indirect exposure — selling to mid-tier customers who sell to hyperscalers"). I propose 3, not 2, because the rubric anchors semi-equipment at 3-4.
+Effect if approved: Total 72.11 → 71.11, rank 24 → 28 (tradable 23 → 26); membership change: no. Scratch copy, single change in isolation.
+Status: PROPOSED
+
+## 2026-12-06 — KLIC — M1 EPS Revisions 3 → 4  (confidence Med)
+Event: Guided quarterly non-GAAP EPS stepped up every call: $0.33 → $0.67 → $1.00 → $1.42 → $1.65. Q4 FY26 beat (revenue $410.3M vs $375M consensus; EPS $1.52 vs $1.44) and the Q1 guide was above estimates (Finviz/Earnings Whispers, 2026-11-18/19). Chartmill (2026-11-14, search snippet only): next-year EPS revisions +25.4% over 3 months.
+Why: Band 4 "Net positive revisions." The evidence could support band 5 ("Multiple upward revisions. Beat-and-raise pattern"), but no post-print revision table was verified, so I propose 4.
+Effect if approved: Total 72.11 → 72.61, rank 24 → 24 (tradable 23 → 23); membership change: no. Scratch copy, single change in isolation.
+Status: PROPOSED
+
+## 2026-12-06 — KLIC — M2 Relative Strength 5 → 2  (confidence Med)
+Event: Yahoo adjusted closes to 2026-12-04: 126 trading days, KLIC −38.2% vs SMH −22.6% = −15.6pp; 63 trading days, −25.8% vs −22.3% = −3.6pp.
+Why: Band 2 "Underperforming sector by 5-20%" on the 6-month basis used by earlier audits; the 3-month window reads band 3. Neither window supports 5 ("Outperforming sector by >20%"). Confidence is Med because the two windows disagree (2 vs 3).
+Effect if approved: Total 72.11 → 70.61, rank 24 → 29 (tradable 23 → 27); membership change: no. Scratch copy, single change in isolation.
+Status: PROPOSED
+
+## 2026-12-06 — KLIC — R2 Geographic Risk 4 → 3  (confidence Med)
+Event: FY2026 10-K Note 15 and MD&A: China destination sales $795.4M = 67.2% of revenue (55.6% the year before); China-headquartered customers 56.3%. Item 1A cites BIS export controls, including high-bandwidth memory, and falling selling prices in China.
+Why: Band 3 "Two legs. Shipment concentration PLUS China/trade-policy overhang (current or plausible restrictions)." Worst plausible shock: US–China export or tariff escalation affecting ~56-67% of revenue. Band 4 requires no material China/policy overhang. KLIC was already on the R2 review list (rubric-calibration-notes.md).
+Effect if approved: Total 72.11 → 71.36, rank 24 → 25 (tradable 23 → 24); membership change: no. Scratch copy, single change in isolation.
+All six KLIC proposals together: Total 72.11 → 67.36, rank 24 → 54 (tradable 23 → 50); membership change: no (not held).
+Status: PROPOSED
+
+## 2026-12-06 — TER — R2 Geographic Risk 4 → 3  (confidence Med)
+Event: Q3 2026 10-Q (acc. 0001193125-26-441091) MD&A revenue by customer site: Korea 32%, China 21%, Taiwan 14% (China 11% in Q1, 15% for nine months). The 10-Q says trade compliance "has limited our ability to compete in certain regions." The MATCH Act (tool servicing restrictions) is pending; its passage is not confirmed.
+Why: Band 3 "Two legs. Shipment concentration PLUS China/trade-policy overhang (current or plausible restrictions)." Worst plausible shock: a China tool-and-service ban hitting ~21% of quarterly revenue. The anchor that put TER at 4 ("limited China overhang") was written when China was 11%. Source: per-stock/TER/context-2026-12-06.md.
+Effect if approved: Total 72.89 → 72.14, rank 23 → 23 (tradable 22 → 22); membership change: no. Scratch copy, single change in isolation.
+Status: PROPOSED
+
+## 2026-12-06 — WDC — M2 Relative Strength 1 → 2  (confidence High)
+Event: Yahoo adjusted closes to 2026-12-04: 126 trading days, WDC −38.3% vs SMH −22.6% = −15.6pp; 63 trading days, −32.4% vs −22.3% = −10.2pp.
+Why: Band 2 "Underperforming sector by 5-20%" on both windows. Band 1 needs lagging by >20%. The semis benchmark itself fell sharply, so the stock's ~65% fall from its June peak is mostly sector-wide (11-05 election-day chip selloff; per-stock/WDC/context-2026-12-06.md).
+Effect if approved: Total 74.44 → 74.94, rank 16 → 16 (tradable 15 → 15); membership change: no. Scratch copy, single change in isolation.
+Status: PROPOSED
+
+## 2026-12-06 — WDC — R1 Customer Concentration 3 → 4  (confidence Med)
+Event: FQ1 FY27 10-Q (acc. 0001628280-26-066933) now counts sales to the end customer rather than the distributor: top customer 14%, second 13%, top 10 = 64%. The same quarter last year, restated: top customer 16%, top 10 = 73%.
+Why: Band 4 "Top customer 15-25%. Manageable concentration." The 3 rested on 71-73% top-10 concentration under the old count; band 3 needs a top customer at 25-40%, which no figure supports. This quarter alone (14%) would read band 5 ("No customer >15%"); I propose 4 because the restated prior year is 16% and the top two together are 27%.
+Effect if approved: Total 74.44 → 75.19, rank 16 → 16 (tradable 15 → 15); membership change: no. Scratch copy, single change in isolation.
+Both WDC proposals together: Total 74.44 → 75.69, rank 16 → 14 (tradable 15 → 14); membership change: no (already held).
+Status: PROPOSED
