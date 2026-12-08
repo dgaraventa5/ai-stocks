@@ -1,10 +1,9 @@
 {
-  "as_of": "2026-12-07",
+  "as_of": "2026-12-08",
   "halted": false,
   "positions": 17,
-  "open_orders": 1,
+  "open_orders": 0,
   "drift_flags": [
-    "ANET",
     "ASML",
     "AVGO",
     "CRDO",
@@ -14,12 +13,10 @@
     "MSFT",
     "MU",
     "NVDA",
-    "PLTR",
     "SNDK",
     "STX",
     "TSM",
-    "VRT",
-    "WDC"
+    "VRT"
   ],
   "regen_needed": [],
   "anomaly_count": 0,
