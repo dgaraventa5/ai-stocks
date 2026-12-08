@@ -1338,7 +1338,9 @@
       "cash": 0.07
     }
   ],
-  "exit_pending": {},
+  "exit_pending": {
+    "STX": "2026-12-05"
+  },
   "shadow_events": {
     "BAND_TOP": [
       {
@@ -2127,6 +2129,21 @@
           "VST",
           "POWL"
         ]
+      },
+      {
+        "date": "2026-12-05",
+        "roster": [
+          "APH",
+          "ALAB",
+          "APP",
+          "STX",
+          "RDDT",
+          "NVT",
+          "TER",
+          "KLIC",
+          "VST",
+          "LRCX"
+        ]
       }
     ],
     "BAND_TAIL": [
@@ -2608,6 +2625,26 @@
           "BE",
           "CGNX",
           "GLW"
+        ]
+      },
+      {
+        "date": "2026-12-05",
+        "roster": [
+          "POWL",
+          "SNPS",
+          "RMBS",
+          "KLAC",
+          "KEYS",
+          "NTAP",
+          "CMI",
+          "GEV",
+          "AAON",
+          "FORM",
+          "TSEM",
+          "CGNX",
+          "LITE",
+          "ORCL",
+          "NXT"
         ]
       }
     ],
@@ -3880,6 +3917,36 @@
           "VST",
           "POWL"
         ]
+      },
+      {
+        "date": "2026-12-05",
+        "roster": [
+          "MU",
+          "NVDA",
+          "SNDK",
+          "TSM",
+          "FIX",
+          "CRDO",
+          "ANET",
+          "MSFT",
+          "AVGO",
+          "META",
+          "PLTR",
+          "VRT",
+          "ASML",
+          "EME",
+          "WDC",
+          "APH",
+          "ALAB",
+          "APP",
+          "STX",
+          "RDDT",
+          "NVT",
+          "TER",
+          "KLIC",
+          "VST",
+          "LRCX"
+        ]
       }
     ],
     "VQR70_TOP15": [
@@ -4419,6 +4486,36 @@
           "GOOGL",
           "CAMT",
           "FORM"
+        ]
+      },
+      {
+        "date": "2026-12-05",
+        "roster": [
+          "MU",
+          "FIX",
+          "CRDO",
+          "MSFT",
+          "EME",
+          "TSM",
+          "NVDA",
+          "VRT",
+          "META",
+          "ASML",
+          "TER",
+          "VST",
+          "WDC",
+          "AVGO",
+          "ANET",
+          "KLIC",
+          "NVT",
+          "STX",
+          "GEV",
+          "GOOGL",
+          "CAMT",
+          "FORM",
+          "TT",
+          "PLTR",
+          "ORCL"
         ]
       }
     ]

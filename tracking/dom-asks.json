@@ -63,6 +63,14 @@
     "ticker": "CRWV",
     "urgent": false
   },
+  "data_fix:FIX:expectations-ps": {
+    "kind": "data_fix",
+    "raised": "2026-12-06",
+    "source": "rating-research 2026-12-06; per-stock/FIX/context-2026-12-06.md",
+    "text": "The expectations and capitulation flags print FIX P/S 7.85 (71.6th pctile), but the Watchlist P/S is 3.30 and a check by hand gives ~3.0-3.4x; the SEC-companyfacts TTM revenue denominator looks ~2.3x too small, so the percentile may be wrong too",
+    "ticker": "FIX",
+    "urgent": false
+  },
   "data_fix:HIVE:capacity-mw": {
     "closed": "2026-11-19",
     "kind": "data_fix",
@@ -71,6 +79,14 @@
     "source": "tracking/weekly-news-scan-2026-11-14.md (Needs Dom)",
     "text": "capacity-mw.json needs a refresh (rule 13); runs may not edit it.",
     "ticker": "HIVE",
+    "urgent": false
+  },
+  "data_fix:HUT:capacity-mw": {
+    "kind": "data_fix",
+    "raised": "2026-12-05",
+    "source": "https://www.sec.gov/Archives/edgar/data/1964789/000110465926133026/tm2630922d1_8k.htm",
+    "text": "HUT signed an 18-yr $7.2B lease on ~200 MW of energized capacity with a frontier-AI developer and is removing American Bitcoin from ~200 MW (8-K 12-01). capacity-mw.json (rule 13, Dom-only) likely needs updating.",
+    "ticker": "HUT",
     "urgent": false
   },
   "data_fix:NVDA:fcf-period": {
@@ -293,6 +309,14 @@
     "ticker": "LITE",
     "urgent": false
   },
+  "question:-:docket-check-blocked": {
+    "kind": "question",
+    "raised": "2026-12-06",
+    "source": "rating-research 2026-12-06",
+    "text": "The court-docket check (refresh-context step 2d) has a personal contact hardcoded in its User-Agent, so the privacy guard blocks it in every unattended run. It was skipped for KLIC/TER/WDC/FIX today (web search used instead). Fix: read the contact from an environment variable or use a generic client name",
+    "ticker": "",
+    "urgent": false
+  },
   "question:-:heartbeat": {
     "closed": "2026-12-02",
     "kind": "question",
@@ -341,6 +365,14 @@
     "source": "CLSK 10-K FYE 2026-09-30 (acc 0001193125-26-476040) Item 2",
     "text": "CLSK's 1,818 MW includes 585 MW in Texas with signed power agreements but only a conditional ERCOT designation. Count it (current method, 1,818) or treat it as pending interconnection (1,233 MW, raising EV/MW ~47%)?",
     "ticker": "CLSK",
+    "urgent": false
+  },
+  "question:FIX:r4-texas": {
+    "kind": "question",
+    "raised": "2026-12-06",
+    "source": "per-stock/FIX/context-2026-12-06.md; Q3 10-Q acc. 0001104659-26-118159",
+    "text": "R4 holds at 4 under the rubric (routine litigation only), but Texas governor-elect Hinojosa pledged a data-center approval moratorium (takes office 2027-01-19), and Texas drove ~$3.0B of Q3's $3.67B same-store backlog increase. The rubric's R4 bands are litigation-shaped, so a policy threat has no clear band. Should prospective state policy move R4?",
+    "ticker": "FIX",
     "urgent": false
   },
   "question:NVDA:icfr-material-weakness": {
