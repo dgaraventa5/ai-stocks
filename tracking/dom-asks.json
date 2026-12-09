@@ -415,6 +415,14 @@
     "ticker": "ORCL",
     "urgent": false
   },
+  "question:STX:exit-ticket-2026-12-09": {
+    "kind": "question",
+    "raised": "2026-12-09",
+    "source": "refresh_targets.py 2026-12-09 model event",
+    "text": "Model exited STX 2026-12-09 (rank 19, clock since 12-05). Auto tickets are off, so no sell ticket was written; the live account still holds it until you generate a manual ticket.",
+    "ticker": "STX",
+    "urgent": false
+  },
   "question:VST:texas-pledge": {
     "closed": "2026-11-19",
     "kind": "question",
