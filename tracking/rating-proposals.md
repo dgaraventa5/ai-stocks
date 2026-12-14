@@ -652,3 +652,9 @@ Event: Insider sales over the last 12 months are nearly all 10b5-1 plan or tax s
 Why: Band 3 "Routine selling... No discretionary buying." The rubric treats plan sales as routine regardless of size.
 Effect if approved: Total 73.70 → 74.20, rank 19 → 17 (tradable 17 → 16); membership change: no. Both ALAB proposals together: Total 73.70 → 73.45, tradable rank 17 → 17; membership change: no. Computed on a scratch copy of the workbook (recalc percentile mode), single change in isolation.
 Status: PROPOSED
+
+## 2026-12-14 — NVDA — M2 Relative Strength 3 → 2  (confidence Med-High)
+Event: Yahoo adjusted closes to 2026-12-11: 126 trading days, NVDA vs SMH = −6.6pp; 63 days, −18.3pp. Briefing: per-stock/NVDA/context-2026-12-14.md.
+Why: Band 2 "Underperforming sector by 5-20%" fits both windows. Dom declined the same move on 2026-12-02 because the 6-month gap had narrowed to −0.5pp; it has since been in band 2 on all seven closes from 12-03 to 12-11 (−5.7pp to −9.9pp). Against: the 6-month gap is only 1.6pp inside the band edge.
+Effect if approved: Total 85.17 → 84.67, rank 2 → 2 (tradable 2 → 2); tier ✓✓✓ → ✓✓ (equal-weight sizing, so no weight change); membership change: no. Computed on a scratch copy of the workbook (recalc percentile mode), single change in isolation.
+Status: PROPOSED
