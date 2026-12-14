@@ -123,6 +123,15 @@ def test_a_quarter_with_only_eps_does_not_count(monkeypatch):
     assert ic._statement_quarter("INTC") == D(2026, 6, 30)
 
 
+def test_operating_revenue_counts_when_total_revenue_is_gone(monkeypatch):
+    # Yahoo dropped "Total Revenue" for every ticker on 2026-12-13
+    pd = pytest.importorskip("pandas")
+    frame = pd.DataFrame({pd.Timestamp("2026-09-30"): [100.0]},
+                         index=["Operating Revenue"])
+    _yahoo(monkeypatch, frame)
+    assert ic._statement_quarter("AAA") == D(2026, 9, 30)
+
+
 def test_no_revenue_row_or_empty_frame_is_a_failure(monkeypatch):
     pd = pytest.importorskip("pandas")
     _yahoo(monkeypatch, pd.DataFrame())

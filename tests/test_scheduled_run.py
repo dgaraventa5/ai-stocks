@@ -205,12 +205,29 @@ elif a[:2] == ["pr", "create"]:
     save()
 elif a[:2] == ["pr", "checks"]:
     print("test\t" + st["ci"] + "\t1m\thttps://ci")
+elif a[:2] == ["pr", "view"]:
+    pr = next(p for p in st["prs"] if p["number"] == int(a[2]))
+    print(json.dumps({{"state": pr["state"], "mergeStateStatus":
+                      "BEHIND" if st.get("behind") else "CLEAN"}}))
+elif a[:2] == ["pr", "update-branch"]:
+    if st.get("conflict"):
+        sys.exit("Cannot update PR branch due to conflicts")
+    st["behind"] = max(0, st["behind"] - 1)
+    st["updates"] = st.get("updates", 0) + 1
+    st["ci"] = st.get("ci_after_update", st["ci"])
+    save()
 elif a[:2] == ["pr", "merge"]:
+    if st.get("behind"):
+        sys.exit("X Pull request is not mergeable: the head branch is not "
+                 "up to date with the base branch.")
     pr = next(p for p in st["prs"] if p["number"] == int(a[2]))
     subprocess.run(["git", "--git-dir", st["bare"], "update-ref",
                     "refs/heads/main", "refs/heads/" + pr["head"]], check=True)
     pr["state"] = "MERGED"
     save()
+    if st.get("local_git_fails"):
+        sys.exit("failed to run git: error: Your local changes to the following "
+                 "files would be overwritten by checkout")
 else:
     sys.exit("fake gh: unsupported " + " ".join(a))
 '''
@@ -318,3 +335,64 @@ def test_held_land_opens_a_draft_that_recovery_refuses(tmp_path, monkeypatch, ca
     assert json.loads(state.read_text())["prs"][0]["isDraft"] is True
     _, problems = sr.recover_stranded()
     assert "held" in problems[0]
+
+
+# --- main moved on while a run was stranded (2026-12-09 to 12-13, PR #456) ---
+
+def _set(state, **kw):
+    state.write_text(json.dumps({**json.loads(state.read_text()), **kw}))
+
+
+def _open_run_pr():
+    return [{"number": 456, "head": BR, "state": "OPEN", "isDraft": False}]
+
+
+def test_recovery_updates_a_branch_that_is_behind_main(tmp_path, monkeypatch):
+    _, work, state = _stranded_checkout(tmp_path, monkeypatch, prs=_open_run_pr(),
+                                        pushed=True)
+    _set(state, behind=2)                    # main moves again during the CI wait
+    done, problems = sr.recover_stranded()
+    assert problems == [], problems
+    st = json.loads(state.read_text())
+    assert st["updates"] == 2 and st["prs"][0]["state"] == "MERGED"
+    assert _git(work, "rev-parse", "--abbrev-ref", "HEAD") == "main"
+    assert "11-06" in (work / "tracking" / "live-status.json").read_text()
+
+
+def test_an_updated_branch_must_pass_ci_again(tmp_path, monkeypatch):
+    _, work, state = _stranded_checkout(tmp_path, monkeypatch, prs=_open_run_pr(),
+                                        pushed=True)
+    _set(state, behind=1, ci_after_update="fail")
+    _, problems = sr.recover_stranded()
+    assert "CI failed" in problems[0]
+    assert json.loads(state.read_text())["prs"][0]["state"] == "OPEN"
+
+
+def test_a_conflicting_branch_is_left_for_a_person(tmp_path, monkeypatch):
+    _, work, state = _stranded_checkout(tmp_path, monkeypatch, prs=_open_run_pr(),
+                                        pushed=True)
+    _set(state, behind=1, conflict=True)
+    _, problems = sr.recover_stranded()
+    assert "could not update" in problems[0] and "conflicts" in problems[0]
+    assert json.loads(state.read_text())["prs"][0]["state"] == "OPEN"
+
+
+def test_updating_stops_when_main_never_holds_still(tmp_path, monkeypatch):
+    _, work, state = _stranded_checkout(tmp_path, monkeypatch, prs=_open_run_pr(),
+                                        pushed=True)
+    _set(state, behind=99)
+    _, problems = sr.recover_stranded()
+    assert "still behind" in problems[0]
+    assert json.loads(state.read_text())["updates"] == sr.MAX_BRANCH_UPDATES
+
+
+def test_a_merge_that_landed_before_gh_failed_locally_counts(tmp_path, monkeypatch):
+    # gh merges on GitHub, then switches branches locally, and that second
+    # step trips over the reconciliation files. The PR is merged all the same.
+    _, work, state = _stranded_checkout(tmp_path, monkeypatch, prs=_open_run_pr(),
+                                        pushed=True)
+    _set(state, local_git_fails=True)
+    done, problems = sr.recover_stranded()
+    assert problems == [] and done[0] == "merged #456"
+    assert _git(work, "rev-parse", "--abbrev-ref", "HEAD") == "main"
+    assert "11-06" in (work / "tracking" / "live-status.json").read_text()

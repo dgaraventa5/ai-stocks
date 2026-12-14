@@ -342,6 +342,30 @@ def test_refresh_isolates_per_ticker_fetch_error(tmp_path):
     assert any("BAD" in f and "fetch error" in f.lower() for f in rep["flags"])
 
 
+def test_a_missing_revenue_row_prints_one_summary_flag(tmp_path):
+    # Yahoo dropped "Total Revenue" for every ticker on 2026-12-13
+    wb = Workbook()
+    ws = wb.active
+    ws.title = "Watchlist"
+    ws.append(["Ticker", "Company", "Layer", "Last Updated"] + [None] * 34)
+    for t in ("AAA", "BBB", "CCC"):
+        ws.append([t, t, "06 Silicon", "2026-01-01"] + [None] * 34)
+    sp = tmp_path / "scoring.xlsx"
+    wb.save(sp)
+
+    def fetch(ticker, layer):
+        info = {"financialCurrency": "USD"}
+        if ticker != "CCC":
+            info["_rev_row"] = "REVENUE ROW: used 'Operating Revenue'"
+        return info, {k: 10.0 for k in roi.OBJ_COLS}
+
+    rep = roi.refresh(["AAA", "BBB", "CCC"], dry_run=True, scoring_path=sp,
+                      fetcher=fetch, dma_fetcher=lambda t: 70.0,
+                      today=dt.date(2026, 12, 13))
+    hits = [f for f in rep["flags"] if f.startswith("REVENUE ROW")]
+    assert len(hits) == 1 and "2 of 3 names (AAA, BBB)" in hits[0]
+
+
 def test_module_imports_without_yfinance():
     # The site deploy runs `pytest tests` with ONLY openpyxl+pytest installed
     # (no yfinance). This module must import cleanly there — yfinance/batch_score

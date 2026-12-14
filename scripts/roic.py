@@ -50,6 +50,8 @@ merely bad (a near-zero denominator is what produced CRWD's -1263%).
 """
 from __future__ import annotations
 
+from fcf_source import REVENUE_ROWS
+
 # Effective-tax-rate clamp. A loss-making quarter, a valuation-allowance release
 # or a one-off repatriation charge can make the raw rate negative or >100%,
 # which would flip or explode NOPAT. The floor is 0, NOT 10%: genuinely low
@@ -246,7 +248,7 @@ def _financial_template_roic(inc, bs, rate, flags):
     Gated on the operating line being absent altogether, so a normal company
     with a missing quarter never lands here.
     """
-    rev = _ttm(inc, ("Total Revenue",))
+    rev = _ttm(inc, REVENUE_ROWS)
     exp = _ttm(inc, ("Total Expenses",))
     if rev is not None and exp is not None:
         op, basis = rev - exp, "revenue - total expenses"

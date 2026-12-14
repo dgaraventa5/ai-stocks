@@ -177,6 +177,7 @@ def run_log_line(lock: dict | None, text: str) -> str | None:
 HOLD_TRAILER = "Scheduled-run: hold"   # a run that chose not to merge (test failure)
 PUSH_TIMEOUT = 300
 PUSH_RETRY_DELAYS = (15, 60)
+MAX_BRANCH_UPDATES = 3      # times one merge may re-sync a branch with main
 
 
 def land_action(staged: list[str], ahead: int) -> str:
@@ -501,15 +502,53 @@ def _wait_ci(pr: int) -> str:
         time.sleep(10)
 
 
+def _pr_status(pr: int) -> dict:
+    """{'state': OPEN|MERGED|CLOSED, 'mergeStateStatus': BEHIND|CLEAN|...}."""
+    rc, out = _run(["gh", "pr", "view", str(pr), "--json",
+                    "state,mergeStateStatus"])
+    try:
+        return json.loads(out) if rc == 0 else {}
+    except ValueError:
+        return {}
+
+
+def _try_merge(pr: int) -> tuple[int, str]:
+    """One squash-merge attempt. gh merges on GitHub first and only then
+    switches branches locally; that second step can fail on the reconciliation
+    files although the PR is merged, so GitHub's state decides."""
+    rc, out = _run(["gh", "pr", "merge", str(pr), "--squash",
+                    "--delete-branch"], timeout=180)
+    if rc and _pr_status(pr).get("state") == "MERGED":
+        return 0, out
+    return rc, out
+
+
 def _merge_pr(pr: int) -> str:
-    """Squash-merge once CI passes. Returns a problem, or '' on success."""
-    state = _wait_ci(pr)
-    if state == "fail":
-        return f"CI failed on PR #{pr} — left open"
-    if state != "pass":
-        return f"CI did not finish on PR #{pr} — left open"
-    rc, out = retry(lambda: _run(["gh", "pr", "merge", str(pr), "--squash",
-                                  "--delete-branch"], timeout=180))
+    """Squash-merge once CI passes. Returns a problem, or '' on success.
+
+    main requires an up-to-date branch, and the daily series PR moves main
+    several times a day. A branch that fell behind is updated from main and
+    must pass CI again before it merges (2026-12-13: PR #456 sat unmerged for
+    four days and blocked every scheduled run). A conflict is left for a person.
+    """
+    updates = 0
+    while True:
+        state = _wait_ci(pr)
+        if state == "fail":
+            return f"CI failed on PR #{pr} — left open"
+        if state != "pass":
+            return f"CI did not finish on PR #{pr} — left open"
+        if _pr_status(pr).get("mergeStateStatus") != "BEHIND":
+            break
+        if updates >= MAX_BRANCH_UPDATES:
+            return (f"PR #{pr} still behind main after {updates} updates "
+                    "— left open")
+        rc, out = _run(["gh", "pr", "update-branch", str(pr)], timeout=120)
+        if rc:
+            return f"could not update PR #{pr} from main: {out[:160]}"
+        updates += 1
+        time.sleep(15)      # let GitHub register the new head's checks
+    rc, out = retry(lambda: _try_merge(pr))
     return f"merge failed: {out[:160]}" if rc else ""
 
 

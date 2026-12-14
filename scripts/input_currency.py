@@ -23,6 +23,7 @@ import sys
 import time
 
 import scheduled_run as sr
+from fcf_source import REVENUE_ROWS
 
 NEWER_QUARTER_DAYS = 100    # a next-quarter print needs 91 days plus closing the books
                             # (10+); slow Q4 prints land up to ~90 days out
@@ -58,8 +59,11 @@ def _statement_quarter(ticker):
     before the statements fill in, so a column alone proves nothing."""
     import yfinance as yf                                # lazy (CI minimal-env)
     try:
-        revenue = yf.Ticker(ticker).quarterly_income_stmt.loc["Total Revenue"].dropna()
-        return max(revenue.index).date() if len(revenue) else FAILED
+        stmt = yf.Ticker(ticker).quarterly_income_stmt
+        for name in REVENUE_ROWS:
+            if name in stmt.index and len(stmt.loc[name].dropna()):
+                return max(stmt.loc[name].dropna().index).date()
+        return FAILED
     except Exception:                                    # noqa: BLE001
         return FAILED
     finally:

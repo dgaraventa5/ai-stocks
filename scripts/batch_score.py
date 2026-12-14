@@ -272,7 +272,7 @@ def compute_inputs(ticker: str, t: yf.Ticker, info: dict,
         inp["roic"], _rflags = statement_roic(t)
         if sec is not None:
             y_end = _newest_with_data(t.quarterly_income_stmt,
-                                      ("Operating Income", "EBIT", "Total Revenue"))
+                                      ("Operating Income", "EBIT", *fcf_source.REVENUE_ROWS))
             behind = sec_statements.lagging(y_end, mrq)
             st = sec.get() if (inp["roic"] is None or behind) else None
             d = sec_statements.choose_roic(inp["roic"], y_end, st) if st else None
@@ -440,29 +440,31 @@ def compute_inputs(ticker: str, t: yf.Ticker, info: dict,
 
     # ----- Growth -----
     try:
-        is_a = t.income_stmt
-        if is_a is not None and not is_a.empty and "Total Revenue" in is_a.index:
+        rev_name, _ = fcf_source.revenue_row(_rows(t.income_stmt))
+        if rev_name:
+            if rev_name != fcf_source.REVENUE:
+                gaps.append(f"REVENUE ROW: Yahoo has no 'Total Revenue'; used '{rev_name}'")
             # Years by date, not position; a blank newest fiscal year (Yahoo
             # placeholder before the 10-K) is filled from TTM only when the
             # TTM ends at that year end (revenue_cagr.py, 2026-11-19 AMAT fix).
-            rev_row = is_a.loc["Total Revenue"]
+            rev_row = t.income_stmt.loc[rev_name]
             cagr, cagr_gaps = revenue_cagr.rev_3y_cagr(
                 {k: rev_row[k] for k in rev_row.index}, info)
             gaps.extend(cagr_gaps)
             if cagr is not None:
                 inp["rev_3y_cagr"] = cagr
         else:
-            gaps.append("Rev 3y CAGR: income statement missing or no Total Revenue row")
+            gaps.append("Rev 3y CAGR: income statement missing or no revenue row")
     except Exception as e:
         gaps.append(f"Rev 3y CAGR: error {e}")
     # SEC: a 10-K Yahoo has not loaded yet (or no Yahoo figure at all).
     if sec is not None:
         try:
-            ra = t.income_stmt.loc["Total Revenue"]
+            ra = t.income_stmt.loc[fcf_source.revenue_row(_rows(t.income_stmt))[0]]
             y_rev = {k: ra[k] for k in ra.index}
         except Exception:
             y_rev = {}
-        y_fy = _newest_with_data(getattr(t, "income_stmt", None), ("Total Revenue",))
+        y_fy = _newest_with_data(getattr(t, "income_stmt", None), fcf_source.REVENUE_ROWS)
         y_blank_newest = bool(y_rev) and fcf_source._as_date(max(y_rev)) != y_fy
         if (inp["rev_3y_cagr"] is None or y_blank_newest or sec.fetched) and sec.get():
             d = sec_statements.choose_rev_cagr(inp["rev_3y_cagr"], y_rev, sec.get())
@@ -480,7 +482,8 @@ def compute_inputs(ticker: str, t: yf.Ticker, info: dict,
         # Yahoo gives no growth when the year-ago quarter had no revenue;
         # compute it, with the from/to-zero stand-ins (no blanks, 2026-11-20).
         try:
-            qa = t.quarterly_income_stmt.loc["Total Revenue"]
+            qa = t.quarterly_income_stmt.loc[
+                fcf_source.revenue_row(_rows(t.quarterly_income_stmt))[0]]
             qrev = {k: qa[k] for k in qa.index}
         except Exception:
             qrev = {}
