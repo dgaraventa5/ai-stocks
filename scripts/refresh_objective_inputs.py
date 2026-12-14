@@ -338,8 +338,9 @@ def _default_fetcher(ticker, layer):
     # Stand-ins and computed fills that replace a blank (no blanked metrics,
     # Dom 2026-11-20): revenue growth from/to zero or short history, a computed
     # EV/EBITDA, net cash without EBITDA, and the data gaps that remain.
+    info["_rev_row"] = next((g for g in gaps if g.startswith("REVENUE ROW:")), None)
     info["_fill_flags"] = [g for g in gaps if g.startswith(
-        ("Rev YoY:", "EV/EBITDA:", "ND/EBITDA: EBITDA missing", "ND/EBITDA: missing"))
+        ("Rev YoY:", "FCF margin:", "EV/EBITDA:", "ND/EBITDA: EBITDA missing", "ND/EBITDA: missing"))
         or (g.startswith("Rev 3y CAGR:") and ("SHORT HISTORY" in g or "from or to zero" in g))]
     return info, fresh
 
@@ -386,6 +387,7 @@ def refresh(targets, dry_run, scoring_path=SCORING_PATH, fetcher=None,
     }
 
     report = {"mode_count": len(targets), "rows": [], "flags": [], "wrote": False}
+    rev_row_names: list[str] = []      # one summary flag, not one per name
 
     for ticker in targets:
         row = rows.get(ticker)
@@ -427,6 +429,8 @@ def refresh(targets, dry_run, scoring_path=SCORING_PATH, fetcher=None,
             flags.extend(info.get("_nd_flags") or [])  # negative-EBITDA stand-ins
         flags.extend(info.get("_sec_flags") or [])  # SEC fallback source flags
         flags.extend(info.get("_fill_flags") or [])  # stand-ins replacing blanks
+        if info.get("_rev_row"):
+            rev_row_names.append(ticker)
 
         try:
             dma_value = dma_fetcher(ticker)
@@ -447,6 +451,12 @@ def refresh(targets, dry_run, scoring_path=SCORING_PATH, fetcher=None,
         # Throttle only for the real yfinance fetcher; injected test fakes are fast
         if fetcher is _default_fetcher:
             time.sleep(0.3)
+
+    if rev_row_names:
+        shown = ", ".join(rev_row_names[:5]) + (", ..." if len(rev_row_names) > 5 else "")
+        report["flags"].append(
+            f"REVENUE ROW: Yahoo has no 'Total Revenue' for {len(rev_row_names)} of "
+            f"{len(targets)} names ({shown}); used 'Operating Revenue'.")
 
     if not dry_run:
         wb.save(scoring_path)

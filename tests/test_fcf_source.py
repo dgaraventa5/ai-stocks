@@ -106,3 +106,39 @@ def test_revenue_allows_a_few_days_of_date_drift():
                D(2025, 12, 29): 10}}
     v, _ = fs.revenue_for_period(q, {}, D(2026, 9, 30), fs.QUARTERLY)
     assert v == 100
+
+
+# --- Yahoo stopped serving "Total Revenue" (2026-12-13) --------------------
+# Every ticker lost the row, so the period match above fell back to the TTM
+# figure and AVGO's FCF margin printed 36.99% instead of 44.2%.
+
+OPREV = "Operating Revenue"
+
+
+def test_revenue_falls_back_to_operating_revenue_and_says_so():
+    q = {OPREV: dict(zip(Q4, [40, 30, 20, 10]))}
+    v, note = fs.revenue_for_period(q, {}, D(2026, 9, 30), fs.QUARTERLY)
+    assert v == 100 and OPREV in note
+
+
+def test_total_revenue_is_preferred_and_rows_are_never_mixed():
+    q = {REV: dict(zip(Q4, [40, 30, 20, 10])),
+         OPREV: dict(zip(Q4, [44, 33, 22, 11]))}
+    v, note = fs.revenue_for_period(q, {}, D(2026, 9, 30), fs.QUARTERLY)
+    assert v == 100 and OPREV not in note
+    q[REV].pop(Q4[3])                       # incomplete: use the other row whole
+    assert fs.revenue_for_period(q, {}, D(2026, 9, 30), fs.QUARTERLY)[0] == 110
+
+
+def test_annual_revenue_falls_back_too():
+    a = {OPREV: {D(2025, 12, 31): 500}}
+    assert fs.revenue_for_period({}, a, D(2025, 12, 31), fs.ANNUAL)[0] == 500
+
+
+def test_revenue_row_picks_the_first_row_with_data():
+    assert fs.revenue_row({OPREV: {D(2025, 12, 31): 5}})[0] == OPREV
+    assert fs.revenue_row({REV: {D(2025, 12, 31): NAN},
+                           OPREV: {D(2025, 12, 31): 5}})[0] == OPREV
+    assert fs.revenue_row({REV: {D(2025, 12, 31): 6},
+                           OPREV: {D(2025, 12, 31): 5}})[0] == REV
+    assert fs.revenue_row({}) == (None, {})

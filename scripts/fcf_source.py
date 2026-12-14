@@ -107,7 +107,22 @@ def fcf_detail(quarterly: dict, annual: dict
 
 
 REVENUE = "Total Revenue"
+# Yahoo stopped serving "Total Revenue" for every ticker on 2026-12-13 while
+# still serving "Operating Revenue". Rebuilt from it, 3-yr growth matched the
+# sheet within 1 point for 206 of 216 names. They can differ where a company
+# books non-operating revenue, so the first row with data wins, rows are never
+# mixed inside one figure, and callers flag the fallback.
+REVENUE_ROWS = (REVENUE, "Operating Revenue")
 DATE_DRIFT_DAYS = 7     # 52/53-week filers' statement columns can differ by days
+
+
+def revenue_row(stmt: dict | None) -> tuple[str | None, dict]:
+    """(row name, {date: value}) for the first revenue row holding data."""
+    for name in REVENUE_ROWS:
+        row = _clean((stmt or {}).get(name))
+        if row:
+            return name, row
+    return None, {}
 
 
 def revenue_for_period(quarterly_income: dict, annual_income: dict,
@@ -123,7 +138,17 @@ def revenue_for_period(quarterly_income: dict, annual_income: dict,
     if end is None or kind not in (QUARTERLY, ANNUAL):
         return None, "no FCF period to match revenue to"
     stmt = quarterly_income if kind == QUARTERLY else annual_income
-    rev = _clean((stmt or {}).get(REVENUE))
+    problem = ""
+    for name in REVENUE_ROWS:
+        v, note = _sum_period(_clean((stmt or {}).get(name)), end, kind)
+        if v is not None:
+            return v, note if name == REVENUE else f"{note} (from '{name}')"
+        problem = problem or note
+    return None, problem
+
+
+def _sum_period(rev: dict, end: dt.date, kind: str) -> tuple[float | None, str]:
+    """One revenue row over the period ending `end`, or (None, reason)."""
     upto = sorted((d for d in rev if (d - end).days <= DATE_DRIFT_DAYS), reverse=True)
     if kind == ANNUAL:
         if upto and abs((upto[0] - end).days) <= DATE_DRIFT_DAYS:
