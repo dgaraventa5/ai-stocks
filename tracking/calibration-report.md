@@ -1,23 +1,23 @@
 # Forecast Calibration Report
 
-_Generated 2026-11-02_
+_Generated 2026-12-13_
 
-Total: 28  ·  resolved: 14  ·  needs_review/void: 0  ·  void rate: 0%
+Total: 30  ·  resolved: 24  ·  needs_review/void: 1  ·  void rate: 3%
 
 ### Overall
 
-- N: **14**  ·  base rate: 0.50
-- Brier: **0.4121**  ·  log loss: 1.0636
-- REL (lower better): 0.2264  ·  RES (higher better): 0.0643  ·  UNC: 0.2500
-- BSS vs base rate: **-0.649** — no skill over the base rate ❌
+- N: **24**  ·  base rate: 0.50
+- Brier: **0.3456**  ·  log loss: 0.9113
+- REL (lower better): 0.1331  ·  RES (higher better): 0.0375  ·  UNC: 0.2500
+- BSS vs base rate: **-0.382** — no skill over the base rate ❌
 
-> ⚠️ N=14 < 30: the decomposition is noise — do not over-interpret.
+> ⚠️ N=24 < 30: the decomposition is noise — do not over-interpret.
 
 | bin | n | p̄ | ō |
 |---|---|---|---|
 | 0.2–0.3 | 5 | 0.28 | 0.80 |
 | 0.4–0.5 | 2 | 0.42 | 0.50 |
-| 0.5–0.6 | 2 | 0.55 | 0.50 |
+| 0.5–0.6 | 12 | 0.55 | 0.50 |
 | 0.8–0.9 | 5 | 0.80 | 0.20 |
 
 ## By dimension
@@ -38,19 +38,46 @@ Total: 28  ·  resolved: 14  ·  needs_review/void: 0  ·  void rate: 0%
 | 0.5–0.6 | 2 | 0.55 | 0.50 |
 | 0.8–0.9 | 5 | 0.80 | 0.20 |
 
+### signal.capitulation
+
+- N: **10**  ·  base rate: 0.50
+- Brier: **0.2525**  ·  log loss: 0.6982
+- REL (lower better): 0.0025  ·  RES (higher better): 0.0000  ·  UNC: 0.2500
+- BSS vs base rate: **-0.010** — no skill over the base rate ❌
+
+> ⚠️ N=10 < 30: the decomposition is noise — do not over-interpret.
+
+| bin | n | p̄ | ō |
+|---|---|---|---|
+| 0.5–0.6 | 10 | 0.55 | 0.50 |
+
 ## By layer
 
-### Layer 03
+### Layer 01
 
 - N: **1**  ·  base rate: 1.00
-- Brier: **0.0400**  ·  log loss: 0.2231
-- REL (lower better): 0.0400  ·  RES (higher better): 0.0000  ·  UNC: 0.0000
+- Brier: **0.2025**  ·  log loss: 0.5978
+- REL (lower better): 0.2025  ·  RES (higher better): 0.0000  ·  UNC: 0.0000
 - BSS: undefined (one-sided outcomes)
 
 > ⚠️ N=1 < 30: the decomposition is noise — do not over-interpret.
 
 | bin | n | p̄ | ō |
 |---|---|---|---|
+| 0.5–0.6 | 1 | 0.55 | 1.00 |
+
+### Layer 03
+
+- N: **2**  ·  base rate: 1.00
+- Brier: **0.1212**  ·  log loss: 0.4105
+- REL (lower better): 0.1212  ·  RES (higher better): 0.0000  ·  UNC: 0.0000
+- BSS: undefined (one-sided outcomes)
+
+> ⚠️ N=2 < 30: the decomposition is noise — do not over-interpret.
+
+| bin | n | p̄ | ō |
+|---|---|---|---|
+| 0.5–0.6 | 1 | 0.55 | 1.00 |
 | 0.8–0.9 | 1 | 0.80 | 1.00 |
 
 ### Layer 05
@@ -110,28 +137,42 @@ Total: 28  ·  resolved: 14  ·  needs_review/void: 0  ·  void rate: 0%
 
 ### Layer 09
 
-- N: **3**  ·  base rate: 1.00
-- Brier: **0.4131**  ·  log loss: 1.0479
-- REL (lower better): 0.4131  ·  RES (higher better): 0.0000  ·  UNC: 0.0000
+- N: **4**  ·  base rate: 1.00
+- Brier: **0.3604**  ·  log loss: 0.9354
+- REL (lower better): 0.3604  ·  RES (higher better): 0.0000  ·  UNC: 0.0000
+- BSS: undefined (one-sided outcomes)
+
+> ⚠️ N=4 < 30: the decomposition is noise — do not over-interpret.
+
+| bin | n | p̄ | ō |
+|---|---|---|---|
+| 0.2–0.3 | 2 | 0.28 | 1.00 |
+| 0.5–0.6 | 2 | 0.55 | 1.00 |
+
+### Layer 10
+
+- N: **3**  ·  base rate: 0.00
+- Brier: **0.2605**  ·  log loss: 0.7139
+- REL (lower better): 0.2605  ·  RES (higher better): 0.0000  ·  UNC: 0.0000
 - BSS: undefined (one-sided outcomes)
 
 > ⚠️ N=3 < 30: the decomposition is noise — do not over-interpret.
 
 | bin | n | p̄ | ō |
 |---|---|---|---|
-| 0.2–0.3 | 2 | 0.28 | 1.00 |
-| 0.5–0.6 | 1 | 0.55 | 1.00 |
+| 0.4–0.5 | 1 | 0.42 | 0.00 |
+| 0.5–0.6 | 2 | 0.55 | 0.00 |
 
-### Layer 10
+### Layer 11
 
-- N: **1**  ·  base rate: 0.00
-- Brier: **0.1764**  ·  log loss: 0.5447
-- REL (lower better): 0.1764  ·  RES (higher better): 0.0000  ·  UNC: 0.0000
-- BSS: undefined (one-sided outcomes)
+- N: **5**  ·  base rate: 0.40
+- Brier: **0.2625**  ·  log loss: 0.7182
+- REL (lower better): 0.0225  ·  RES (higher better): 0.0000  ·  UNC: 0.2400
+- BSS vs base rate: **-0.094** — no skill over the base rate ❌
 
-> ⚠️ N=1 < 30: the decomposition is noise — do not over-interpret.
+> ⚠️ N=5 < 30: the decomposition is noise — do not over-interpret.
 
 | bin | n | p̄ | ō |
 |---|---|---|---|
-| 0.4–0.5 | 1 | 0.42 | 0.00 |
+| 0.5–0.6 | 5 | 0.55 | 0.40 |
 
