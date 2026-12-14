@@ -2182,6 +2182,21 @@
           "VST",
           "LRCX"
         ]
+      },
+      {
+        "date": "2026-12-13",
+        "roster": [
+          "APH",
+          "ALAB",
+          "STX",
+          "RDDT",
+          "NVT",
+          "TER",
+          "APP",
+          "KLIC",
+          "POWL",
+          "LRCX"
+        ]
       }
     ],
     "BAND_TAIL": [
@@ -2683,6 +2698,26 @@
           "LITE",
           "ORCL",
           "NXT"
+        ]
+      },
+      {
+        "date": "2026-12-13",
+        "roster": [
+          "GEV",
+          "VST",
+          "CMI",
+          "RMBS",
+          "AAON",
+          "TT",
+          "KLAC",
+          "CIEN",
+          "NTAP",
+          "FORM",
+          "BE",
+          "ONTO",
+          "LITE",
+          "NXT",
+          "GMED"
         ]
       }
     ],
@@ -4022,6 +4057,36 @@
           "VST",
           "LRCX"
         ]
+      },
+      {
+        "date": "2026-12-13",
+        "roster": [
+          "MU",
+          "NVDA",
+          "SNDK",
+          "FIX",
+          "TSM",
+          "CRDO",
+          "MSFT",
+          "ANET",
+          "AVGO",
+          "VRT",
+          "PLTR",
+          "META",
+          "EME",
+          "ASML",
+          "WDC",
+          "APH",
+          "ALAB",
+          "STX",
+          "RDDT",
+          "NVT",
+          "TER",
+          "APP",
+          "KLIC",
+          "POWL",
+          "LRCX"
+        ]
       }
     ],
     "VQR70_TOP15": [
@@ -4591,6 +4656,36 @@
           "TT",
           "PLTR",
           "ORCL"
+        ]
+      },
+      {
+        "date": "2026-12-13",
+        "roster": [
+          "FIX",
+          "MU",
+          "CRDO",
+          "MSFT",
+          "EME",
+          "NVDA",
+          "TSM",
+          "VRT",
+          "ASML",
+          "TER",
+          "META",
+          "WDC",
+          "ANET",
+          "VST",
+          "AVGO",
+          "GEV",
+          "TT",
+          "CAMT",
+          "KLIC",
+          "NVT",
+          "STX",
+          "GOOGL",
+          "FORM",
+          "PLTR",
+          "ISRG"
         ]
       }
     ]
