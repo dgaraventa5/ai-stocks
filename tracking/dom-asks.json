@@ -347,6 +347,14 @@
     "ticker": "",
     "urgent": false
   },
+  "question:-:new-names-q4": {
+    "kind": "question",
+    "raised": "2026-12-13",
+    "source": "tracking/quarterly-rescore-2026-Q4.md",
+    "text": "Two AI names that tracked funds bought are not on the Watchlist. Score Cerebras (CBRS: Q3 revenue $210.8M, +55%, $26.1B backlog, OpenAI-related delays)? Fermi (FRMI: new Q3 position at Situational Awareness, secondhand) could wait. I recommend scoring CBRS only",
+    "ticker": "",
+    "urgent": false
+  },
   "question:-:preflight-behind-branch": {
     "closed": "2026-12-13",
     "kind": "question",

@@ -11,6 +11,10 @@
     "page": "42eb69da-11c0-8162-9b03-f681c4272377",
     "priority": 3
   },
+  "ask:question:-:new-names-q4": {
+    "page": "https://app.notion.com/p/436b69da11c08183b686e01121140420",
+    "priority": 3
+  },
   "ask:question:-:site-refresh-pr-462": {
     "page": "436b69da-11c0-81a7-81b1-f2ead1919a1b",
     "priority": 3
@@ -57,6 +61,46 @@
   },
   "rating:2026-12-06:WDC:R1": {
     "page": "42eb69da-11c0-81df-9e9f-dd001c749ab0",
+    "priority": 2
+  },
+  "rating:2026-12-13:ALAB:M3": {
+    "page": "https://app.notion.com/p/436b69da11c081c39967ee83f2af9432",
+    "priority": 2
+  },
+  "rating:2026-12-13:ALAB:R1": {
+    "page": "https://app.notion.com/p/436b69da11c08104a5e0eb52e7abe1fa",
+    "priority": 2
+  },
+  "rating:2026-12-13:APH:D1": {
+    "page": "https://app.notion.com/p/436b69da11c0814b9dd9df18f67d9f5e",
+    "priority": 1
+  },
+  "rating:2026-12-13:APH:M1": {
+    "page": "https://app.notion.com/p/436b69da11c081f1bf5afd96f54662c5",
+    "priority": 2
+  },
+  "rating:2026-12-13:APH:M3": {
+    "page": "https://app.notion.com/p/436b69da11c081439c26fff9c3d304c6",
+    "priority": 1
+  },
+  "rating:2026-12-13:APH:R2": {
+    "page": "https://app.notion.com/p/436b69da11c081269b59c9ea569e493b",
+    "priority": 2
+  },
+  "rating:2026-12-13:MU:M2": {
+    "page": "https://app.notion.com/p/436b69da11c0818b9283d665df956968",
+    "priority": 2
+  },
+  "rating:2026-12-13:PLTR:M2": {
+    "page": "https://app.notion.com/p/436b69da11c081c6a1eef90b1a6b496f",
+    "priority": 2
+  },
+  "rating:2026-12-13:STX:R1": {
+    "page": "https://app.notion.com/p/436b69da11c0814a9382c9f313abef07",
+    "priority": 1
+  },
+  "rating:2026-12-13:VRT:R4": {
+    "page": "https://app.notion.com/p/436b69da11c081799580ff503fdb6c2b",
     "priority": 2
   }
 }
