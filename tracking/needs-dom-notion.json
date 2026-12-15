@@ -103,8 +103,24 @@
     "page": "https://app.notion.com/p/436b69da11c081799580ff503fdb6c2b",
     "priority": 2
   },
+  "rating:2026-12-14:APP:M1": {
+    "page": "437b69da-11c0-8100-900b-e6f9fe4729d1",
+    "priority": 2
+  },
   "rating:2026-12-14:NVDA:M2": {
     "page": "436b69da-11c0-81eb-a3c7-fc42f922334f",
+    "priority": 2
+  },
+  "rating:2026-12-14:NVT:M3": {
+    "page": "437b69da-11c0-81db-a8b0-f4226b7294b8",
+    "priority": 2
+  },
+  "rating:2026-12-14:POWL:M1": {
+    "page": "437b69da-11c0-81cf-8830-eae44bd108dc",
+    "priority": 3
+  },
+  "rating:2026-12-14:RDDT:M1": {
+    "page": "437b69da-11c0-81aa-b4a5-eecb2b952f63",
     "priority": 2
   }
 }
