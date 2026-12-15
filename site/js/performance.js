@@ -27,7 +27,7 @@ renderFooter();
     };
     const alts = [
       ['MODEL_TOP25', 'Model, top 25',
-        'The same score as the Model, holding the top 25 names instead of 15, equal weight.',
+        'The same score as the Model, the top 25 names at equal weight, with no hold band. The Model moved from 15 names to 25 on 2026-12-15, so the two now track closely.',
         'The dashed stretch uses the top 25 as recorded on each scoring date.'],
       ['VQR70_TOP15', 'V/Q/R floor 70, top 15',
         'Only names with an AI Thesis score of 70 or more, ranked on Value, Quality and Risk alone; top 15, equal weight.',
@@ -46,7 +46,7 @@ renderFooter();
     // [label, data, color, emphasized, visible-by-default, description, pending, live index].
     const series = [
       ['Model', perf.model, CHART_COLORS.model, true, true,
-        'The live portfolio — the top 15 names by score, every position equally sized (since 2026-09-08; volatility-based sizing before that).'],
+        'The live portfolio — the top 25 names by score (top 15 until 2026-12-15), every position equally sized (since 2026-09-08; volatility-based sizing before that).'],
       ['SMH', perf.bench.SMH, CHART_COLORS.SMH, false, true,
         'Semiconductor ETF — the closest off-the-shelf benchmark for AI hardware.'],
       ['QQQ', perf.bench.QQQ, CHART_COLORS.QQQ, false, true,

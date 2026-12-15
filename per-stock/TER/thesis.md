@@ -10,7 +10,7 @@
 
 ## 1. One-line thesis
 
-> A leader in chip test equipment whose growth is now driven by AI silicon: roughly 70% of revenue is AI-related, testing the custom hyperscaler ASICs, high-bandwidth memory, and GPUs that power AI, though it sells to chipmakers and assembly houses rather than to hyperscalers directly.
+> Teradyne makes the equipment that tests chips before they ship, and most of its revenue now comes from testing custom AI processors, high-bandwidth memory and GPUs. It is owned because AI chips need far more test time than ordinary ones, which has pushed revenue up by more than two-thirds while gross margin holds near 59%. The main risk is concentration: a handful of chipmakers and assembly houses drive most demand, the business is cyclical, and a rising share of sales goes to China, where export rules can change quickly.
 
 ---
 

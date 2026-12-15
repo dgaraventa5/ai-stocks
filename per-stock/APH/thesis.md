@@ -10,7 +10,7 @@
 
 ## 1. One-line thesis
 
-> {Single sentence: why does this stock exist in the portfolio, and what is the AI-specific exposure?}
+> Amphenol makes the connectors, cables and sensors that link chips, servers and racks, and AI data-center equipment is now roughly a third of its sales. It is owned because its high-speed copper and power interconnect sits inside AI racks across every major platform, sold to a broad customer base with no buyer above a tenth of sales, and it has a long record of buying and integrating smaller rivals. The main risk is that AI interconnect growth slows from its current pace or moves from copper to optics, while debt from the CommScope purchase leaves less room for a miss.
 
 ---
 

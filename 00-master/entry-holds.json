@@ -5,13 +5,6 @@
   "expiry": "A set date, normally just after the next earnings report or other resolving event. An expired hold is simply inactive; replace or remove the entry when re-ruling.",
   "updated": "2026-11-21"
  },
- "APP": {
-  "reason": "San Diego County enforcement action filed 2026-10-05 (People v. AppLovin, San Diego Superior Court; UCL/FAL, seeks injunction on data collection, restitution, penalties; adds an advertiser-billing allegation) - no response or docket progress found and not described in the Q3 10-Q; securities class action Talbot v. AppLovin, 3:26-cv-10584 (N.D. Cal., filed 2026-09-16; 90-day window to 2026-12-15) plus Patel derivative suit (filed 2026-10-07). Q3 beat and above-consensus Q4 guide resolved the growth leg",
-  "source": "per-stock/APP/context-2026-11-08.md; 10-Q acc. 0001751008-26-000069",
-  "set": "2026-11-19",
-  "expires": "2027-02-17",
-  "review_event": "Q4 2026 results (expected ~2027-02-10/12, unconfirmed; Q4 2025 printed 2026-02-11) and the FY2026 10-K legal section; Talbot leaves the 90-day window 2026-12-15"
- },
  "GOOGL": {
   "reason": "Securities class action Stewart v. Alphabet, 3:26-cv-11290 (N.D. Cal., filed 2026-10-02; inside the 90-day window to 2026-12-31) alleging the Gemini 3.5 Pro delay was not disclosed - allegation only; complaint stage, lead-plaintiff motions due 2026-12-01. Not counted: California DMV Waymo freeway order (eff. 2026-11-11) and EU Advocate General opinion reviving the EUR1.49B AdSense fine (2026-11-12), both immaterial at Alphabet scale",
   "source": "per-stock/GOOGL/context-2026-11-01.md; per-stock/GOOGL/news-log.md 2026-11-17",

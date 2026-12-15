@@ -10,7 +10,7 @@
 
 ## 1. One-line thesis
 
-> AppLovin is a near-pure-play AI-adtech platform: after divesting its games business in mid-2025, ~100% of revenue is the advertising platform driven by AXON, its machine-learning ad-recommendation and auction engine — the AI engine *is* the product, not a feature — running at ~88% gross margin and ~78% operating margin, with revenue +58.9% YoY (Q1 2026) and a credible 5–10x adjacent TAM as AXON expands from gaming into e-commerce/web advertising.
+> AppLovin runs an advertising platform for mobile apps whose machine-learning engine, AXON, decides which ads to show and what to bid, so the AI model is the product itself. It is owned because AXON keeps raising the revenue earned per ad shown, lifting sales more than 50% a year at very high margins, and is now being extended from gaming apps into e-commerce advertising. The main risk is trust: a county enforcement action, a securities lawsuit and short-seller reports questioning its e-commerce growth are all unresolved, and the business depends on Apple and Google app-store rules.
 
 ---
 

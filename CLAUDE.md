@@ -601,7 +601,8 @@ run ahead as scouts.
   and logs ONE `sizing_migration_invvol` event (the history seam; nothing
   restated).
 - **Selection (rank mode):** enter at rank ≤ N=15, exit below rank M=18;
-  16–18 is the hysteresis dead-band; ties break score→incumbency. N/M live on
+  16–18 is the hysteresis dead-band (N/M raised to 25/28 on 2026-12-15 — see
+  the amendment below); ties break score→incumbency. N/M live on
   the Sizing Rules sheet (rule 26); the rule-26 2-run exit-confirm clock still
   wraps every rank exit. Do NOT tune N/M against the 10-week history.
 - **Sizing (inverse_vol mode):** 1/max(σ₆₀d, 0.005) normalized, 12% cap / 3%
@@ -645,6 +646,20 @@ methodology fixes, and V/Q/R was chosen on this window. Read the dashed part
 as context, never as evidence for adopting a build.
 EW_ROSTER, INVVOL_ROSTER and BAND_* are no longer shown but are still
 recorded, so the rule-28 and rule-33 comparisons keep their history.
+
+**Amendment 2026-12-15 (Dom): the portfolio holds the top 25, not the top
+15.** Sizing Rules: Entry rank 25, Exit rank 28 (the same 3-rank hold band),
+Max positions 20 → 30 so the ceiling never binds inside the band; the
+`NEW_PARAMS` seeds match. Evidence: the live (never backfilled) band scouts
+from 2026-08-11 to 2026-12-15 — ranks 16–25 (BAND_NEXT) −9.5% against ranks
+1–15 (BAND_TOP) −26.1% — which is the pre-registered "BAND_NEXT keeps pace"
+outcome, taken about two months before the two-quarter mark by Dom's call.
+MODEL_TOP25's live stretch (from 2026-11-21) is too short to add anything.
+Everything else is unchanged: equal weight (now 1/n of ~25), the rule-26 exit
+clock, the rule-35 entry gate, the rule-30 tradability filter. Seam stamped
+(rule 32-C). The BAND_* boundaries stay at 15/25/40 so their history stays
+comparable; MODEL_TOP25 now nearly coincides with the Model (as EW_ROSTER did
+after rule 33). The V/Q/R trackers keep running for the weights question.
 
 ### 29. Live execution boundary — read-only Claude, one order writer, tracking/live/ privacy (added 2026-08-09, approved by Dom)
 
