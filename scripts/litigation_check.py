@@ -80,7 +80,7 @@ from common import per_stock_dir
 
 CL_SEARCH = "https://www.courtlistener.com/api/rest/v4/search/"
 _OTHER_SHOWN = 3  # low-precision bucket; cap the noise
-USER_AGENT = "Dom Researcher dgaraventa5@gmail.com"
+USER_AGENT = os.environ.get("LITIGATION_CHECK_USER_AGENT", "ai-stocks-research/1.0")
 
 # Dropped when deriving search terms from a company's legal name. CourtListener
 # case captions abbreviate inconsistently ("Babcock & Wilcox Enterprises, Inc."
