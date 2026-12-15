@@ -43,7 +43,11 @@
       "Bash(python3 -m pytest tests -q)",
       "Bash(date +%F)",
       "Bash(git status --short)",
-      "Bash(gh run list *)"
+      "Bash(gh run list *)",
+      "Bash(python3 scripts/apply_ratings.py *)",
+      "Bash(python3 scripts/momentum_ratings.py)",
+      "Bash(python3 scripts/momentum_ratings.py *)",
+      "Bash(python3 scripts/dom_inbox.py *)"
     ],
     "deny": [
       "Bash(python3 scripts/execute_ticket.py*--confirm*)",
