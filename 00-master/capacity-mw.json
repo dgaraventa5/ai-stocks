@@ -1,7 +1,7 @@
 {
   "_meta": {
     "definition": "secured_gross_mw = energized + committed/under-construction gross facility power, MW. Speculative pipeline and pending interconnection EXCLUDED. Where the company discloses only critical IT load, converted x1.25 and flagged in basis.",
-    "updated": "2026-12-02",
+    "updated": "2026-12-14",
     "refresh_rule": "Refresh at quarterly rescore and on earnings (rule 9 pass). Used by batch_score.py to compute EV/MW for the Layer 9 capacity cohort (rule 13).",
     "band_anchor": "AI DC replacement cost ~$9-10M per gross MW (~$11-12M per IT MW), facility+power excl. IT gear"
   },
@@ -63,9 +63,9 @@
   },
   "HUT": {
     "secured_gross_mw": 2040,
-    "basis": "Company KPIs (gross utility MW, no x1.25): Energy Capacity Under Management 710 (flag: includes managed-for-others and non-operational sites) + Energy Capacity Under Construction 1,330 (River Bend 330 + Beacon Point Ph1 500 + Beacon Point Ph2 500 [second 352 MW IT lease, same AA- or better tenant]) = 2,040. CORRECTION: the prior 1,790 used 1,020 under management, but the Far North JV (four Ontario plants, ~310 MW) was sold Feb 2026, before that entry's asof. EXCLUDED: Under Development 49, Under Exclusivity 3,180, Under Diligence 3,300, River Bend 1,000 MW ROFO, pending West Texas acquisition (up to 230 MW).",
+    "basis": "Company KPIs (gross utility MW, no x1.25): Energy Capacity Under Management 710 (flag: includes managed-for-others and non-operational sites) + Energy Capacity Under Construction 1,330 (River Bend 330 + Beacon Point Ph1 500 + Beacon Point Ph2 500 [second 352 MW IT lease, same AA- or better tenant]) = 2,040. CORRECTION: the prior 1,790 used 1,020 under management, but the Far North JV (four Ontario plants, ~310 MW) was sold Feb 2026, before that entry's asof. EXCLUDED: Under Development 49, Under Exclusivity 3,180, Under Diligence 3,300, River Bend 1,000 MW ROFO, pending West Texas acquisition (up to 230 MW). CHECKED 2026-12-14 (Dom-approved via inbox): the 2026-12-01 8-K's ~200 MW frontier-AI lease (18 yr, $7.2B) sits on 'existing Energy Capacity Under Management' (already in the 710), and the ~200 MW American Bitcoin removal frees capacity inside the same 710; contracted AI utility capacity 1,530 MW = 200 + Beacon Point 1,000 + River Bend 330, all already counted. No change to secured gross MW.",
     "asof": "2026-09-30",
-    "source": "10-Q period 2026-09-30 filed 2026-11-04 (acc 0001193125-26-446146) MD&A Key Performance Indicators + definitions; 8-K filed 2026-11-04 (acc 0001104659-26-122347) Ex.99.1; cross-check 10-Q period 2026-06-30 (acc 0001104659-26-090025)",
+    "source": "10-Q period 2026-09-30 filed 2026-11-04 (acc 0001193125-26-446146) MD&A Key Performance Indicators + definitions; 8-K filed 2026-11-04 (acc 0001104659-26-122347) Ex.99.1; cross-check 10-Q period 2026-06-30 (acc 0001104659-26-090025); 8-K filed 2026-12-01 (acc 0001104659-26-133026) Items 1.01/8.01 + Ex.99.1",
     "confidence": "High"
   },
   "KEEL": {

@@ -176,3 +176,26 @@ def test_gap_guard_rejects_a_missing_quarter():
 def test_gap_guard_is_trivially_true_for_short_input():
     assert xp.quarters_are_consecutive([])
     assert xp.quarters_are_consecutive([dt.date(2025, 3, 31)])
+
+
+def test_a_full_year_frame_on_a_10q_is_ignored():
+    # FIX, 2026-12: a later 10-Q tagged Q1 revenue under the full-year 2025
+    # frame; filed after the 10-K, it replaced the annual figure and made
+    # Q4 2025 = FY - 9M negative (-$4.6B).
+    facts = [
+        _fact('2025-01-01', '2025-03-31', 1831, filed='2025-04-25'),
+        _fact('2025-01-01', '2025-06-30', 4005, filed='2025-07-25'),
+        _fact('2025-01-01', '2025-09-30', 6456, filed='2025-10-24'),
+        _fact('2025-01-01', '2025-12-31', 9102, filed='2026-02-20', form='10-K'),
+        _fact('2025-01-01', '2025-12-31', 1831, filed='2026-04-24', form='10-Q'),
+    ]
+    q = xp.quarterly_from_facts(facts)
+    assert q['2025-12-31'] == 9102 - 6456
+
+
+def test_a_nine_month_frame_on_a_10q_still_counts():
+    facts = [
+        _fact('2025-01-01', '2025-06-30', 400),
+        _fact('2025-01-01', '2025-09-30', 650),
+    ]
+    assert xp.quarterly_from_facts(facts)['2025-09-30'] == 250
