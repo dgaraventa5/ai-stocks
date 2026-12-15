@@ -64,7 +64,7 @@ def refusal(c: dict) -> str:
         return f"the second reader said {c.get('second')}, not {c['new']}"
     if not PRIMARY.search(str(c.get("source", ""))):
         return "no primary source (filing) cited"
-    if str(c.get("confidence", "")).split("-")[0].lower() not in ("high", "med"):
+    if not str(c.get("confidence", "")).lower().startswith(("high", "med")):
         return "confidence is below medium"
     if not c.get("final"):
         return "the event behind it is not final yet"

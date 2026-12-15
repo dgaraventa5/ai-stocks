@@ -666,3 +666,22 @@ def test_a_killed_preflight_does_not_hold_the_lock(tmp_path, monkeypatch, capsys
     rc, out = _preflight(capsys)
     assert rc == 0, out
     assert sr._read_lock()["pid"] is None       # the session owns it from here
+
+
+def test_a_lock_is_never_visible_before_it_says_who_holds_it(tmp_path, monkeypatch):
+    # a second run that read the file before its text arrived deleted it
+    _home(tmp_path, monkeypatch)
+    sr.LOCK_PATH.parent.mkdir(exist_ok=True)
+    seen = []
+    real = sr.json.dump
+
+    def spy(*a, **k):
+        seen.append(sr.LOCK_PATH.exists())
+        return real(*a, **k)
+
+    monkeypatch.setattr(sr.json, "dump", spy)
+    assert sr.take_lock("daily-watch", _dt.datetime.now())
+    assert seen == [False] and sr._read_lock()["job"] == "daily-watch"
+    assert not sr.take_lock("weekly-scan", _dt.datetime.now())
+    assert [p.name for p in sr.LOCK_PATH.parent.iterdir()
+            if "lock" in p.name] == [sr.LOCK_PATH.name]

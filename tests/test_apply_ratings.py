@@ -163,3 +163,8 @@ def test_score_selection_mode_fails_closed(repo):
     (repo / "tracking/portfolio-config.json").write_text(json.dumps(cfg))
     with pytest.raises(SystemExit):
         ar.apply([calc("NOW", "M2", 1)], today=TODAY)
+
+
+@pytest.mark.parametrize("word", ["High", "Med", "Medium", "Medium-High"])
+def test_every_spelling_of_medium_or_better_counts(word):
+    assert ar.refusal(checked(confidence=word)) == ""

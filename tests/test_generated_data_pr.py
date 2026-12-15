@@ -95,3 +95,13 @@ def test_cli_fails_loudly_for_blocked_plan(tmp_path, capsys):
         "--automation-branch", AUTOMATION_BRANCH,
     ]) == 2
     assert json.loads(capsys.readouterr().out)["action"] == "blocked"
+
+
+def test_a_fork_pr_with_our_branch_name_is_ignored():
+    fork = _pr(number=99, isCrossRepository=True)
+    plan = gdp.plan_update([fork], True, desired_sha="new", branch_sha=None,
+                           automation_branch=AUTOMATION_BRANCH)
+    assert plan["action"] == "create"
+    plan = gdp.plan_update([fork, _pr()], True, desired_sha="new", branch_sha="old",
+                           automation_branch=AUTOMATION_BRANCH)
+    assert plan["action"] == "update" and plan["pr"] != 99

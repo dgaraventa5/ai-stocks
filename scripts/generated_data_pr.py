@@ -20,6 +20,8 @@ def plan_update(prs: list[dict], branch_exists: bool,
                 desired_sha: str, branch_sha: str | None,
                 automation_branch: str) -> dict:
     """Return a deterministic action without mutating Git or GitHub."""
+    # The repo is public: anyone can open a PR from a fork under this name.
+    prs = [p for p in prs if not p.get("isCrossRepository")]
     if not prs and not branch_exists:
         return {"action": "create", "reason": "no existing automation PR"}
     if not prs and branch_exists:

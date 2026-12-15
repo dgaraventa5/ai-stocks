@@ -310,20 +310,26 @@ def seconds_until_close(job: str, now_et: dt.datetime) -> int:
     return max(0, int((ready - now_et).total_seconds()))
 
 
+def _write_lock(lock: dict) -> None:
+    """Replace the lock in one step, so no reader ever finds half a file."""
+    tmp = LOCK_PATH.with_name("run-guard.tmp")
+    with tmp.open("w") as f:
+        json.dump(lock, f, indent=2)
+    os.replace(tmp, LOCK_PATH)
+
+
 def take_lock(job: str, now: dt.datetime) -> bool:
-    """Take the lock, or return False if a live run has it. The file is created
-    in one step: checking first and writing later let two jobs both start on
-    2026-10-23."""
+    """Take the lock, or return False if a live run has it. Only one process
+    looks and writes at a time: checking first and writing later let two jobs
+    both start on 2026-10-23."""
+    import fcntl
     LOCK_PATH.parent.mkdir(parents=True, exist_ok=True)
-    if LOCK_PATH.exists() and not lock_is_live(_read_lock(), now):
-        LOCK_PATH.unlink(missing_ok=True)          # a crashed run's leftovers
-    try:
-        fd = os.open(LOCK_PATH, os.O_CREAT | os.O_EXCL | os.O_WRONLY)
-    except FileExistsError:
-        return False
-    with os.fdopen(fd, "w") as f:
-        json.dump({"job": job, "started": now.isoformat(timespec="seconds"),
-                   "pid": os.getpid()}, f)
+    with LOCK_PATH.with_name("run-guard").open("w") as guard:
+        fcntl.flock(guard, fcntl.LOCK_EX)
+        if LOCK_PATH.exists() and lock_is_live(_read_lock(), now):
+            return False
+        _write_lock({"job": job, "started": now.isoformat(timespec="seconds"),
+                     "pid": os.getpid()})
     return True
 
 
@@ -332,7 +338,7 @@ def _update_lock(**fields) -> None:
     lock = _read_lock()
     if lock:
         lock.update(fields, seen=dt.datetime.now().isoformat(timespec="seconds"))
-        LOCK_PATH.write_text(json.dumps(lock, indent=2))
+        _write_lock(lock)
 
 
 def _read_lock() -> dict | None:

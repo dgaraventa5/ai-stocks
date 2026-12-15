@@ -108,3 +108,18 @@ def test_a_run_that_could_not_look_changes_nothing():
     with pytest.raises(SystemExit, match="could not look"):
         mr.usable(readings)
     assert mr.usable([{"ticker": "A", "dim": "M2", "new": 4, "error": False}])
+
+
+def test_empty_estimates_count_as_a_failed_lookup(monkeypatch):
+    import sys
+    import types
+
+    class Empty:
+        def __getattr__(self, name):
+            raise KeyError("+1y")
+
+    monkeypatch.setitem(sys.modules, "yfinance",
+                        types.SimpleNamespace(Ticker=lambda t: Empty()))
+    monkeypatch.setattr(mr.time, "sleep", lambda s: None)
+    m1 = mr.measure([("NVDA", "06")], lambda t, d: 3, TODAY)[0]
+    assert m1["dim"] == "M1" and m1["error"]

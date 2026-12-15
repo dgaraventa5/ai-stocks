@@ -187,10 +187,7 @@ def measure(names: list[tuple[str, str]], rating, today: dt.date) -> list[dict]:
         tk = yf.Ticker(ticker)
 
         def m1(old):
-            try:
-                e = _estimates(tk)
-            except (KeyError, AttributeError):
-                return None, "no analyst estimates on Yahoo"
+            e = _estimates(tk)          # an empty table raises: a failed lookup
             if e["current"] != e["current"] or e["old"] != e["old"]:
                 return None, "no 90-day estimate history on Yahoo"
             return rate_m1(ticker, e, old)

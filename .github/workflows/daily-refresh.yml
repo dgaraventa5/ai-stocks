@@ -133,7 +133,8 @@ jobs:
 
           desired_sha=$(shasum -a 256 "$GENERATED_PATH" | cut -d ' ' -f 1)
           listed=$(gh pr list --state open --head "$AUTOMATION_BRANCH" \
-            --json number,headRefName,baseRefName,mergeStateStatus,statusCheckRollup)
+            --json number,headRefName,baseRefName,mergeStateStatus,statusCheckRollup,isCrossRepository \
+            --jq '[.[] | select(.isCrossRepository | not)]')
           count=$(jq 'length' <<<"$listed")
           prs="$listed"
           if [ "$count" -eq 1 ]; then
@@ -200,7 +201,8 @@ jobs:
           fi
 
           number=$(gh pr list --state open --head "$AUTOMATION_BRANCH" \
-            --json number --jq 'if length == 1 then .[0].number else error("expected one automation PR") end')
+            --json number,isCrossRepository \
+            --jq '[.[] | select(.isCrossRepository | not)] | if length == 1 then .[0].number else error("expected one automation PR") end')
           if [ "${{ steps.plan.outputs.action }}" != "wait" ]; then
             expected_sha=$(git rev-parse HEAD)
           else
