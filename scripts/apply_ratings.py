@@ -214,7 +214,7 @@ def _propose(c: dict, reason: str, book: Book, moves: bool, today: dt.date) -> b
 
 ## {today} — {t} — {c['dim']} {DIM_NAMES[c['dim']]} {c['old']} → {c['new']}  (confidence {c.get('confidence') or 'Med'})
 Event: {c['source']}
-Why: {c['why']} Left for Dom because {reason}.
+Why: {c['why'].rstrip('.')}. Left for Dom because {reason}.
 Effect if approved: Total {book.totals()[t]:.2f} → {after.totals()[t]:.2f}, {place}; membership change: {'YES' if moves else 'no'}. Single change in isolation.
 Status: PROPOSED
 """)

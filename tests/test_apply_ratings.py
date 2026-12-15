@@ -130,6 +130,7 @@ def test_a_refused_change_becomes_one_proposal_not_two(repo):
     ar.apply([c], today=TODAY)
     text = (repo / "tracking/rating-proposals.md").read_text()
     assert text.count(f"— {t} — R1") == 1
+    assert "Why: band 4. Left for Dom because the second reader" in text
 
 
 def test_undo_restores_the_rating_and_keeps_it_there(repo):
