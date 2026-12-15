@@ -22,11 +22,11 @@ function renderIntro(meta, perf) {
     ['Score every company',
       `${scored} companies get a 0–100 score each week for value, quality,
        growth, AI exposure, momentum and risk.`],
-    ['Buy the top 15',
-      'The 15 highest scores are bought, in equal amounts.'],
+    ['Buy the top 25',
+      'The 25 highest scores are bought, in equal amounts (the top 15 until December 2026).'],
     ['Sell only on a real drop',
-      `A name is sold after ranking below 18th twice in a row, so the
-       portfolio often holds a few more than 15.`],
+      `A name is sold after ranking below 28th twice in a row, so the
+       portfolio can hold a few more than 25.`],
   ];
   document.getElementById('intro-body').innerHTML = `
     <p class="intro-lede">A model portfolio of the companies building AI's

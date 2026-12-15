@@ -1410,6 +1410,64 @@
         "VRT": "\u2713\u2713"
       },
       "cash": -0.02
+    },
+    {
+      "date": "2026-12-15",
+      "reason": "membership: +ALAB, +APH, +GEV, +LRCX, +NVT, +POWL, +RDDT, +STX, +TER",
+      "kind": "membership",
+      "allocations": {
+        "AVGO": 306.83,
+        "TSM": 306.83,
+        "MSFT": 306.83,
+        "PLTR": 306.83,
+        "MU": 306.83,
+        "WDC": 306.83,
+        "NVDA": 306.83,
+        "META": 306.83,
+        "ASML": 306.83,
+        "CRDO": 306.83,
+        "SNDK": 306.83,
+        "FIX": 306.83,
+        "EME": 306.83,
+        "VRT": 306.83,
+        "ANET": 306.83,
+        "STX": 306.83,
+        "APH": 306.83,
+        "NVT": 306.83,
+        "ALAB": 306.83,
+        "POWL": 306.83,
+        "TER": 306.83,
+        "RDDT": 306.83,
+        "LRCX": 306.83,
+        "GEV": 306.83
+      },
+      "tiers": {
+        "AVGO": "\u2713\u2713",
+        "TSM": "\u2713\u2713",
+        "MSFT": "\u2713\u2713",
+        "PLTR": "\u2713\u2713",
+        "MU": "\u2713\u2713\u2713",
+        "WDC": "\u2713\u2713",
+        "NVDA": "\u2713\u2713",
+        "META": "\u2713\u2713",
+        "ASML": "\u2713\u2713",
+        "CRDO": "\u2713\u2713",
+        "SNDK": "\u2713\u2713",
+        "FIX": "\u2713\u2713",
+        "EME": "\u2713\u2713",
+        "VRT": "\u2713\u2713",
+        "ANET": "\u2713\u2713",
+        "STX": "\u2713\u2713",
+        "APH": "\u2713\u2713",
+        "NVT": "\u2713\u2713",
+        "ALAB": "\u2713\u2713",
+        "POWL": "\u2713\u2713",
+        "TER": "\u2713\u2713",
+        "RDDT": "\u2713\u2713",
+        "LRCX": "\u2713\u2713",
+        "GEV": "\u2713\u2713"
+      },
+      "cash": 0.11
     }
   ],
   "exit_pending": {},
@@ -2231,6 +2289,21 @@
           "POWL",
           "LRCX"
         ]
+      },
+      {
+        "date": "2026-12-15",
+        "roster": [
+          "STX",
+          "APH",
+          "NVT",
+          "ALAB",
+          "APP",
+          "POWL",
+          "TER",
+          "RDDT",
+          "LRCX",
+          "GEV"
+        ]
       }
     ],
     "BAND_TAIL": [
@@ -2752,6 +2825,26 @@
           "LITE",
           "NXT",
           "GMED"
+        ]
+      },
+      {
+        "date": "2026-12-15",
+        "roster": [
+          "VST",
+          "CMI",
+          "RMBS",
+          "AAON",
+          "TT",
+          "KLAC",
+          "CIEN",
+          "NTAP",
+          "FORM",
+          "BE",
+          "ONTO",
+          "LITE",
+          "NXT",
+          "GMED",
+          "KEYS"
         ]
       }
     ],
@@ -3487,6 +3580,61 @@
           "VRT": 0.050365,
           "WDC": 0.047899
         }
+      },
+      {
+        "date": "2026-12-15",
+        "roster": [
+          "ALAB",
+          "ANET",
+          "APH",
+          "ASML",
+          "AVGO",
+          "CRDO",
+          "EME",
+          "FIX",
+          "GEV",
+          "LRCX",
+          "META",
+          "MSFT",
+          "MU",
+          "NVDA",
+          "NVT",
+          "PLTR",
+          "POWL",
+          "RDDT",
+          "SNDK",
+          "STX",
+          "TER",
+          "TSM",
+          "VRT",
+          "WDC"
+        ],
+        "weights": {
+          "ALAB": 0.03,
+          "ANET": 0.041237,
+          "APH": 0.048623,
+          "ASML": 0.053484,
+          "AVGO": 0.045495,
+          "CRDO": 0.03,
+          "EME": 0.057479,
+          "FIX": 0.036011,
+          "GEV": 0.044699,
+          "LRCX": 0.03459,
+          "META": 0.063668,
+          "MSFT": 0.087735,
+          "MU": 0.03,
+          "NVDA": 0.0332,
+          "NVT": 0.038436,
+          "PLTR": 0.050963,
+          "POWL": 0.035529,
+          "RDDT": 0.035691,
+          "SNDK": 0.03,
+          "STX": 0.030855,
+          "TER": 0.031832,
+          "TSM": 0.047226,
+          "VRT": 0.032346,
+          "WDC": 0.0309
+        }
       }
     ],
     "MODEL_TOP25": [
@@ -4121,6 +4269,36 @@
           "POWL",
           "LRCX"
         ]
+      },
+      {
+        "date": "2026-12-15",
+        "roster": [
+          "MU",
+          "NVDA",
+          "SNDK",
+          "FIX",
+          "TSM",
+          "CRDO",
+          "MSFT",
+          "ANET",
+          "AVGO",
+          "PLTR",
+          "META",
+          "WDC",
+          "VRT",
+          "EME",
+          "ASML",
+          "STX",
+          "APH",
+          "NVT",
+          "ALAB",
+          "APP",
+          "POWL",
+          "TER",
+          "RDDT",
+          "LRCX",
+          "GEV"
+        ]
       }
     ],
     "VQR70_TOP15": [
@@ -4721,6 +4899,36 @@
           "PLTR",
           "ISRG"
         ]
+      },
+      {
+        "date": "2026-12-15",
+        "roster": [
+          "FIX",
+          "MU",
+          "CRDO",
+          "MSFT",
+          "EME",
+          "NVDA",
+          "TSM",
+          "WDC",
+          "VRT",
+          "ASML",
+          "META",
+          "ANET",
+          "TER",
+          "VST",
+          "AVGO",
+          "STX",
+          "GEV",
+          "TT",
+          "CAMT",
+          "NVT",
+          "GOOGL",
+          "FORM",
+          "APH",
+          "PLTR",
+          "ISRG"
+        ]
       }
     ]
   },
@@ -4728,7 +4936,7 @@
     "last_resize_check": "2026-12"
   },
   "methodology_seam": {
-    "date": "2026-12-02",
-    "reason": "FCF margin uses revenue over the FCF period (inbox 2026-12-02); ZS removed from Layer 10"
+    "date": "2026-12-15",
+    "reason": "Portfolio raised from top 15 to top 25 (Entry/Exit rank 25/28), Dom 2026-12-15"
   }
 }

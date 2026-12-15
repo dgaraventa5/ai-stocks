@@ -10,7 +10,7 @@
 
 ## 1. One-line thesis
 
-> {Single sentence: why does this stock exist in the portfolio, and what is the AI-specific exposure?}
+> Powell builds custom medium-voltage switchgear and power-control buildings, and data centers have become its fastest-growing market alongside oil, gas and utilities. It is owned because a record backlog of about two years' revenue, widening margins and a cash-rich balance sheet with no debt give it real pricing power while power equipment for AI campuses stays scarce. The main risk is that data-center orders remain a minority of the business and no hyperscaler is named as a customer, so a slowdown in oil, gas or LNG projects could outweigh the AI growth.
 
 ---
 

@@ -32,6 +32,11 @@ def _build_portfolio(path, holdings, aux_sheets=True):
     sz.append(['?', 40, 0, 0, 55])
     sz.append(['✗', 0, 0, 0, 40])
     sz.append(['Portfolio Value ($)', 10000, ''])
+    # Pinned to the N/M these fixtures were written against, so they don't
+    # move with the live seeds (raised to 25/28/30 on 2026-12-15).
+    sz.append(['Entry rank', 15, ''])
+    sz.append(['Exit rank', 18, ''])
+    sz.append(['Max positions', 20, ''])
     tg = wb.create_sheet('Targets')
     tg.append(['Target Portfolio (test)'])
     tg.append(['Ticker', 'Layer', 'TOTAL', 'Tier', 'Rank', 'Status',
@@ -941,3 +946,12 @@ def test_entry_gate_off_never_consults_the_gate(monkeypatch, tmp_path):
     monkeypatch.setattr(rt, 'entry_block', boom)
 
     assert 'T15' in rt.refresh(portfolio=str(path))['entered']
+
+
+def test_rank_seeds_hold_top_25_with_room_for_the_band():
+    """2026-12-15 (Dom): the book holds the top 25. The seed defaults match the
+    sheet (rule 26), and the position ceiling sits above the exit rank so the
+    hold band can never block an entry."""
+    seeds = {name: val for name, val, _note in rt.NEW_PARAMS}
+    assert (seeds['Entry rank'], seeds['Exit rank']) == (25, 28)
+    assert seeds['Max positions'] >= seeds['Exit rank']

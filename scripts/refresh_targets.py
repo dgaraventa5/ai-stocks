@@ -137,14 +137,16 @@ NEW_PARAMS = [
     ('Entry score', 74.5, 'Non-holding ENTERs when score >= this'),
     ('Exit score', 73.0, 'Holding EXITs when score < this (2-run confirm, or immediate on --resize)'),
     ('Exit confirm runs', 2, 'Consecutive refreshes below exit score before EXIT'),
-    ('Max positions', 20, 'Hard ceiling backstop; threshold normally binds first'),
+    ('Max positions', 30, 'Hard ceiling backstop, kept above Exit rank so the '
+                          'hold band never blocks an entry (20 -> 30, 2026-12-15)'),
     ('Max stale price days', 7, 'Last trade older than this = dead, excluded'),
     ('Layer cap %', 1.0, 'Max weight per layer. 1.0 = off (Dom 2026-06-10: caps '
                          'manage label- not factor-concentration; use single-name '
                          'cap + capex tripwire instead).'),
-    ('Entry rank', 15, 'selection.mode=rank: non-holding ENTERs at rank <= N '
-                       '(v2 spec B1); inert under mode=score'),
-    ('Exit rank', 18, 'selection.mode=rank: holding EXITs below rank M; '
+    ('Entry rank', 25, 'selection.mode=rank: non-holding ENTERs at rank <= N '
+                       '(v2 spec B1; 15 -> 25 on 2026-12-15, Dom); inert '
+                       'under mode=score'),
+    ('Exit rank', 28, 'selection.mode=rank: holding EXITs below rank M; '
                       'N+1..M is the hysteresis dead-band; inert under '
                       'mode=score'),
 ]
@@ -384,7 +386,7 @@ def refresh(dry_run: bool = False, resize: bool = False,
     entry_score = float(p.get('Entry score', 74.5))
     exit_score = float(p.get('Exit score', 73.0))
     confirm_runs = int(p.get('Exit confirm runs', 2))
-    max_positions = int(p.get('Max positions', 20))
+    max_positions = int(p.get('Max positions', 30))
     stale_days = int(p.get('Max stale price days', 7))
     layer_cap = float(p.get('Layer cap %', 1.0))
     max_single = float(p['Max single position %'])
@@ -458,8 +460,8 @@ def refresh(dry_run: bool = False, resize: bool = False,
         # through rank <= M; N+1..M is the dead-band. The rule-26 2-run exit
         # confirm clock still wraps every exit crossing (continuity decision,
         # plan Task 5): below-M starts the clock, the next run confirms.
-        entry_rank = int(p.get('Entry rank', 15))
-        exit_rank = int(p.get('Exit rank', 18))
+        entry_rank = int(p.get('Entry rank', 25))
+        exit_rank = int(p.get('Exit rank', 28))
         ranked = rank_by_score(sel_live, prior_include)
         rank = {t: i + 1 for i, t in enumerate(ranked)}   # incumbency tie-break
         order = ranked
