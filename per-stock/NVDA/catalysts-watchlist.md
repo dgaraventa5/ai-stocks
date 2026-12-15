@@ -7,6 +7,8 @@ Forward-looking events that could move the thesis. Use the thesis.md §8 table a
 | 2026-12-17 | Commerce Secretary before Senate Banking (moved from 12-10; public per CNBC and HuffPost, transcribed interview per CBS) | Commerce's handling of Megaspeed. R4. Source: `context-2026-12-14.md` |
 | ~Late Feb 2027 | Q4 FY27 earnings call, the first since the reinstatement | Clears exit condition 1. Watch for rental-model accounting, FY28 growth guide (~75%), neocloud funding. |
 | ~Mar 2027 | FY2027 10-K and PwC's internal-control opinion | An adverse opinion is likely if the weaknesses are not remediated; an auditor change would be an 8-K Item 4.01. |
+| Open | Reported halt of China-legal chips (Reuters 2026-12-15) | China and Hong Kong were 9.5% of Q3 revenue. Watch for an NVIDIA statement, duration, or a guidance change. R2. Source: `context-2026-12-15.md` |
+| Late Feb 2027 | Receivables, payment terms and Oracle's supplier loan draws | Whether growth is leaning on NVIDIA's own credit. R3. Source: `context-2026-12-15.md` |
 | Open | Rental model for smaller cloud providers (CEO testimony 2026-12-10) | Scope, start date and revenue effect undisclosed. Moves revenue from sale to rent and assets onto NVIDIA's balance sheet. Growth inputs, R3. |
 | Open | Taiwan deliveries review, one customer (10-Q Note 10) | Fines "reasonably possible and could be material"; self-report if a violation is found. R4, R2. |
 | Open | SEC, DOJ, Commerce and state investigations (confirmed in the 10-Q, 2026-12-09); N.D. Cal. grand jury subpoena dated December 2025 | A Wells notice, charge or settlement naming NVIDIA. R4 is already 1. |
