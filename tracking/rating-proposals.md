@@ -658,3 +658,29 @@ Event: Yahoo adjusted closes to 2026-12-11: 126 trading days, NVDA vs SMH = −6
 Why: Band 2 "Underperforming sector by 5-20%" fits both windows. Dom declined the same move on 2026-12-02 because the 6-month gap had narrowed to −0.5pp; it has since been in band 2 on all seven closes from 12-03 to 12-11 (−5.7pp to −9.9pp). Against: the 6-month gap is only 1.6pp inside the band edge.
 Effect if approved: Total 85.17 → 84.67, rank 2 → 2 (tradable 2 → 2); tier ✓✓✓ → ✓✓ (equal-weight sizing, so no weight change); membership change: no. Computed on a scratch copy of the workbook (recalc percentile mode), single change in isolation.
 Status: PROPOSED
+
+## 2026-12-14 — RDDT — M1 EPS Revisions 5 → 2  (confidence Med)
+Event: Yahoo EPS trend 2026-12-14: FY2027 $7.037 → $6.729 over 90 days (−4.4%), 2 up / 6 down in 30 days; next quarter $1.317 → $1.227 (−6.8%), 1 up / 4 down; current quarter 8 up / 14 down. FY2026 rose $5.383 → $5.503, which is the Q3 print replacing an estimate. Targets cut across Cantor, JPMorgan, Needham and Piper (snippets). Briefing: per-stock/RDDT/context-2026-12-14.md.
+Why: Band 2 "Net negative revisions. Some cuts." Every forward period is being cut, after the company warned DAUq could fall a low-double-digit % in Q4. Against: the FY2026 count is net up (17 / 8), which points to band 3 if the print effect is counted.
+Effect if approved: Total 73.17 → 71.67, rank 21 → 23 (tradable 19 → 21); membership change: no. Scratch copy of the workbook, recalc percentile mode, single change in isolation.
+Status: PROPOSED
+
+## 2026-12-14 — APP — M1 EPS Revisions 3 → 5  (confidence Med)
+Event: Yahoo EPS trend 2026-12-14: FY2026 $15.675 → $16.303 over 90 days (+4.0%), 23 up / 0 down in 30 days; FY2027 $20.056 → $20.803 (+3.7%), 18 up / 5 down; current quarter 16 up / 1 down. Q3 beat and an above-consensus Q4 guide (2026-11-04). Briefing: per-stock/APP/context-2026-12-14.md.
+Why: Band 5 "Multiple upward revisions. Beat-and-raise pattern. Consensus moving higher." The 3 set on 2026-11-08 rested on stale counts that still held the pre-print cuts. Against: the last 7 days are flat, and FY2027 has 5 cuts in 30 days, which band 4 would also describe.
+Effect if approved: Total 71.65 → 72.65, rank 24 → 23 (tradable 22 → 21); membership change: no (APP also has a live entry hold to 2027-02-17). Scratch copy, single change in isolation.
+Status: PROPOSED
+
+## 2026-12-14 — NVT — M3 Insider Activity 3 → 4  (confidence Med)
+Event: EDGAR insider table: director Herbert K. Parker, code P open-market purchase of 3,000 shares on 2026-11-09, direct, 19,853 held after (Form 4 acc. 0000897069-26-001913). Price about $113.14 (secondary site; not on the EDGAR page), so about $339K. No other open-market buy in the visible rows.
+Why: Decision procedure step 1: exactly one insider buying → 4. Against: the dollar amount is modest (dollar size does not downgrade under the rubric), and officer sales from May to August are visible with their 10b5-1 status not shown. Band 4's "selling <5% of holdings" was not sized. Briefing: per-stock/NVT/context-2026-12-14.md.
+Effect if approved: Total 73.00 → 73.50, rank 22 → 20 (tradable 20 → 18); membership change: no (entry is rank 15). Scratch copy, single change in isolation.
+Status: PROPOSED
+
+## 2026-12-14 — POWL — M1 EPS Revisions 4 → 5  (confidence High)
+Event: Yahoo EPS trend 2026-12-14: FY2027 $6.817 → $7.697 over 30 days (+12.9%), FY2028 $8.249 → $9.445; 30-day counts all up (FY2027 5 / 0, next quarter 3 / 0). FQ4 EPS $2.23 vs $1.56 consensus (247wallst), orders $710M (8-K Ex-99.1, 2026-11-16). Briefing: per-stock/POWL/context-2026-12-14.md.
+Why: Band 5 "Multiple upward revisions. Beat-and-raise pattern. Consensus moving higher." Against: the company gave no numeric FY2027 guidance, so the "raise" is analysts', not the company's.
+Effect if approved: Total 71.58 → 72.08, rank 26 → 24 (tradable 24 → 22); membership change: no. Scratch copy, single change in isolation.
+Status: PROPOSED
+
+_All 2026-12-14 proposals together: none changes membership or tier. No change proposed: RDDT D1–D5, M2, M3, R1–R5; APP D1–D5, M3, R1–R5; NVT D1–D5, M1, M2, R1–R4; POWL D1–D5, M2, M3, R1–R4. Flagged, not proposed: APP M2 stays 1 on the 6-month basis (−20.7pp vs IGV, 0.7 points inside band 1) while the 3-month window reads band 5 (+39.4pp); POWL R1 sits at the 15% line on the forward-backlog reading (≥$400M neocloud order ÷ $2.7B backlog); RDDT M3: a secondary site's $8.9M director buy is not on EDGAR's visible rows (back to 2026-09-14), older rows unchecked; APP R4: a Bloomberg Law headline on a securities-suit dismissal (daily watch 12-14) has no docket yet._
