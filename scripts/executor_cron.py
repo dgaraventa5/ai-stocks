@@ -22,8 +22,10 @@ import subprocess
 import sys
 from pathlib import Path
 
+from run_home import home_of
+
 _REPO_ROOT = Path(__file__).resolve().parent.parent
-LIVE_DIR = _REPO_ROOT / 'tracking' / 'live'
+LIVE_DIR = home_of(_REPO_ROOT) / 'tracking' / 'live'
 
 
 def _parse_iso(ts: str) -> dt.datetime:
@@ -208,6 +210,11 @@ def heartbeat_stamp(live_dir: Path, job: str, today: str | None = None) -> None:
         hb = {}
     hb[job] = today or dt.date.today().isoformat()
     p.write_text(json.dumps(hb, indent=2) + '\n')
+
+
+# The performance series moved to GitHub Actions on 2026-09-22
+# (series_freshness.py watches it there).
+WATCHED_JOBS = ['recon', 'execute', 'ticket_gen']
 
 
 def stale_jobs(live_dir: Path, jobs: list[str], today: str | None = None,
@@ -468,8 +475,7 @@ if __name__ == '__main__':
                     help='print stale pipeline jobs and exit (weekly-scan step)')
     args = ap.parse_args()
     if args.heartbeat_check:
-        stale = stale_jobs(LIVE_DIR, ['series', 'recon', 'execute',
-                                      'ticket_gen'])
+        stale = stale_jobs(LIVE_DIR, WATCHED_JOBS)
         if stale:
             print(f'STALE pipeline jobs (no successful run in >3d): '
                   f'{", ".join(stale)}')

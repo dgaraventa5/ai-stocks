@@ -17,10 +17,11 @@ import json
 import sys
 from pathlib import Path
 
+from run_home import home_of
 import trade_ticket as tt
 
 _REPO_ROOT = Path(__file__).resolve().parent.parent
-LIVE_DIR = _REPO_ROOT / 'tracking' / 'live'
+LIVE_DIR = home_of(_REPO_ROOT) / 'tracking' / 'live'
 
 
 PCONFIG = _REPO_ROOT / 'tracking' / 'portfolio-config.json'

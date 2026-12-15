@@ -561,3 +561,8 @@ def test_quote_drift_retry_keeps_the_refused_tickets_identity(live_dir):
     ec.cron_run(live_dir, runner, lambda m: None, '2026-10-01T14:00:00Z',
                 regen=regen)
     assert got == [{'date': '2026-10-01', 'kind': 'rebalance_monthly'}]
+
+
+def test_heartbeat_check_only_watches_jobs_that_still_run():
+    # 'series' left the daily run on 2026-09-22 and alarmed every week after
+    assert ec.WATCHED_JOBS == ['recon', 'execute', 'ticket_gen']

@@ -23,8 +23,10 @@ import subprocess
 import sys
 from pathlib import Path
 
+from run_home import home_of
+
 _REPO_ROOT = Path(__file__).resolve().parent.parent
-LIVE_DIR = _REPO_ROOT / 'tracking' / 'live'
+LIVE_DIR = home_of(_REPO_ROOT) / 'tracking' / 'live'
 MCP_URL = 'https://agent.robinhood.com/mcp/trading'
 QUOTE_TOL = 0.03          # C2.5: refuse limits >3% from the live quote
 STALE_QUOTE_MARK = 'stale ticket in a moving market'   # C2.5 failure tag

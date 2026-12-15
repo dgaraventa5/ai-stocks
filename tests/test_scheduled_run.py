@@ -195,7 +195,13 @@ state_path = Path({state!r})
 st = json.loads(state_path.read_text())
 a = sys.argv[1:]
 def save(): state_path.write_text(json.dumps(st))
-if a[:2] == ["pr", "list"]:
+if a[:2] == ["pr", "list"] and "--head" not in a:
+    print(json.dumps([{{**p, "headRefName": p["head"]}} for p in st["prs"]
+                      if p["state"] == "OPEN"]))
+elif a[:2] == ["pr", "close"]:
+    next(p for p in st["prs"] if p["number"] == int(a[2]))["state"] = "CLOSED"
+    save()
+elif a[:2] == ["pr", "list"]:
     head = a[a.index("--head") + 1]
     print(json.dumps([p for p in st["prs"] if p["head"] == head][-1:]))
 elif a[:2] == ["pr", "create"]:
@@ -207,7 +213,9 @@ elif a[:2] == ["pr", "checks"]:
     print("test\t" + st["ci"] + "\t1m\thttps://ci")
 elif a[:2] == ["pr", "view"]:
     pr = next(p for p in st["prs"] if p["number"] == int(a[2]))
-    print(json.dumps({{"state": pr["state"], "mergeStateStatus":
+    if "-q" in a:
+        print(pr["head"])
+    else: print(json.dumps({{"state": pr["state"], "mergeStateStatus":
                       "BEHIND" if st.get("behind") else "CLEAN"}}))
 elif a[:2] == ["pr", "update-branch"]:
     if st.get("conflict"):
@@ -396,3 +404,226 @@ def test_a_merge_that_landed_before_gh_failed_locally_counts(tmp_path, monkeypat
     assert problems == [] and done[0] == "merged #456"
     assert _git(work, "rev-parse", "--abbrev-ref", "HEAD") == "main"
     assert "11-06" in (work / "tracking" / "live-status.json").read_text()
+
+
+# ── the runs' own folder (2026-12-14) ───────────────────────────────────────
+# Runs used to share the main checkout. Another session's branch there refused
+# eleven runs in a row, and one stranded run refused the ten after it.
+
+import datetime as _dt
+from zoneinfo import ZoneInfo as _Z
+
+
+def _home(tmp_path, monkeypatch, **kw):
+    """A main checkout with private state, wired to a fake GitHub, and every
+    outside lookup healthy. Returns (bare, home, gh state)."""
+    bare, home, state = _stranded_checkout(tmp_path, monkeypatch, **kw)
+    _git(home, "checkout", "-qf", "main")
+    (home / "tracking" / "live").mkdir()
+    (home / "tracking" / "live" / "ticket.json").write_text("{}")
+    (home / ".git" / "info" / "exclude").write_text(".cache/\ntracking/live\n")
+    monkeypatch.setattr(sr, "HOME", home)
+    monkeypatch.setattr(sr, "RUN_FOLDER", home / ".cache" / "run-checkout")
+    monkeypatch.setattr(sr, "LOCK_PATH", home / ".cache" / "scheduled-run.lock")
+    monkeypatch.setattr(sr, "UNFINISHED", home / ".cache" / "unfinished-runs.json")
+    monkeypatch.setattr(sr, "_check_sec", lambda: None)
+    monkeypatch.setattr(sr, "_check_yahoo", lambda: None)
+    # sleeping moves a fake clock, so a wait ends without waiting
+    clock = [_dt.datetime(2026, 12, 12, 8, 0, tzinfo=_dt.timezone.utc)]
+    monkeypatch.setattr(sr, "_utcnow", lambda: clock[0])
+    monkeypatch.setattr(sr.time, "sleep", lambda s: clock.__setitem__(
+        0, clock[0] + _dt.timedelta(seconds=s)))
+    return bare, home, state
+
+
+def _preflight(capsys, job="weekly-scan", **kw):
+    rc = sr.preflight(job, **kw)
+    return rc, json.loads(capsys.readouterr().out)
+
+
+def test_preflight_builds_a_folder_of_its_own(tmp_path, monkeypatch, capsys):
+    _, home, _ = _home(tmp_path, monkeypatch)
+    rc, out = _preflight(capsys)
+    run = home / ".cache" / "run-checkout"
+    assert rc == 0, out
+    assert out["folder"] == str(run)
+    assert _git(run, "rev-parse", "--abbrev-ref", "HEAD") == "main"
+    assert not (run / "tracking" / "live").exists()   # private state stays home
+
+
+def test_another_sessions_branch_in_the_main_checkout_does_not_block(
+        tmp_path, monkeypatch, capsys):
+    _, home, _ = _home(tmp_path, monkeypatch)
+    _git(home, "checkout", "-qb", "site/alt-build-trackers")
+    (home / "tracking" / "wip.md").write_text("someone's work\n")
+    rc, out = _preflight(capsys)
+    assert rc == 0
+    assert _git(home, "rev-parse", "--abbrev-ref", "HEAD") == "site/alt-build-trackers"
+    assert (home / "tracking" / "wip.md").read_text() == "someone's work\n"
+
+
+def test_the_executors_status_files_reach_the_run_folder(tmp_path, monkeypatch, capsys):
+    _, home, _ = _home(tmp_path, monkeypatch)
+    (home / "tracking" / "live-status.json").write_text('{"as_of": "11-07"}\n')
+    _preflight(capsys)
+    run = home / ".cache" / "run-checkout"
+    assert "11-07" in (run / "tracking" / "live-status.json").read_text()
+
+
+def test_half_written_work_is_set_aside_and_the_next_run_starts_clean(
+        tmp_path, monkeypatch, capsys):
+    _, home, _ = _home(tmp_path, monkeypatch)
+    _preflight(capsys, "rating-research")
+    run = home / ".cache" / "run-checkout"
+    monkeypatch.setattr(sr, "ROOT", run)
+    assert sr.branch() == 0
+    (run / "per-stock").mkdir(exist_ok=True)
+    (run / "per-stock" / "half.md").write_text("half a briefing\n")
+    sr.LOCK_PATH.unlink()                       # the session died
+    capsys.readouterr()
+    rc, out = _preflight(capsys)
+    assert rc == 0, out
+    assert not (run / "per-stock" / "half.md").exists()
+    item = out["unfinished"][0]
+    assert item["branch"].startswith("aside/")
+    assert _git(run, "show", f"{item['branch']}:per-stock/half.md") == "half a briefing"
+
+
+def test_a_red_pr_from_an_earlier_run_no_longer_blocks(tmp_path, monkeypatch, capsys):
+    prs = [{"number": 456, "head": BR, "state": "OPEN", "isDraft": False}]
+    _, home, state = _home(tmp_path, monkeypatch, ci="fail", prs=prs, pushed=True)
+    rc, out = _preflight(capsys)
+    assert rc == 0
+    assert out["unfinished"][0]["pr"] == 456
+    assert json.loads(state.read_text())["prs"][0]["state"] == "OPEN"
+
+
+def test_a_green_pr_left_by_an_earlier_run_is_merged(tmp_path, monkeypatch, capsys):
+    prs = [{"number": 456, "head": BR, "state": "OPEN", "isDraft": False}]
+    _, home, state = _home(tmp_path, monkeypatch, prs=prs, pushed=True)
+    rc, out = _preflight(capsys)
+    assert rc == 0 and out["unfinished"] == []
+    assert json.loads(state.read_text())["prs"][0]["state"] == "MERGED"
+    assert (home / ".cache" / "run-checkout" / "per-stock" / "news.md").exists()
+
+
+def test_resolving_an_unfinished_run_closes_its_pr_and_clears_it(
+        tmp_path, monkeypatch, capsys):
+    prs = [{"number": 456, "head": BR, "state": "OPEN", "isDraft": False}]
+    _, home, state = _home(tmp_path, monkeypatch, ci="fail", prs=prs, pushed=True)
+    _preflight(capsys)
+    assert sr.resolved(BR) == 0
+    assert json.loads(state.read_text())["prs"][0]["state"] == "CLOSED"
+    assert json.loads(sr.UNFINISHED.read_text()) == []
+    assert sr.resolved("main") == 1             # only ever a run's own branch
+
+
+def test_a_passing_lookup_failure_is_retried(tmp_path, monkeypatch, capsys):
+    _home(tmp_path, monkeypatch)
+    answers = iter(["Yahoo Finance returned no price rows", None])
+    monkeypatch.setattr(sr, "_check_yahoo", lambda: next(answers))
+    rc, out = _preflight(capsys)
+    assert rc == 0
+
+
+def test_a_long_outage_asks_to_be_called_again_then_gives_up(
+        tmp_path, monkeypatch, capsys):
+    _home(tmp_path, monkeypatch)
+    monkeypatch.setattr(sr, "_check_sec", lambda: "SEC EDGAR unreachable")
+    began = sr._utcnow()
+    rc, out = _preflight(capsys)
+    assert rc == sr.EXIT_AGAIN and "SEC" in out["waiting_for"][0]
+    assert sr._read_lock() is None              # waiting never blocks other jobs
+    rcs = []
+    while rc == sr.EXIT_AGAIN:
+        rc, out = _preflight(capsys)
+        rcs.append(rc)
+    assert rc == 1 and "SEC" in out["problems"][0]
+    assert sr._utcnow() - began >= _dt.timedelta(hours=sr.MAX_WAIT_HOURS)
+
+
+def test_a_second_job_queues_behind_a_live_one(tmp_path, monkeypatch, capsys):
+    _home(tmp_path, monkeypatch)
+    sr.LOCK_PATH.parent.mkdir()
+    sr.LOCK_PATH.write_text(json.dumps({"job": "daily-watch",
+                                        "started": _dt.datetime.now().isoformat()}))
+    ticks = []
+    def sleep(s):
+        ticks.append(s)
+        if len(ticks) == 2:
+            sr.LOCK_PATH.unlink()
+    monkeypatch.setattr(sr.time, "sleep", sleep)
+    rc, out = _preflight(capsys, "weekly-scan")
+    assert rc == 0 and len(ticks) == 2
+    assert sr._read_lock()["job"] == "weekly-scan"
+
+
+def test_the_lock_can_only_be_taken_once(tmp_path, monkeypatch):
+    monkeypatch.setattr(sr, "LOCK_PATH", tmp_path / "c" / "l.lock")
+    assert sr.take_lock("daily-watch", _dt.datetime.now()) is True
+    assert sr.take_lock("tsla-brief", _dt.datetime.now()) is False
+    assert sr._read_lock()["job"] == "daily-watch"
+
+
+def test_release_leaves_another_jobs_lock_alone(tmp_path, monkeypatch):
+    monkeypatch.setattr(sr, "LOCK_PATH", tmp_path / "l.lock")
+    sr.take_lock("daily-watch", _dt.datetime.now())
+    assert sr.release("weekly-scan") == 1 and sr.LOCK_PATH.exists()
+    assert sr.release("daily-watch") == 0 and not sr.LOCK_PATH.exists()
+    assert sr.release("daily-watch") == 0       # already gone is fine
+
+
+def test_the_daily_watch_waits_for_the_new_york_close():
+    et = _Z("America/New_York")
+    def wait(*a):
+        return sr.seconds_until_close("daily-watch", _dt.datetime(*a, tzinfo=et))
+    assert wait(2026, 12, 3, 15, 51) == 19 * 60      # the 12-03 laptop-on-ET case
+    assert wait(2026, 12, 3, 18, 45) == 0
+    assert wait(2026, 12, 3, 7, 0) == 0              # catching up on yesterday
+    assert wait(2026, 12, 5, 12, 0) == 0             # Saturday
+    assert sr.seconds_until_close(
+        "weekly-scan", _dt.datetime(2026, 12, 3, 12, 0, tzinfo=et)) == 0
+
+
+def test_branch_refuses_outside_the_runs_own_folder(tmp_path, monkeypatch, capsys):
+    _, home, _ = _home(tmp_path, monkeypatch)
+    _preflight(capsys)
+    assert sr.branch() == 1                          # ROOT is still the main checkout
+    assert _git(home, "rev-parse", "--abbrev-ref", "HEAD") == "main"
+
+
+def test_a_taken_branch_name_gets_a_suffix(tmp_path, monkeypatch, capsys):
+    _, home, _ = _home(tmp_path, monkeypatch)
+    _preflight(capsys)
+    today = f"{_dt.datetime.now():%Y-%m-%d}"
+    run = home / ".cache" / "run-checkout"
+    _git(home, "push", "-q", "origin", f"main:refs/heads/auto/weekly-scan-{today}")
+    monkeypatch.setattr(sr, "ROOT", run)
+    assert sr.branch() == 0
+    assert _git(run, "rev-parse", "--abbrev-ref", "HEAD") == f"auto/weekly-scan-{today}-2"
+    assert sr.run_branch(sr._read_lock()) == f"auto/weekly-scan-{today}-2"
+
+
+def test_the_linked_private_folder_can_never_be_staged():
+    assert sr.staged_violations(["tracking/live"]) == ["tracking/live"]
+
+
+def test_a_landed_run_brings_the_main_checkout_up_to_date(tmp_path, monkeypatch, capsys):
+    bare, home, _ = _home(tmp_path, monkeypatch)
+    _preflight(capsys)
+    run = home / ".cache" / "run-checkout"
+    monkeypatch.setattr(sr, "ROOT", run)
+    sr.branch()
+    (run / "tracking" / "new.md").write_text("landed\n")
+    assert sr.land("weekly-scan: x", None) == 0 and sr.merge() == 0
+    assert (home / "tracking" / "new.md").read_text() == "landed\n"
+    assert _git(home, "rev-parse", "HEAD") == _git(bare, "rev-parse", "main")
+
+
+def test_a_busy_main_checkout_is_left_alone_after_landing(tmp_path, monkeypatch, capsys):
+    _, home, _ = _home(tmp_path, monkeypatch)
+    _git(home, "checkout", "-qb", "feature")
+    before = _git(home, "rev-parse", "HEAD")
+    monkeypatch.setattr(sr, "ROOT", sr.RUN_FOLDER)
+    note = sr.sync_home()
+    assert "feature" in note and _git(home, "rev-parse", "HEAD") == before

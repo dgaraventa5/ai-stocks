@@ -4,16 +4,21 @@ The scheduled skills (/daily-watch, /weekly-scan, /rating-research) are run by
 an LLM session with nobody at the keyboard. Everything that must not be left
 to judgment lives here instead:
 
-  preflight      prove the run can work BEFORE it starts — SEC and Yahoo are
-                 reachable, the checkout is a clean, current `main`, GitHub is
-                 logged in, no earlier scheduled run is still open — and take
-                 a lock. Before the checks it finishes an earlier run that
-                 committed its work but was cut off before merging (pushes,
-                 opens the PR, merges on green CI, returns to main) — one
-                 interrupted run must not block every run after it.
-                 Any failure exits 1 with a plain reason. A run that
-                 cannot reach its data sources stops; it never degrades to a
-                 partial report (the 2026-06..09 cloud scans did, for months).
+  preflight      get the run ready, or say it has to wait. It builds or resets
+                 the runs' OWN project folder (`.cache/run-checkout`, a
+                 separate clone), so whatever another session is doing in the
+                 main checkout cannot block a run. Work an earlier run left
+                 behind is landed if it is good and set aside if it is not:
+                 it is listed under `unfinished`, never in the way. Then it
+                 checks SEC, Yahoo and GitHub and takes a lock.
+                 Exit 0: ready, `cd` to the printed folder. Exit 75: something
+                 is busy, down or (daily watch) New York has not closed yet;
+                 run the same command again. Exit 1: gave up after
+                 MAX_WAIT_HOURS; the day is lost and Dom should hear about it.
+                 It never degrades to a partial report (the 2026-06..09 cloud
+                 scans did, for months).
+  resolved       an unfinished run's work was redone or is not needed: close
+                 its PR and stop listing it.
   scan-filings   list recent 8-K / 6-K filings from SEC EDGAR for the watch
                  scope or the whole watchlist. Fetch failures are counted and
                  a high failure rate exits 1 — "no filings" and "could not
@@ -45,15 +50,29 @@ from __future__ import annotations
 import argparse
 import datetime as dt
 import json
+import os
 import subprocess
 import sys
 import time
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent.parent
-LOCK_PATH = ROOT / ".cache" / "scheduled-run.lock"
-LIVE_DIR = ROOT / "tracking" / "live"
-WORKBOOK_LOCK = ROOT / "00-master" / "~$ai_supply_chain_scoring.xlsx"
+sys.path.insert(0, str(ROOT / "scripts"))
+from run_home import RUN_FOLDER_REL, home_of                     # noqa: E402
+
+# The main checkout holds what only exists on this Mac (the lock, tickets, the
+# sentinel's memory). Runs work in RUN_FOLDER and share that state.
+HOME = home_of(ROOT)
+RUN_FOLDER = HOME / RUN_FOLDER_REL
+LOCK_PATH = HOME / ".cache" / "scheduled-run.lock"
+UNFINISHED = HOME / ".cache" / "unfinished-runs.json"
+WORKBOOK_REL = "00-master/~$ai_supply_chain_scoring.xlsx"
+EXIT_AGAIN = 75                 # preflight: not ready yet, run it again
+CALL_SECONDS = 8 * 60           # one preflight call stays under a 10-minute limit
+RETRY_SECONDS = 60
+MAX_WAIT_HOURS = 3              # then the run is given up and reported
+CLOSE_JOBS = {"daily-watch"}    # jobs that need the day's closing prices
+CLOSE_MARGIN = 10 * 60
 LOCK_MAX_AGE_HOURS = 4          # a crashed run must not block the next one forever
 RUN_BRANCH_PREFIX = "auto/"     # every scheduled run's branch: auto/<job>-<date>
 MAX_FETCH_FAILURE_RATE = 0.20   # above this the scan is treated as blocked
@@ -77,7 +96,7 @@ def lock_is_live(lock: dict | None, now: dt.datetime,
     if not lock or "started" not in lock:
         return False
     try:
-        started = dt.datetime.fromisoformat(lock["started"])
+        started = dt.datetime.fromisoformat(lock.get("seen") or lock["started"])
     except ValueError:
         return False
     return (now - started) < dt.timedelta(hours=max_age_hours)
@@ -147,13 +166,16 @@ def staged_violations(paths: list[str]) -> list[str]:
     """Staged files a scheduled run must never commit (empty = fine)."""
     ok_roots = tuple(r + "/" for r in LAND_PATHS)
     return sorted(p for p in paths
-                  if p.startswith(PRIVATE_PREFIX) or not p.startswith(ok_roots))
+                  if (p + "/").startswith(PRIVATE_PREFIX)
+                  or not p.startswith(ok_roots))
 
 
 def run_branch(lock: dict | None) -> str | None:
     """The one branch this run may create, push and merge."""
     if not lock or not lock.get("job") or not lock.get("started"):
         return None
+    if lock.get("branch"):
+        return lock["branch"]
     job = "".join(c for c in str(lock["job"]) if c.isalnum() or c == "-")
     return f"{RUN_BRANCH_PREFIX}{job}-{str(lock['started'])[:10]}"
 
@@ -248,13 +270,56 @@ def stranded_plan(branch: str, modified: list[str], ahead: int,
 
 # ── side-effecting shell ────────────────────────────────────────────────────
 
-def _run(cmd: list[str], timeout: int = 60) -> tuple[int, str]:
+def _run(cmd: list[str], timeout: int = 60,
+         cwd: Path | None = None) -> tuple[int, str]:
     try:
-        p = subprocess.run(cmd, cwd=ROOT, capture_output=True, text=True,
+        p = subprocess.run(cmd, cwd=cwd or ROOT, capture_output=True, text=True,
                            timeout=timeout)
         return p.returncode, (p.stdout + p.stderr).strip()
     except (OSError, subprocess.TimeoutExpired) as e:
         return 1, str(e)
+
+
+def _utcnow() -> dt.datetime:
+    return dt.datetime.now(dt.timezone.utc)
+
+
+def seconds_until_close(job: str, now_et: dt.datetime) -> int:
+    """How long a closing-price job should wait. Only during New York trading
+    hours: before the open, the run is catching up on the previous session.
+    (2026-12-03: the laptop was on Eastern time and the watch ran before the
+    close.)"""
+    from trading_calendar import close_utc, is_trading_day
+    if job not in CLOSE_JOBS or not is_trading_day(now_et.date()):
+        return 0
+    if (now_et.hour, now_et.minute) < (9, 30):
+        return 0
+    ready = close_utc(now_et.date()) + dt.timedelta(seconds=CLOSE_MARGIN)
+    return max(0, int((ready - now_et).total_seconds()))
+
+
+def take_lock(job: str, now: dt.datetime) -> bool:
+    """Take the lock, or return False if a live run has it. The file is created
+    in one step: checking first and writing later let two jobs both start on
+    2026-10-23."""
+    LOCK_PATH.parent.mkdir(parents=True, exist_ok=True)
+    if LOCK_PATH.exists() and not lock_is_live(_read_lock(), now):
+        LOCK_PATH.unlink(missing_ok=True)          # a crashed run's leftovers
+    try:
+        fd = os.open(LOCK_PATH, os.O_CREAT | os.O_EXCL | os.O_WRONLY)
+    except FileExistsError:
+        return False
+    with os.fdopen(fd, "w") as f:
+        json.dump({"job": job, "started": now.isoformat(timespec="seconds")}, f)
+    return True
+
+
+def _update_lock(**fields) -> None:
+    """Record something about this run and show it is still alive."""
+    lock = _read_lock()
+    if lock:
+        lock.update(fields, seen=dt.datetime.now().isoformat(timespec="seconds"))
+        LOCK_PATH.write_text(json.dumps(lock, indent=2))
 
 
 def _read_lock() -> dict | None:
@@ -279,73 +344,248 @@ def _check_sec() -> str | None:
 def _check_yahoo() -> str | None:
     try:
         import yfinance as yf
-        h = yf.Ticker("NVDA").history(period="5d")
-        if not len(h):
-            return "Yahoo Finance returned no price rows for NVDA"
+        # one name coming back empty is a Yahoo hiccup, not an outage
+        if not any(len(yf.Ticker(t).history(period="5d"))
+                   for t in ("NVDA", "MSFT", "SPY")):
+            return "Yahoo Finance returned no price rows"
     except Exception as e:                       # noqa: BLE001
         return f"Yahoo Finance unreachable ({type(e).__name__}: {str(e)[:120]})"
     return None
 
 
-def preflight(job: str) -> int:
-    now = dt.datetime.now()
-    problems: list[str] = []
+def _load_unfinished() -> list[dict]:
+    try:
+        return json.loads(UNFINISHED.read_text())
+    except (OSError, ValueError):
+        return []
 
-    lock = _read_lock()
-    if lock_is_live(lock, now):
-        problems.append(f"another scheduled run holds the lock "
-                        f"({lock.get('job')} since {lock.get('started')})")
 
-    if WORKBOOK_LOCK.exists():
-        problems.append("the scoring workbook is open in Excel — close it")
+def _save_unfinished(items: list[dict]) -> None:
+    UNFINISHED.parent.mkdir(parents=True, exist_ok=True)
+    UNFINISHED.write_text(json.dumps(items, indent=2, ensure_ascii=False) + "\n")
 
-    recovered: list[str] = []
-    if not problems:              # never touch a branch a live run may own
-        recovered, stuck = recover_stranded()
-        problems += stuck
 
-    _, branch = _run(["git", "rev-parse", "--abbrev-ref", "HEAD"])
-    _, status = _run(["git", "status", "--porcelain", "--untracked-files=no"])
+def _build_run_folder() -> str:
+    """Make sure the runs' clone exists. Returns a problem, or ''."""
+    if not (RUN_FOLDER / ".git").exists():
+        RUN_FOLDER.parent.mkdir(parents=True, exist_ok=True)
+        rc, url = _run(["git", "remote", "get-url", "origin"], cwd=HOME)
+        if rc:
+            return f"main checkout has no origin remote ({url[:120]})"
+        rc, out = _run(["git", "clone", "-q", "--no-tags", url, str(RUN_FOLDER)],
+                       timeout=600, cwd=HOME)
+        if rc:
+            return f"could not create the run folder ({out[:160]})"
+        for key in ("user.name", "user.email"):
+            rc, val = _run(["git", "-C", str(HOME), "config", key])
+            if not rc and val:
+                _run(["git", "-C", str(RUN_FOLDER), "config", key, val])
+    return ""
+
+
+def _bring_status_files() -> None:
+    """The executor writes these in the main checkout; the run commits them."""
+    for rel in MACHINE_WRITTEN:
+        if (HOME / rel).exists():
+            (RUN_FOLDER / rel).write_bytes((HOME / rel).read_bytes())
+
+
+def _set_aside(why: str) -> dict:
+    """Keep what a dead run left in the folder on a branch of its own, on this
+    Mac only: nobody has checked it, so it is never pushed."""
+    name = _current_branch()
+    _run(["git", "checkout", "-q", "--", *sorted(MACHINE_WRITTEN)])
+    _run(["git", "add", "-A"])
+    _, staged = _run(["git", "diff", "--cached", "--name-only"])
+    if staged:
+        name = f"aside/{name.split('/')[-1]}-{_utcnow():%Y%m%d%H%M%S}"
+        _run(["git", "checkout", "-q", "-b", name])
+        _run(["git", "commit", "-q", "--no-verify", "-m",
+              f"Set aside: {why}\n\n{HOLD_TRAILER}"])
+    return {"branch": name, "pr": None, "why": why, "files": staged.splitlines()[:20]}
+
+
+def _sweep_open_prs(items: list[dict]) -> tuple[list[str], list[dict], str]:
+    """Merge every earlier run's PR that is good; list the rest. Returns
+    (merged, unfinished, problem reaching GitHub)."""
+    rc, out = _run(["gh", "pr", "list", "--state", "open", "--json",
+                    "number,headRefName,isDraft"])
+    if rc:
+        return [], items, f"GitHub CLI not usable ({out[:120]})"
+    merged: list[str] = []
+    prs = [p for p in json.loads(out or "[]")
+           if str(p.get("headRefName", "")).startswith(RUN_BRANCH_PREFIX)]
+    items = [i for i in items if not i.get("pr")
+             or i["pr"] in {p["number"] for p in prs}]
+    known = {i.get("pr"): i for i in items}
+    for p in prs:
+        why = ("its tests failed, so it was held" if p.get("isDraft")
+               else _merge_pr(p["number"]))
+        if not why:
+            merged.append(f"merged #{p['number']}")
+            items = [i for i in items if i.get("pr") != p["number"]]
+        elif p["number"] in known:
+            known[p["number"]]["why"] = why
+        else:
+            items.append({"branch": p["headRefName"], "pr": p["number"], "why": why})
+    return merged, items, ""
+
+
+def _ready_folder() -> tuple[list[str], list[dict], str]:
+    """Land or set aside what is in the run folder and reset it to the latest
+    main. Returns (recovered, unfinished, problem)."""
+    problem = _build_run_folder()
+    if problem:
+        return [], _load_unfinished(), problem
+    rc, out = _run(["git", "fetch", "-q", "origin", "main"], timeout=120)
+    if rc:
+        return [], _load_unfinished(), f"git fetch failed ({out[:120]})"
+    items = _load_unfinished()
+    recovered, stuck = recover_stranded()
+    _, left = _run(["git", "status", "--porcelain"])
+    left = [ln for ln in left.splitlines() if ln[2:].strip() not in MACHINE_WRITTEN]
+    if stuck or left:
+        items.append(_set_aside("; ".join(stuck) or "files left uncommitted"))
+        _save_unfinished(items)
+    merged, items, problem = _sweep_open_prs(items)
+    # an aside entry for a branch whose PR is listed too would say it twice
+    with_pr = {i["branch"] for i in items if i.get("pr")}
+    items = [i for i in items if i.get("pr") or i["branch"] not in with_pr]
+    _save_unfinished(items)
+    if problem:
+        return recovered, items, problem
+    _run(["git", "fetch", "-q", "origin", "main"], timeout=120)
+    rc, out = _run(["git", "checkout", "-q", "-f", "-B", "main", "origin/main"])
+    if rc:
+        return recovered, items, f"could not reset the run folder ({out[:120]})"
+    _bring_status_files()
+    return recovered + merged, items, ""
+
+
+def sync_home() -> str:
+    """Bring the main checkout up to date, because the morning executor reads
+    Targets there. Someone else's work is left alone. Returns a note, or ''."""
+    def git(*args):
+        return _run(["git", *args], timeout=120, cwd=HOME)
+    if HOME == ROOT:
+        return ""
+    if (HOME / WORKBOOK_REL).exists():
+        return "main checkout not updated: the scoring workbook is open in Excel"
+    git("fetch", "-q", "origin", "main")
+    _, branch = git("rev-parse", "--abbrev-ref", "HEAD")
+    _, status = git("status", "--porcelain", "--untracked-files=no")
     modified = [ln.split(maxsplit=1)[1] for ln in status.splitlines()
                 if len(ln.split(maxsplit=1)) == 2]
-    rc, out = _run(["git", "fetch", "origin", "main"], timeout=120)
-    if rc:
-        problems.append(f"git fetch failed ({out[:120]})")
-    _, ahead = _run(["git", "rev-list", "--count", "origin/main..main"])
-    problems += git_problems(branch, modified, int(ahead) if ahead.isdigit() else 0)
+    _, ahead = git("rev-list", "--count", "origin/main..main")
+    busy = git_problems(branch, modified, int(ahead) if ahead.isdigit() else 0)
+    if busy:
+        return "main checkout not updated: " + "; ".join(busy)
+    saved = {m: (HOME / m).read_bytes() for m in modified}
+    if saved:
+        git("checkout", "-q", "--", *saved)
+    rc, out = git("merge", "-q", "--ff-only", "origin/main")
+    for rel, data in saved.items():
+        (HOME / rel).write_bytes(data)
+    return f"main checkout not updated: {out[:120]}" if rc else ""
 
-    rc, out = _run(["gh", "pr", "list", "--state", "open", "--json",
-                    "number,headRefName"])
-    if rc:
-        problems.append(f"GitHub CLI not usable ({out[:120]}) — run `gh auth login`")
-    else:
-        stuck = open_run_prs(json.loads(out or "[]"))
-        if stuck:
-            problems.append("an earlier scheduled run's PR is still open: "
-                            + ", ".join(stuck))
 
-    for check in (_check_sec, _check_yahoo):
-        msg = check()
-        if msg:
-            problems.append(msg)
+def _wait_state(job: str) -> Path:
+    return HOME / ".cache" / f"waiting-{run_branch({'job': job, 'started': 'x'})[5:-2]}.json"
 
-    if not problems:                              # only now touch the checkout
-        rc, out = _run(["git", "merge", "--ff-only", "origin/main"])
-        if rc:
-            problems.append(f"could not fast-forward main ({out[:120]})")
 
-    if problems:
-        print(json.dumps({"ok": False, "job": job, "problems": problems,
-                          "recovered": recovered}, indent=2, ensure_ascii=False))
-        return 1
+def _give_up_at(job: str) -> dt.datetime:
+    """When this run stops trying. Remembered across calls; an old record
+    belongs to an earlier day's run."""
+    path, now = _wait_state(job), _utcnow()
+    try:
+        until = dt.datetime.fromisoformat(json.loads(path.read_text())["until"])
+        if until > now - dt.timedelta(hours=1):
+            return until
+    except (OSError, ValueError, KeyError):
+        pass
+    until = now + dt.timedelta(hours=MAX_WAIT_HOURS)
+    path.parent.mkdir(parents=True, exist_ok=True)
+    path.write_text(json.dumps({"until": until.isoformat()}))
+    return until
 
-    LOCK_PATH.parent.mkdir(parents=True, exist_ok=True)
-    LOCK_PATH.write_text(json.dumps({
-        "job": job, "started": now.isoformat(timespec="seconds")}, indent=2))
-    print(json.dumps({"ok": True, "job": job,
-                      "branch": f"{RUN_BRANCH_PREFIX}{job}-{now:%Y-%m-%d}",
-                      "date": f"{now:%Y-%m-%d}", "recovered": recovered},
-                     indent=2, ensure_ascii=False))
+
+def _attempt(job: str) -> tuple[dict | None, list[str]]:
+    """One try at getting ready. Returns (result, []) holding the lock, or
+    (None, problems) without it."""
+    global ROOT
+    if not take_lock(job, dt.datetime.now()):
+        lock = _read_lock() or {}
+        return None, [f"waiting for {lock.get('job')} to finish "
+                      f"(running since {lock.get('started')})"]
+    ok, caller_root = False, ROOT
+    try:
+        problems = [m for m in (_check_sec(), _check_yahoo()) if m]
+        if problems:
+            return None, problems
+        ROOT = RUN_FOLDER
+        recovered, unfinished, problem = _ready_folder()
+        if problem:
+            return None, [problem]
+        note = sync_home()
+        ok = True
+        return {"ok": True, "job": job, "folder": str(RUN_FOLDER),
+                "date": f"{dt.datetime.now():%Y-%m-%d}", "recovered": recovered,
+                "unfinished": unfinished, "note": note}, []
+    finally:
+        ROOT = caller_root
+        if not ok:
+            LOCK_PATH.unlink(missing_ok=True)
+
+
+def preflight(job: str, now_et: dt.datetime | None = None) -> int:
+    from zoneinfo import ZoneInfo
+    call_ends = _utcnow() + dt.timedelta(seconds=CALL_SECONDS)
+
+    def again(waiting: list[str]) -> int:
+        print(json.dumps({"ok": False, "job": job, "waiting_for": waiting,
+                          "next": "run the same preflight command again"},
+                         indent=2, ensure_ascii=False))
+        return EXIT_AGAIN
+
+    to_close = seconds_until_close(
+        job, now_et or _utcnow().astimezone(ZoneInfo("America/New_York")))
+    if to_close:
+        time.sleep(min(to_close, CALL_SECONDS))
+        if to_close > CALL_SECONDS:
+            return again([f"New York closes in {to_close // 60} minutes"])
+        call_ends = _utcnow() + dt.timedelta(seconds=RETRY_SECONDS)
+    give_up = _give_up_at(job)
+    while True:
+        result, problems = _attempt(job)
+        if result:
+            _wait_state(job).unlink(missing_ok=True)
+            print(json.dumps(result, indent=2, ensure_ascii=False))
+            return 0
+        if _utcnow() >= give_up:
+            _wait_state(job).unlink(missing_ok=True)
+            print(json.dumps({"ok": False, "job": job, "problems": problems,
+                              "tried_for_hours": MAX_WAIT_HOURS},
+                             indent=2, ensure_ascii=False))
+            return 1
+        if _utcnow() + dt.timedelta(seconds=RETRY_SECONDS) > call_ends:
+            return again(problems)
+        time.sleep(RETRY_SECONDS)
+
+
+def resolved(branch_name: str) -> int:
+    """Close the books on an unfinished run. Its commits stay where they are."""
+    if not branch_name.startswith((RUN_BRANCH_PREFIX, "aside/")):
+        return _fail(f"{branch_name} is not a scheduled run's branch")
+    items = _load_unfinished()
+    for i in items:
+        if i["branch"] == branch_name and i.get("pr"):
+            rc, out = _run(["gh", "pr", "close", str(i["pr"]), "--comment",
+                            "Closed by a later scheduled run, which redid this "
+                            "work or found it no longer needed."])
+            if rc:
+                return _fail(f"could not close #{i['pr']}: {out[:120]}")
+    _save_unfinished([i for i in items if i["branch"] != branch_name])
+    print(json.dumps({"ok": True, "resolved": branch_name}))
     return 0
 
 
@@ -423,13 +663,25 @@ def _current_branch() -> str:
     return _run(["git", "rev-parse", "--abbrev-ref", "HEAD"])[1]
 
 
+def _branch_taken(name: str) -> bool:
+    local, _ = _run(["git", "rev-parse", "-q", "--verify", f"refs/heads/{name}"])
+    _, remote = _run(["git", "ls-remote", "--heads", "origin", name])
+    return local == 0 or bool(remote)
+
+
 def branch() -> int:
-    name = run_branch(_read_lock())
-    if not name:
+    lock = _read_lock()
+    base = run_branch(lock)
+    if not base:
         return _fail("no lock — run preflight first")
+    if ROOT.resolve() != RUN_FOLDER.resolve():
+        return _fail(f"not in the runs' own folder — cd {RUN_FOLDER} first")
+    name = next(n for n in [base] + [f"{base}-{i}" for i in range(2, 50)]
+                if not _branch_taken(n))
     rc, out = _run(["git", "checkout", "-b", name, "origin/main"])
     if rc:
         return _fail(f"could not create {name}: {out[:160]}")
+    _update_lock(branch=name)
     print(json.dumps({"ok": True, "branch": name}))
     return 0
 
@@ -616,7 +868,8 @@ def land(message: str, body_file: str | None, hold: bool = False) -> int:
     name = run_branch(lock)
     if not name or _current_branch() != name:
         return _fail(f"not on this run's branch ({name})")
-    _run(["git", "add", "--", *LAND_PATHS])
+    # git stages nothing at all if one of the named folders is missing
+    _run(["git", "add", "--", *[p for p in LAND_PATHS if (ROOT / p).exists()]])
     _, staged = _run(["git", "diff", "--cached", "--name-only"])
     paths = [p for p in staged.splitlines() if p.strip()]
     bad = staged_violations(paths)
@@ -639,8 +892,7 @@ def land(message: str, body_file: str | None, hold: bool = False) -> int:
                                draft=hold)
     if problem:
         return _fail(problem)
-    lock["pr"] = number
-    LOCK_PATH.write_text(json.dumps(lock, indent=2))
+    _update_lock(pr=number)
     print(json.dumps({"ok": True, "pr": number, "files": len(paths),
                       "resumed": action == "resume", "held": hold}))
     return 0
@@ -661,7 +913,7 @@ def merge() -> int:
     problem = _return_to_main(name)
     if problem:
         return _fail(f"merged, but {problem}")
-    print(json.dumps({"ok": True, "merged": pr}))
+    print(json.dumps({"ok": True, "merged": pr, "note": sync_home()}))
     return 0
 
 
@@ -689,7 +941,12 @@ def notify(message: str) -> int:
     return 0
 
 
-def release() -> int:
+def release(job: str) -> int:
+    """Drop the lock if it is this job's. A run that never got the lock used
+    to delete whichever one was there."""
+    owner = (_read_lock() or {}).get("job")
+    if owner and owner != job:
+        return _fail(f"the lock belongs to {owner}, not {job} — left alone")
     LOCK_PATH.unlink(missing_ok=True)
     print("lock released")
     return 0
@@ -712,11 +969,14 @@ def main(argv=None) -> int:
     ln.add_argument("--body-file")
     ln.add_argument("--hold", action="store_true",
                     help="tests failed: open the PR as a draft and do not merge; "
-                         "the next preflight refuses until Dom deals with it")
+                         "the next run lists it as unfinished")
     sub.add_parser("merge")
     nt = sub.add_parser("notify")
     nt.add_argument("--message", required=True)
-    sub.add_parser("release")
+    rl = sub.add_parser("release")
+    rl.add_argument("--job", required=True)
+    rs = sub.add_parser("resolved")
+    rs.add_argument("--branch", required=True)
     a = ap.parse_args(argv)
     if a.cmd == "preflight":
         return preflight(a.job)
@@ -732,7 +992,9 @@ def main(argv=None) -> int:
         return merge()
     if a.cmd == "notify":
         return notify(a.message)
-    return release()
+    if a.cmd == "resolved":
+        return resolved(a.branch)
+    return release(a.job)
 
 
 if __name__ == "__main__":
