@@ -309,8 +309,11 @@ def _load_ev_fcf_map():
             for k, v in data.items()}
 
 
-def recalc(xlsx=XLSX, mode='percentile'):
-    """Recompute Watchlist scores.
+def load_inputs(xlsx=XLSX, mode='percentile'):
+    """(rows, metric scores by row number, category weights) for _assemble().
+
+    Split from recalc() so a caller can change a rating in `rows` and re-score
+    without touching the workbook (apply_ratings.py).
 
     mode='percentile' (LIVE default, P1): the six style-biased metrics (EV/EBITDA,
     FCF-yield, P/S, ROIC, gross margin, FCF margin) are ranked within each
@@ -342,6 +345,12 @@ def recalc(xlsx=XLSX, mode='percentile'):
         ms = _metric_scores_percentile(rows)
     else:
         ms = {row['row']: _metric_scores_absolute(row) for row in rows}
+    return rows, ms, w
+
+
+def recalc(xlsx=XLSX, mode='percentile'):
+    """Recompute Watchlist scores. See load_inputs() for `mode`."""
+    rows, ms, w = load_inputs(xlsx, mode)
     return [_assemble(row, ms[row['row']], w) for row in rows]
 
 
