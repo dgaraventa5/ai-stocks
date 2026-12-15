@@ -33,6 +33,9 @@ import datetime as dt
 # 70-100 keeps every real quarter and excludes half-years (~182d).
 QUARTER_MIN_DAYS = 70
 QUARTER_MAX_DAYS = 100
+# Longest period a 10-Q can legitimately report: a nine-month year-to-date
+# frame (273 days, up to ~280 on a 52/53-week calendar), with margin.
+QUARTERLY_FILING_MAX_DAYS = 300
 
 
 def _date(value):
@@ -67,6 +70,13 @@ def quarterly_from_facts(usd_facts) -> dict[str, float]:
             continue
         days = (end - start).days
         if days <= 0:
+            continue
+        # A 10-Q covers at most nine months year-to-date. A longer period on a
+        # 10-Q is a tagging error: FIX's 2026 Q1 10-Q filed Q1 revenue under a
+        # full-year 2025 frame, which, being filed later, replaced the 10-K's
+        # annual figure and made Q4 2025 = FY - 9M come out at -$4.6B
+        # (inbox 2026-12-14, ask:data_fix:FIX:expectations-ps).
+        if str(fact.get("form") or "").startswith("10-Q") and days > QUARTERLY_FILING_MAX_DAYS:
             continue
         ladders.setdefault(start, {})[end] = val
         if _is_quarter_gap(days):

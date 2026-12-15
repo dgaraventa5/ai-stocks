@@ -541,146 +541,146 @@ Status: DECLINED by Dom 2026-12-02 via inbox — wait for the Commission's final
 Event: FY2026 10-K (filed 2026-11-19), MD&A segment table: Advanced Solutions (TCB, die-attach — the direct AI line) $112.7M of $1,183M revenue = 9.5%, with an operating loss of $(38.4)M. The ball-bonder rise the 10-K credits to "AI adoption and global data center buildouts" is mainly China packaging capacity. Source: per-stock/KLIC/context-2026-12-06.md.
 Why: Band 3 "10-25%. Meaningful AI exposure but legacy/non-AI is still majority." The direct AI line is under 10%; even with part of general-semi counted as AI demand, AI-driven revenue does not reach band 4's 25-50%.
 Effect if approved: Total 72.11 → 71.11, rank 24 → 28 (tradable 23 → 26); membership change: no. Computed on a scratch copy of the workbook (recalc percentile mode), single change in isolation.
-Status: PROPOSED
+Status: APPROVED by Dom 2026-12-14 via inbox, applied
 
 ## 2026-12-06 — KLIC — D4 Capacity Investment 5 → 4  (confidence Low)
 Event: FY2026 10-K Liquidity: FY27 capex guided at $30-34M; Item 1 Backlog: $720M backlog, mostly cancellable "with limited or no penalties." Singapore Advanced Solutions capacity raised to ~$500M a year (Q4 call recap, Finviz).
 Why: Band 4 "Active expansion in progress. Capacity growing meaningfully YoY" (the rubric anchors most semi-equipment in this cycle at 4). Band 5 needs "Major buildout funded... customer commitments backing it", and the capex and cancellable backlog do not meet that.
 Effect if approved: Total 72.11 → 71.11, rank 24 → 28 (tradable 23 → 26); membership change: no. Scratch copy, single change in isolation.
-Status: PROPOSED
+Status: APPROVED by Dom 2026-12-14 via inbox, applied
 
 ## 2026-12-06 — KLIC — D5 Hyperscaler Exposure 4 → 3  (confidence Med)
 Event: FY2026 10-K Note 16: the largest customers are Chinese OSATs (Haoseng 16.1%, Huatian 13.5%); first panel-level TCB tools went to two Taiwan packaging houses (press release 2026-11-18). No hyperscaler revenue or program is disclosed.
 Why: Band 3 sits at the rubric's semi-equipment anchor (3-4). Band 4 needs a demonstrated hyperscaler anchor, which is absent; the subagent read the facts as band 2 ("Indirect exposure — selling to mid-tier customers who sell to hyperscalers"). I propose 3, not 2, because the rubric anchors semi-equipment at 3-4.
 Effect if approved: Total 72.11 → 71.11, rank 24 → 28 (tradable 23 → 26); membership change: no. Scratch copy, single change in isolation.
-Status: PROPOSED
+Status: APPROVED by Dom 2026-12-14 via inbox, applied
 
 ## 2026-12-06 — KLIC — M1 EPS Revisions 3 → 4  (confidence Med)
 Event: Guided quarterly non-GAAP EPS stepped up every call: $0.33 → $0.67 → $1.00 → $1.42 → $1.65. Q4 FY26 beat (revenue $410.3M vs $375M consensus; EPS $1.52 vs $1.44) and the Q1 guide was above estimates (Finviz/Earnings Whispers, 2026-11-18/19). Chartmill (2026-11-14, search snippet only): next-year EPS revisions +25.4% over 3 months.
 Why: Band 4 "Net positive revisions." The evidence could support band 5 ("Multiple upward revisions. Beat-and-raise pattern"), but no post-print revision table was verified, so I propose 4.
 Effect if approved: Total 72.11 → 72.61, rank 24 → 24 (tradable 23 → 23); membership change: no. Scratch copy, single change in isolation.
-Status: PROPOSED
+Status: APPROVED by Dom 2026-12-14 via inbox, applied
 
 ## 2026-12-06 — KLIC — M2 Relative Strength 5 → 2  (confidence Med)
 Event: Yahoo adjusted closes to 2026-12-04: 126 trading days, KLIC −38.2% vs SMH −22.6% = −15.6pp; 63 trading days, −25.8% vs −22.3% = −3.6pp.
 Why: Band 2 "Underperforming sector by 5-20%" on the 6-month basis used by earlier audits; the 3-month window reads band 3. Neither window supports 5 ("Outperforming sector by >20%"). Confidence is Med because the two windows disagree (2 vs 3).
 Effect if approved: Total 72.11 → 70.61, rank 24 → 29 (tradable 23 → 27); membership change: no. Scratch copy, single change in isolation.
-Status: PROPOSED
+Status: APPROVED by Dom 2026-12-14 via inbox, applied
 
 ## 2026-12-06 — KLIC — R2 Geographic Risk 4 → 3  (confidence Med)
 Event: FY2026 10-K Note 15 and MD&A: China destination sales $795.4M = 67.2% of revenue (55.6% the year before); China-headquartered customers 56.3%. Item 1A cites BIS export controls, including high-bandwidth memory, and falling selling prices in China.
 Why: Band 3 "Two legs. Shipment concentration PLUS China/trade-policy overhang (current or plausible restrictions)." Worst plausible shock: US–China export or tariff escalation affecting ~56-67% of revenue. Band 4 requires no material China/policy overhang. KLIC was already on the R2 review list (rubric-calibration-notes.md).
 Effect if approved: Total 72.11 → 71.36, rank 24 → 25 (tradable 23 → 24); membership change: no. Scratch copy, single change in isolation.
 All six KLIC proposals together: Total 72.11 → 67.36, rank 24 → 54 (tradable 23 → 50); membership change: no (not held).
-Status: PROPOSED
+Status: APPROVED by Dom 2026-12-14 via inbox, applied
 
 ## 2026-12-06 — TER — R2 Geographic Risk 4 → 3  (confidence Med)
 Event: Q3 2026 10-Q (acc. 0001193125-26-441091) MD&A revenue by customer site: Korea 32%, China 21%, Taiwan 14% (China 11% in Q1, 15% for nine months). The 10-Q says trade compliance "has limited our ability to compete in certain regions." The MATCH Act (tool servicing restrictions) is pending; its passage is not confirmed.
 Why: Band 3 "Two legs. Shipment concentration PLUS China/trade-policy overhang (current or plausible restrictions)." Worst plausible shock: a China tool-and-service ban hitting ~21% of quarterly revenue. The anchor that put TER at 4 ("limited China overhang") was written when China was 11%. Source: per-stock/TER/context-2026-12-06.md.
 Effect if approved: Total 72.89 → 72.14, rank 23 → 23 (tradable 22 → 22); membership change: no. Scratch copy, single change in isolation.
-Status: PROPOSED
+Status: APPROVED by Dom 2026-12-14 via inbox, applied
 
 ## 2026-12-06 — WDC — M2 Relative Strength 1 → 2  (confidence High)
 Event: Yahoo adjusted closes to 2026-12-04: 126 trading days, WDC −38.3% vs SMH −22.6% = −15.6pp; 63 trading days, −32.4% vs −22.3% = −10.2pp.
 Why: Band 2 "Underperforming sector by 5-20%" on both windows. Band 1 needs lagging by >20%. The semis benchmark itself fell sharply, so the stock's ~65% fall from its June peak is mostly sector-wide (11-05 election-day chip selloff; per-stock/WDC/context-2026-12-06.md).
 Effect if approved: Total 74.44 → 74.94, rank 16 → 16 (tradable 15 → 15); membership change: no. Scratch copy, single change in isolation.
-Status: PROPOSED
+Status: APPROVED by Dom 2026-12-14 via inbox, applied
 
 ## 2026-12-06 — WDC — R1 Customer Concentration 3 → 4  (confidence Med)
 Event: FQ1 FY27 10-Q (acc. 0001628280-26-066933) now counts sales to the end customer rather than the distributor: top customer 14%, second 13%, top 10 = 64%. The same quarter last year, restated: top customer 16%, top 10 = 73%.
 Why: Band 4 "Top customer 15-25%. Manageable concentration." The 3 rested on 71-73% top-10 concentration under the old count; band 3 needs a top customer at 25-40%, which no figure supports. This quarter alone (14%) would read band 5 ("No customer >15%"); I propose 4 because the restated prior year is 16% and the top two together are 27%.
 Effect if approved: Total 74.44 → 75.19, rank 16 → 16 (tradable 15 → 15); membership change: no. Scratch copy, single change in isolation.
 Both WDC proposals together: Total 74.44 → 75.69, rank 16 → 14 (tradable 15 → 14); membership change: no (already held).
-Status: PROPOSED
+Status: APPROVED by Dom 2026-12-14 via inbox, applied
 
 ## 2026-12-13 — MU — M2 Relative Strength 3 → 4  (confidence Med)
 Event: Yahoo adjusted closes to 2026-12-11: 126 trading days, MU −22.9% vs SMH −31.1% = +8.2pp; 63 days, −18.1% vs −21.1% = +3.0pp.
 Why: Band 4 "Outperforming sector by 5-20%" on the 6-month window used in the 2026-11-25 refresh. The 3-month window reads band 3, hence Med. MU reports 2026-12-17, so this may move within days.
 Effect if approved: Total 88.64 → 89.14, rank 1 → 1 (tradable 1 → 1); membership change: no. Computed on a scratch copy of the workbook (recalc percentile mode), single change in isolation.
-Status: PROPOSED
+Status: APPROVED by Dom 2026-12-14 via inbox, applied
 
 ## 2026-12-13 — PLTR — M2 Relative Strength 4 → 5  (confidence High)
 Event: Yahoo adjusted closes to 2026-12-11: 126 trading days, PLTR +40.5% vs IGV +7.1% = +33.4pp; 63 days, +12.7pp.
 Why: Band 5 "Outperforming sector by >20% over 6 months." It was +19.1pp on 2026-11-24, just under the line.
 Effect if approved: Total 76.84 → 77.34, rank 11 → 10 (tradable 11 → 10); membership change: no. Computed on a scratch copy of the workbook (recalc percentile mode), single change in isolation.
-Status: PROPOSED
+Status: APPROVED by Dom 2026-12-14 via inbox, applied
 
 ## 2026-12-13 — VRT — R4 Regulatory/Litigation Risk 5 → 3  (confidence Med)
 Event: In re Vertiv Holdings Co Securities Litigation, 22-cv-3572 (S.D.N.Y., filed 2022-05-03), a putative class action under 10(b)/20(a), is described as pending in the Q2 2026 10-Q (acc. 0001628280-26-050609, read in the cached filing), with a stayed derivative suit. These are allegations, not findings. Briefing: per-stock/VRT/context-2026-12-13.md.
 Why: Band 3 "Some pending matters disclosed but immaterial." Band 5 ("Clean. No material overhangs") does not fit a filing that singles the case out. Against: the case is four years old and partly dismissed, so 4 is arguable. Status is confirmed only as of the Q2 10-Q; the Q3 legal note could not be read.
 Effect if approved: Total 76.97 → 75.47, rank 10 → 13 (tradable 10 → 12); membership change: no. Computed on a scratch copy of the workbook (recalc percentile mode), single change in isolation.
-Status: PROPOSED
+Status: APPROVED by Dom 2026-12-14 via inbox, applied
 
 ## 2026-12-13 — APH — D1 AI Revenue % 3 → 4  (confidence Med)
 Event: IT datacom was 48% of Q3 2026 sales (Zacks call summary, search snippet only) and about three-quarters of it is AI-related (StockStory Q3 deep dive, page read), which gives ~36% of sales (computed). Briefing: per-stock/APH/context-2026-12-13.md.
 Why: Band 4 "25-50%. Strong AI exposure that's a major growth driver." The 48% has not been confirmed on a filing or transcript; confirm it before applying.
 Effect if approved: Total 73.75 → 74.75, rank 18 → 16 (tradable 16 → 15); membership change: YES on its own (APH would reach rank 15, with WDC at 16 inside the hold band). Computed on a scratch copy of the workbook (recalc percentile mode), single change in isolation.
-Status: PROPOSED
+Status: APPROVED by Dom 2026-12-14 via inbox, applied
 
 ## 2026-12-13 — APH — M1 EPS Revisions 4 → 5  (confidence High)
 Event: Yahoo, 2026-12-13: FY2027 EPS consensus $3.24 → $3.66 over 90 days (+13%); 17 estimates up and 0 down in 30 days. Q3 beat with the Q4 guide above estimates (2026-10-28 8-K).
 Why: Band 5 "Multiple upward revisions. Beat-and-raise pattern. Consensus moving higher."
 Effect if approved: Total 73.75 → 74.25, rank 18 → 17 (tradable 16 → 16); membership change: no. Computed on a scratch copy of the workbook (recalc percentile mode), single change in isolation.
-Status: PROPOSED
+Status: APPROVED by Dom 2026-12-14 via inbox, applied
 
 ## 2026-12-13 — APH — M3 Insider Activity 3 → 5  (confidence Med)
 Event: Director Robert Livingston bought 10,000 shares at $128.51 (~$1.29M, pre-split) on 2026-02-05: Form 4 code P, 10b5-1 box unchecked (acc. 0001104659-26-011488, read in the cached filing).
 Why: Band 5 "any single open-market buy >$1M discretionary." Against: executives sold heavily over the same 12 months, some in late November and December with no 10b5-1 plan reported (StockTitan), and the purchase leaves the 12-month window on 2027-02-05.
 Effect if approved: Total 73.75 → 74.75, rank 18 → 16 (tradable 16 → 15); membership change: YES on its own (APH would reach rank 15, with WDC at 16 inside the hold band). Computed on a scratch copy of the workbook (recalc percentile mode), single change in isolation.
-Status: PROPOSED
+Status: APPROVED by Dom 2026-12-14 via inbox, applied
 
 ## 2026-12-13 — APH — R2 Geographic Risk 4 → 2  (confidence Med)
 Event: FY2025 10-K: China is ~16% of net sales and ~37% of long-lived assets, up from 29% a year earlier. The current 4 rests on one word, "Global." (2026-05-18 audit row).
 Why: Band 2 "Asset leg." Worst plausible shock: a US–China trade or operating disruption, hitting ~16% of sales and ~37% of long-lived assets. If Dom does not count Chinese plants as an asset leg, China sales under export controls and tariffs still point to 3. China's share of production capacity was not found.
 Effect if approved: Total 73.75 → 72.25, rank 18 → 23 (tradable 16 → 21); membership change: no. All four APH proposals together: Total 73.75 → 74.75, tradable rank 16 → 15, membership change YES (APH in, WDC out, subject to the entry gate and exit clock). Computed on a scratch copy of the workbook (recalc percentile mode), single change in isolation.
-Status: PROPOSED
+Status: APPROVED by Dom 2026-12-14 via inbox, applied
 
 ## 2026-12-13 — STX — R1 Customer Concentration 2 → 5  (confidence Med)
 Event: FY2026 10-K risk factors (acc. 0001137789-26-000159): "one customer accounted for approximately 14% of our consolidated revenue." The current 2 rested on an assumed 15-25%+ for top customers. Briefing: per-stock/STX/context-2026-12-13.md.
 Why: Band 5 "No customer >15% of revenue." Band 2 needs 40-60%. Against: buyers are few and move together, and the WDC proposal pending since 2026-12-06 chose 4 on similar figures (14% and 13%); a consistent 4 for both is defensible. No backlog figure was found, so the forward-backlog test was not run.
 Effect if approved: Total 73.31 → 75.56, rank 20 → 13 (tradable 18 → 13); membership change: YES (STX would re-enter, WDC would fall to 16th and stay inside the hold band). Computed on a scratch copy of the workbook (recalc percentile mode), single change in isolation.
-Status: PROPOSED
+Status: APPROVED by Dom 2026-12-14 via inbox, applied at 4 (not 5), to match WDC R1
 
 ## 2026-12-13 — ALAB — R1 Customer Concentration 2 → 1  (confidence Med)
 Event: FY2025 10-K risk factors: one end customer was more than 70% of 2025 revenue and the top three about 86% (acc. 0001736297-26-000010, read through a summarizing fetch; a news summary agrees). Q3 2026 10-Q: direct Customer A was 53% of revenue and 58% of receivables.
 Why: Band 1 "Single customer >60%, or near-single-buyer market structure." On direct customers alone it stays at 2. Check the sentence in the filing before applying.
 Effect if approved: Total 73.70 → 72.95, rank 19 → 22 (tradable 17 → 20); membership change: no. Computed on a scratch copy of the workbook (recalc percentile mode), single change in isolation.
-Status: PROPOSED
+Status: APPROVED by Dom 2026-12-14 via inbox, applied
 
 ## 2026-12-13 — ALAB — M3 Insider Activity 2 → 3  (confidence Med)
 Event: Insider sales over the last 12 months are nearly all 10b5-1 plan or tax sales, and the November 2025 discretionary cluster has aged out (massive.com tracker plus cached Form 4s to 2026-05-11; later Form 4s not read). No open-market buys.
 Why: Band 3 "Routine selling... No discretionary buying." The rubric treats plan sales as routine regardless of size.
 Effect if approved: Total 73.70 → 74.20, rank 19 → 17 (tradable 17 → 16); membership change: no. Both ALAB proposals together: Total 73.70 → 73.45, tradable rank 17 → 17; membership change: no. Computed on a scratch copy of the workbook (recalc percentile mode), single change in isolation.
-Status: PROPOSED
+Status: APPROVED by Dom 2026-12-14 via inbox, applied
 
 ## 2026-12-14 — NVDA — M2 Relative Strength 3 → 2  (confidence Med-High)
 Event: Yahoo adjusted closes to 2026-12-11: 126 trading days, NVDA vs SMH = −6.6pp; 63 days, −18.3pp. Briefing: per-stock/NVDA/context-2026-12-14.md.
 Why: Band 2 "Underperforming sector by 5-20%" fits both windows. Dom declined the same move on 2026-12-02 because the 6-month gap had narrowed to −0.5pp; it has since been in band 2 on all seven closes from 12-03 to 12-11 (−5.7pp to −9.9pp). Against: the 6-month gap is only 1.6pp inside the band edge.
 Effect if approved: Total 85.17 → 84.67, rank 2 → 2 (tradable 2 → 2); tier ✓✓✓ → ✓✓ (equal-weight sizing, so no weight change); membership change: no. Computed on a scratch copy of the workbook (recalc percentile mode), single change in isolation.
-Status: PROPOSED
+Status: APPROVED by Dom 2026-12-14 via inbox, applied
 
 ## 2026-12-14 — RDDT — M1 EPS Revisions 5 → 2  (confidence Med)
 Event: Yahoo EPS trend 2026-12-14: FY2027 $7.037 → $6.729 over 90 days (−4.4%), 2 up / 6 down in 30 days; next quarter $1.317 → $1.227 (−6.8%), 1 up / 4 down; current quarter 8 up / 14 down. FY2026 rose $5.383 → $5.503, which is the Q3 print replacing an estimate. Targets cut across Cantor, JPMorgan, Needham and Piper (snippets). Briefing: per-stock/RDDT/context-2026-12-14.md.
 Why: Band 2 "Net negative revisions. Some cuts." Every forward period is being cut, after the company warned DAUq could fall a low-double-digit % in Q4. Against: the FY2026 count is net up (17 / 8), which points to band 3 if the print effect is counted.
 Effect if approved: Total 73.17 → 71.67, rank 21 → 23 (tradable 19 → 21); membership change: no. Scratch copy of the workbook, recalc percentile mode, single change in isolation.
-Status: PROPOSED
+Status: APPROVED by Dom 2026-12-14 via inbox, applied
 
 ## 2026-12-14 — APP — M1 EPS Revisions 3 → 5  (confidence Med)
 Event: Yahoo EPS trend 2026-12-14: FY2026 $15.675 → $16.303 over 90 days (+4.0%), 23 up / 0 down in 30 days; FY2027 $20.056 → $20.803 (+3.7%), 18 up / 5 down; current quarter 16 up / 1 down. Q3 beat and an above-consensus Q4 guide (2026-11-04). Briefing: per-stock/APP/context-2026-12-14.md.
 Why: Band 5 "Multiple upward revisions. Beat-and-raise pattern. Consensus moving higher." The 3 set on 2026-11-08 rested on stale counts that still held the pre-print cuts. Against: the last 7 days are flat, and FY2027 has 5 cuts in 30 days, which band 4 would also describe.
 Effect if approved: Total 71.65 → 72.65, rank 24 → 23 (tradable 22 → 21); membership change: no (APP also has a live entry hold to 2027-02-17). Scratch copy, single change in isolation.
-Status: PROPOSED
+Status: APPROVED by Dom 2026-12-14 via inbox, applied
 
 ## 2026-12-14 — NVT — M3 Insider Activity 3 → 4  (confidence Med)
 Event: EDGAR insider table: director Herbert K. Parker, code P open-market purchase of 3,000 shares on 2026-11-09, direct, 19,853 held after (Form 4 acc. 0000897069-26-001913). Price about $113.14 (secondary site; not on the EDGAR page), so about $339K. No other open-market buy in the visible rows.
 Why: Decision procedure step 1: exactly one insider buying → 4. Against: the dollar amount is modest (dollar size does not downgrade under the rubric), and officer sales from May to August are visible with their 10b5-1 status not shown. Band 4's "selling <5% of holdings" was not sized. Briefing: per-stock/NVT/context-2026-12-14.md.
 Effect if approved: Total 73.00 → 73.50, rank 22 → 20 (tradable 20 → 18); membership change: no (entry is rank 15). Scratch copy, single change in isolation.
-Status: PROPOSED
+Status: APPROVED by Dom 2026-12-14 via inbox, applied
 
 ## 2026-12-14 — POWL — M1 EPS Revisions 4 → 5  (confidence High)
 Event: Yahoo EPS trend 2026-12-14: FY2027 $6.817 → $7.697 over 30 days (+12.9%), FY2028 $8.249 → $9.445; 30-day counts all up (FY2027 5 / 0, next quarter 3 / 0). FQ4 EPS $2.23 vs $1.56 consensus (247wallst), orders $710M (8-K Ex-99.1, 2026-11-16). Briefing: per-stock/POWL/context-2026-12-14.md.
 Why: Band 5 "Multiple upward revisions. Beat-and-raise pattern. Consensus moving higher." Against: the company gave no numeric FY2027 guidance, so the "raise" is analysts', not the company's.
 Effect if approved: Total 71.58 → 72.08, rank 26 → 24 (tradable 24 → 22); membership change: no. Scratch copy, single change in isolation.
-Status: PROPOSED
+Status: APPROVED by Dom 2026-12-14 via inbox, applied
 
 _All 2026-12-14 proposals together: none changes membership or tier. No change proposed: RDDT D1–D5, M2, M3, R1–R5; APP D1–D5, M3, R1–R5; NVT D1–D5, M1, M2, R1–R4; POWL D1–D5, M2, M3, R1–R4. Flagged, not proposed: APP M2 stays 1 on the 6-month basis (−20.7pp vs IGV, 0.7 points inside band 1) while the 3-month window reads band 5 (+39.4pp); POWL R1 sits at the 15% line on the forward-backlog reading (≥$400M neocloud order ÷ $2.7B backlog); RDDT M3: a secondary site's $8.9M director buy is not on EDGAR's visible rows (back to 2026-09-14), older rows unchecked; APP R4: a Bloomberg Law headline on a securities-suit dismissal (daily watch 12-14) has no docket yet._
