@@ -90,11 +90,23 @@ CI_WAIT_SECONDS = 20 * 60
 
 # ── pure decisions (unit-tested) ────────────────────────────────────────────
 
+def _alive(pid: int) -> bool:
+    try:
+        os.kill(pid, 0)
+    except ProcessLookupError:
+        return False
+    except PermissionError:
+        pass
+    return True
+
+
 def lock_is_live(lock: dict | None, now: dt.datetime,
                  max_age_hours: float = LOCK_MAX_AGE_HOURS) -> bool:
     """A lock blocks a new run only while it is younger than max_age_hours."""
     if not lock or "started" not in lock:
         return False
+    if lock.get("pid") and not _alive(lock["pid"]):
+        return False                 # a preflight that was killed part-way
     try:
         started = dt.datetime.fromisoformat(lock.get("seen") or lock["started"])
     except ValueError:
@@ -310,7 +322,8 @@ def take_lock(job: str, now: dt.datetime) -> bool:
     except FileExistsError:
         return False
     with os.fdopen(fd, "w") as f:
-        json.dump({"job": job, "started": now.isoformat(timespec="seconds")}, f)
+        json.dump({"job": job, "started": now.isoformat(timespec="seconds"),
+                   "pid": os.getpid()}, f)
     return True
 
 
@@ -409,18 +422,18 @@ def _sweep_open_prs(items: list[dict]) -> tuple[list[str], list[dict], str]:
     """Merge every earlier run's PR that is good; list the rest. Returns
     (merged, unfinished, problem reaching GitHub)."""
     rc, out = _run(["gh", "pr", "list", "--state", "open", "--json",
-                    "number,headRefName,isDraft"])
+                    "number,headRefName,isDraft,isCrossRepository"])
     if rc:
         return [], items, f"GitHub CLI not usable ({out[:120]})"
     merged: list[str] = []
-    prs = [p for p in json.loads(out or "[]")
+    prs = [p for p in _ours(json.loads(out or "[]"))
            if str(p.get("headRefName", "")).startswith(RUN_BRANCH_PREFIX)]
     items = [i for i in items if not i.get("pr")
              or i["pr"] in {p["number"] for p in prs}]
     known = {i.get("pr"): i for i in items}
     for p in prs:
         why = ("its tests failed, so it was held" if p.get("isDraft")
-               else _merge_pr(p["number"]))
+               else _unsafe_files(p["number"]) or _merge_pr(p["number"], 180))
         if not why:
             merged.append(f"merged #{p['number']}")
             items = [i for i in items if i.get("pr") != p["number"]]
@@ -527,6 +540,7 @@ def _attempt(job: str) -> tuple[dict | None, list[str]]:
         if problem:
             return None, [problem]
         note = sync_home()
+        _update_lock(pid=None)          # from here the lock is the session's
         ok = True
         return {"ok": True, "job": job, "folder": str(RUN_FOLDER),
                 "date": f"{dt.datetime.now():%Y-%m-%d}", "recovered": recovered,
@@ -712,14 +726,29 @@ def _push(name: str) -> tuple[int, str]:
                                f"HEAD:refs/heads/{name}"], timeout=PUSH_TIMEOUT))
 
 
+def _ours(prs: list[dict]) -> list[dict]:
+    """Only PRs whose branch lives in this repository. The repo is public, so
+    anyone can open one from a fork, with any branch name."""
+    return [p for p in prs if p.get("isCrossRepository") is False]
+
+
+def _unsafe_files(pr: int) -> str:
+    """Why a PR's files rule out an unattended merge, or ''."""
+    rc, out = _run(["gh", "pr", "diff", str(pr), "--name-only"], timeout=120)
+    if rc:
+        return f"could not list its files ({out[:120]})"
+    bad = staged_violations([ln for ln in out.splitlines() if ln.strip()])
+    return f"it changes files a run never lands: {', '.join(bad[:5])}" if bad else ""
+
+
 def _find_pr(name: str) -> dict | None:
     """The newest PR for a run branch, in any state, or None."""
     rc, out = _run(["gh", "pr", "list", "--head", name, "--state", "all",
-                    "--json", "number,state,isDraft", "--limit", "1"])
+                    "--json", "number,state,isDraft,isCrossRepository"])
     if rc:
         return None
     try:
-        prs = json.loads(out or "[]")
+        prs = _ours(json.loads(out or "[]"))
     except ValueError:
         return None
     return prs[0] if prs else None
@@ -743,9 +772,9 @@ def _open_pr(name: str, title: str, body: str | None, body_file: str | None,
     return (pr or {}).get("number"), ""
 
 
-def _wait_ci(pr: int) -> str:
+def _wait_ci(pr: int, seconds: int = CI_WAIT_SECONDS) -> str:
     """'pass', 'fail' or 'pending' (CI still running at the deadline)."""
-    deadline = time.time() + CI_WAIT_SECONDS
+    deadline = time.time() + seconds
     while True:
         _, checks = _run(["gh", "pr", "checks", str(pr)])
         state = ci_state(checks)
@@ -775,7 +804,7 @@ def _try_merge(pr: int) -> tuple[int, str]:
     return rc, out
 
 
-def _merge_pr(pr: int) -> str:
+def _merge_pr(pr: int, ci_wait: int = CI_WAIT_SECONDS) -> str:
     """Squash-merge once CI passes. Returns a problem, or '' on success.
 
     main requires an up-to-date branch, and the daily series PR moves main
@@ -785,7 +814,7 @@ def _merge_pr(pr: int) -> str:
     """
     updates = 0
     while True:
-        state = _wait_ci(pr)
+        state = _wait_ci(pr, ci_wait)
         if state == "fail":
             return f"CI failed on PR #{pr} — left open"
         if state != "pass":

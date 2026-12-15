@@ -196,14 +196,18 @@ st = json.loads(state_path.read_text())
 a = sys.argv[1:]
 def save(): state_path.write_text(json.dumps(st))
 if a[:2] == ["pr", "list"] and "--head" not in a:
-    print(json.dumps([{{**p, "headRefName": p["head"]}} for p in st["prs"]
-                      if p["state"] == "OPEN"]))
+    print(json.dumps([{{"isCrossRepository": False, **p, "headRefName": p["head"]}}
+                      for p in st["prs"] if p["state"] == "OPEN"]))
+elif a[:2] == ["pr", "diff"]:
+    pr = next(p for p in st["prs"] if p["number"] == int(a[2]))
+    print("\n".join(pr.get("files", ["tracking/x.md"])))
 elif a[:2] == ["pr", "close"]:
     next(p for p in st["prs"] if p["number"] == int(a[2]))["state"] = "CLOSED"
     save()
 elif a[:2] == ["pr", "list"]:
     head = a[a.index("--head") + 1]
-    print(json.dumps([p for p in st["prs"] if p["head"] == head][-1:]))
+    print(json.dumps([{{"isCrossRepository": False, **p}} for p in st["prs"]
+                      if p["head"] == head]))
 elif a[:2] == ["pr", "create"]:
     head = a[a.index("--head") + 1]
     st["prs"].append({{"number": 100 + len(st["prs"]), "head": head,
@@ -627,3 +631,38 @@ def test_a_busy_main_checkout_is_left_alone_after_landing(tmp_path, monkeypatch,
     monkeypatch.setattr(sr, "ROOT", sr.RUN_FOLDER)
     note = sr.sync_home()
     assert "feature" in note and _git(home, "rev-parse", "HEAD") == before
+
+
+def test_a_strangers_pr_is_never_merged_or_mentioned(tmp_path, monkeypatch, capsys):
+    # the repo is public: anyone can open a PR from a fork branch named auto/x
+    prs = [{"number": 900, "head": BR, "state": "OPEN", "isDraft": False,
+            "isCrossRepository": True}]
+    _, _, state = _home(tmp_path, monkeypatch, prs=prs, pushed=True)
+    rc, out = _preflight(capsys)
+    assert rc == 0 and out["unfinished"] == [] and out["recovered"] == []
+    assert json.loads(state.read_text())["prs"][0]["state"] == "OPEN"
+    assert sr._find_pr(BR) is None
+
+
+def test_a_run_pr_holding_anything_but_research_is_not_merged(
+        tmp_path, monkeypatch, capsys):
+    prs = [{"number": 456, "head": BR, "state": "OPEN", "isDraft": False,
+            "files": ["tracking/x.md", "scripts/execute_ticket.py"]}]
+    _, _, state = _home(tmp_path, monkeypatch, prs=prs, pushed=True)
+    rc, out = _preflight(capsys)
+    assert "scripts/execute_ticket.py" in out["unfinished"][0]["why"]
+    assert json.loads(state.read_text())["prs"][0]["state"] == "OPEN"
+
+
+def test_a_killed_preflight_does_not_hold_the_lock(tmp_path, monkeypatch, capsys):
+    _home(tmp_path, monkeypatch)
+    import subprocess
+    dead = subprocess.Popen(["true"])
+    dead.wait()
+    sr.LOCK_PATH.parent.mkdir()
+    sr.LOCK_PATH.write_text(json.dumps({
+        "job": "weekly-scan", "pid": dead.pid,
+        "started": _dt.datetime.now().isoformat()}))
+    rc, out = _preflight(capsys)
+    assert rc == 0, out
+    assert sr._read_lock()["pid"] is None       # the session owns it from here

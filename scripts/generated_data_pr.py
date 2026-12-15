@@ -1,4 +1,9 @@
-"""Safety planner for the single generated-data pull request."""
+"""Safety planner for the single generated-data pull request.
+
+The PR holds one generated file, so a stuck one loses nothing by being rebuilt:
+`update` and `recreate` both replace the branch with current main plus the new
+file. Only a PR this job does not recognise stops it (2026-12-12: one conflict
+failed every refresh for a day, waiting for a person)."""
 from __future__ import annotations
 
 import argparse
@@ -18,7 +23,7 @@ def plan_update(prs: list[dict], branch_exists: bool,
     if not prs and not branch_exists:
         return {"action": "create", "reason": "no existing automation PR"}
     if not prs and branch_exists:
-        return {"action": "blocked", "reason": "orphan automation branch exists"}
+        return {"action": "recreate", "reason": "automation branch has no PR"}
     if len(prs) != 1:
         return {"action": "blocked", "reason": "multiple automation PRs exist"}
 
@@ -30,16 +35,16 @@ def plan_update(prs: list[dict], branch_exists: bool,
     if paths != [ALLOWED_PATH]:
         return {"action": "blocked", "reason": "automation PR scope mismatch"}
 
-    merge_state = str(pr.get("mergeStateStatus", "UNKNOWN")).upper()
-    if merge_state in {"BLOCKED", "DIRTY"}:
-        return {"action": "blocked", "reason": f"existing PR is {merge_state}"}
-    failed = {"ACTION_REQUIRED", "CANCELLED", "FAILURE", "STALE", "TIMED_OUT"}
-    for check in pr.get("statusCheckRollup", []):
-        conclusion = str(check.get("conclusion") or "").upper()
-        if conclusion in failed:
-            return {"action": "blocked", "reason": (
-                f"required check {check.get('name', 'unknown')} is {conclusion}")}
     number = int(pr["number"])
+    merge_state = str(pr.get("mergeStateStatus", "UNKNOWN")).upper()
+    failed = {"ACTION_REQUIRED", "CANCELLED", "FAILURE", "STALE", "TIMED_OUT"}
+    stuck = [merge_state] if merge_state in {"DIRTY", "BEHIND"} else []
+    stuck += [f"{c.get('name', 'unknown')} {str(c['conclusion']).upper()}"
+              for c in pr.get("statusCheckRollup", [])
+              if str(c.get("conclusion") or "").upper() in failed]
+    if stuck:
+        return {"action": "update", "pr": number,
+                "reason": f"rebuilding a stuck PR ({', '.join(stuck)})"}
     if desired_sha == branch_sha:
         return {"action": "wait", "pr": number,
                 "reason": "identical generated data already has an open PR"}
