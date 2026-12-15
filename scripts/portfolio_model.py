@@ -110,7 +110,7 @@ def _as_utc(stamp) -> dt.datetime | None:
         return None
 
 
-def _adjusted_closes(ticker: str, hist, meta: dict):
+def _adjusted_closes(ticker: str, hist, meta: dict, now: dt.datetime | None = None):
     """Adjusted closes, made current as soon as the session closes.
 
     Yahoo serves a fresh session's daily row with a blank adjusted close for
@@ -121,7 +121,8 @@ def _adjusted_closes(ticker: str, hist, meta: dict):
     adjustment factor of the newest bar is 1); and for a US listing whose
     last closed session has no row at all, Yahoo's official closing price
     (`regularMarketPrice` stamped at/after the 16:00 ET close) is appended.
-    The official daily bar replaces either on the next run."""
+    The official daily bar replaces either on the next run. A US session
+    still open has no close, so its running price is dropped (2026-12-14)."""
     import pandas as pd
 
     if hist is None or hist.empty:
@@ -133,6 +134,10 @@ def _adjusted_closes(ticker: str, hist, meta: dict):
         flag(f'{ticker}: {s.index[-1].date()} adjusted close not yet published '
              '— using the raw close')
     s = s.dropna()
+    if not s.empty and meta.get('exchangeTimezoneName') == 'America/New_York':
+        from series_freshness import last_closed_session
+        closed = last_closed_session(now or dt.datetime.now(dt.timezone.utc))
+        s = s[s.index.date <= closed]
     price, stamp = meta.get('regularMarketPrice'), meta.get('regularMarketTime')
     if (s.empty or not price or not stamp
             or meta.get('exchangeTimezoneName') != 'America/New_York'):

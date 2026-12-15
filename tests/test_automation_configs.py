@@ -188,3 +188,18 @@ def test_rule25_gate_blocks_commits_not_publishing():
     assert '"$HEAD_REF" = "automation/performance-series-v2"' in ci
     assert '"$HEAD_REPO" = "$GITHUB_REPOSITORY"' in ci
     assert "          else\n            python -m pytest tests -q\n" in ci
+
+
+def test_daily_refresh_skips_when_nothing_new_has_closed():
+    workflow = (ROOT / ".github/workflows/daily-refresh.yml").read_text()
+    due = workflow.index("series_freshness.py --due")
+    assert due < workflow.index("- name: Rebuild performance series")
+    rebuild = workflow.split("- name: Rebuild performance series")[1].split("- name:")[0]
+    assert "steps.due.outputs.value == 'true'" in rebuild
+
+
+def test_daily_refresh_only_alarms_when_the_night_is_lost():
+    workflow = (ROOT / ".github/workflows/daily-refresh.yml").read_text()
+    assert ("continue-on-error: ${{ github.event.schedule != '30 7 * * 2-6' }}"
+            in workflow)
+    assert "main moved after automation merge; refusing" not in workflow

@@ -197,3 +197,58 @@ def test_unreadable_groups_keep_the_count_and_fail_as_unchecked(
     assert "1 EXPIRED (split unavailable: OSError)" in out
     assert "UNCHECKED" in out
     assert _run(monkeypatch) == 1
+
+
+# ---- the rotation covers what can trade soon (2026-12-14) -------------------
+
+@pytest.fixture
+def rotation(groups, monkeypatch):
+    """AAA is held, BBB is top 25, CCC is in the top 40; the rest are not."""
+    monkeypatch.setattr(ari, "_in_rotation", lambda: {"AAA", "BBB", "CCC"})
+
+
+def test_stalest_takes_the_rotation_before_older_names_outside_it(
+        repo, rotation, monkeypatch, capsys):
+    repo.add("ZZZ", "CCC", "AAA")
+    _briefing(repo, "ZZZ", 400)
+    _briefing(repo, "CCC", 60)
+    _briefing(repo, "AAA", 20)
+    assert _run(monkeypatch, "--stalest", "3") == 0
+    assert capsys.readouterr().out.split() == ["CCC", "AAA", "ZZZ"]
+
+
+def test_a_queued_name_is_next_until_it_has_a_new_briefing(
+        repo, rotation, monkeypatch, capsys):
+    repo.add("ZZZ", "CCC")
+    _briefing(repo, "ZZZ", 400)
+    _briefing(repo, "CCC", 60)
+    (repo.path / "tracking").mkdir()
+    assert _run(monkeypatch, "--queue", "ZZZ", "--why", "lost its largest customer") == 0
+    capsys.readouterr()
+    _run(monkeypatch, "--stalest", "1")
+    assert capsys.readouterr().out.split() == ["ZZZ"]
+    _briefing(repo, "ZZZ", 0)
+    _run(monkeypatch, "--stalest", "1")
+    assert capsys.readouterr().out.split() == ["CCC"]
+
+
+def test_summary_counts_only_the_rotation_as_overdue(
+        repo, rotation, monkeypatch, capsys):
+    repo.add("ZZZ", "YYY", "CCC")
+    for t in ("ZZZ", "YYY", "CCC"):
+        _thesis(repo, t, BASELINE + 400)
+        _briefing(repo, t, 120)
+    _run(monkeypatch, "--summary")
+    out = capsys.readouterr().out
+    assert "1 overdue of 1 in the 90-day rotation" in out
+    assert "2 refreshed on earnings" in out
+
+
+def test_a_calculated_momentum_rating_is_not_a_research_review():
+    wb = Workbook()
+    a = wb.create_sheet("Rating Audit")
+    a.append(["Date", "Ticker", "Dimension", "Rating", "Why", "Source", "Conf", "Type"])
+    a.append(["2026-06-01", "AAA", "D1", 3, "", "", "", "Override"])
+    a.append(["2026-12-19", "AAA", "M2", 4, "", "", "", "Auto"])
+    a.append(["2026-12-19", "BBB", "R1", 4, "", "", "", "Auto"])
+    assert ari.last_audit_dates(wb) == {"AAA": "2026-06-01", "BBB": "2026-12-19"}

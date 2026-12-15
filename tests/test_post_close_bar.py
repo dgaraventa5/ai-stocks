@@ -73,3 +73,12 @@ def test_official_close_accepts_every_timestamp_form(stamp):
 def test_unreadable_timestamp_skips_the_append_instead_of_crashing():
     meta = {**NY, 'regularMarketPrice': 103.5, 'regularMarketTime': 'soon'}
     assert len(pm._adjusted_closes('X', hist([99.0, 100.0], n=2), meta)) == 2
+
+
+def test_a_session_still_open_is_not_a_close():
+    noon = dt.datetime(2026, 10, 13, 16, 0, tzinfo=dt.timezone.utc)
+    s = pm._adjusted_closes('X', hist([99.0, 100.0, 101.0]), NY, now=noon)
+    assert s.index[-1].date() == dt.date(2026, 10, 12)
+    s = pm._adjusted_closes('X', hist([99.0, 100.0, 101.0]), NY,
+                            now=noon + dt.timedelta(hours=5))
+    assert s.index[-1].date() == dt.date(2026, 10, 13)

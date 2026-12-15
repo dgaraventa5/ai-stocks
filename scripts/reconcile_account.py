@@ -32,8 +32,10 @@ import datetime as dt
 import json
 from pathlib import Path
 
+from run_home import home_of
+
 _REPO_ROOT = Path(__file__).resolve().parent.parent
-LIVE_DIR = _REPO_ROOT / 'tracking' / 'live'
+LIVE_DIR = home_of(_REPO_ROOT) / 'tracking' / 'live'
 STATUS_PATH = _REPO_ROOT / 'tracking' / 'live-status.json'
 LVM_PATH = _REPO_ROOT / 'tracking' / 'live-vs-model.json'
 SERIES_PATH = _REPO_ROOT / 'tracking' / 'performance-series.json'

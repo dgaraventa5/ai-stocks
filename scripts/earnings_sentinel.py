@@ -16,6 +16,7 @@ import zoneinfo
 from pathlib import Path
 
 from portfolio_sizing import is_tradable
+from run_home import home_of
 from scheduled_run import filings_in_window, scan_blocked
 
 ET = zoneinfo.ZoneInfo("America/New_York")
@@ -26,7 +27,7 @@ NOT_CROSS_CHECKABLE = "not cross-checkable"   # no Item 2.02 8-Ks to compare aga
 _OPEN = dt.time(9, 30)
 
 _REPO_ROOT = Path(__file__).resolve().parent.parent
-STATE_PATH = _REPO_ROOT / "tracking" / "earnings-sentinel-state.json"
+STATE_PATH = home_of(_REPO_ROOT) / "tracking" / "earnings-sentinel-state.json"
 SCORE_HISTORY = _REPO_ROOT / "tracking" / "score-history.csv"
 
 

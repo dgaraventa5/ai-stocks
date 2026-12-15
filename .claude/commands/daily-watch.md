@@ -11,8 +11,8 @@ Scope: current holdings ∪ top 25 tradable ranks (the earnings-sentinel scope).
 
 ## 1. Preflight
 
-`python3 scripts/scheduled_run.py preflight --job daily-watch` — exit 1 means
-notify with the problems and stop.
+`python3 scripts/scheduled_run.py preflight --job daily-watch` — exit 75 means
+run it again, exit 1 means notify with the problems and stop.
 
 ## 2. Detect
 
@@ -100,6 +100,7 @@ their spending is the demand behind every other name.
 python3 scripts/refresh_objective_inputs.py {TICKERS} --dry-run   # look for corrupt values first
 python3 scripts/refresh_objective_inputs.py {TICKERS}
 python3 scripts/momentum_50dma.py {TICKERS}
+python3 scripts/momentum_ratings.py {TICKERS}
 python3 scripts/refresh_reverse_dcf.py {TICKERS}
 python3 scripts/recalc_watchlist.py --sync
 python3 scripts/earnings_sentinel.py --mark rescored {T} {report_date}   # each ticker
@@ -108,25 +109,18 @@ python3 scripts/earnings_sentinel.py --mark rescored {T} {report_date}   # each 
 Record before/after Total Score and rank for each. Flag, do not fix:
 "BLANK, data gap" EPS YoY cells (rule 15 writes the reported number; a data-gap
 blank is a Yahoo problem worth naming), Layer-9 MW denominators (rule 13),
-TTM-vs-MRQ gaps over 10 points (rule 9). Record each MW gap in Dom's inbox
-(`dom_inbox.py ask --kind data_fix`) so it is not left only in the report.
+TTM-vs-MRQ gaps over 10 points (rule 9). Fix a stale MW figure from the new
+filing in `capacity-mw.json` (same `basis`, source cited) before the re-score.
 
 ## 5. Material news (at most 3 names per run; holdings first)
 
 For each: append the `news-log.md` line (date + source + one sentence). If the
-event bears on a rating, run `/refresh-context {T}` to write a dated briefing,
-then append a proposal to `tracking/rating-proposals.md`:
-
-```
-## {date} — {T} — {dimension} {current} → {proposed}  (confidence Low/Med/High)
-Event: … (source + date)
-Why: … which rubric band the new evidence fits
-Effect if approved: Total {x} → {y}, rank {a} → {b}; membership change yes/no
-Status: PROPOSED
-```
-
-Compute "effect if approved" on a scratch copy of the workbook, never the live
-one. **Do not change the rating.** Do not move a rating to cross a threshold.
+event bears on a rating of a holding or a top-40 name, run
+`/refresh-context {T}` to write a dated briefing, then re-rate that dimension
+per the protocol's "Rating changes". For any other name, queue it instead:
+`python3 scripts/audit_rating_integrity.py --queue {T} --why "<event>"`.
+Do not move a rating to cross a threshold. If a rating changed, run
+`python3 scripts/recalc_watchlist.py --sync` once.
 
 If the name is NOT held and the event is one of the rule-35 kinds (new
 government enforcement action, securities case filed in the last 90 days,
@@ -157,6 +151,7 @@ Per the protocol, including the inbox step (3b) before landing. Notion page `Dai
 - **What happened** — two or three sentences.
 - **Earnings** — table: ticker, result vs consensus, score and rank before → after.
 - **News** — one line per material item with its source link.
+- **Ratings changed** — each with its source and undo id.
 - **Model** — events, exit clocks, entry holds added; and any buys the data check left off a ticket.
-- **Needs you** — only what this run added to Dom's inbox (proposals, EPS rulings, buys the data check left off a ticket), then the `dom_inbox.py summary` line and the Dom inbox table link.
+- **Needs you** — only what this run added to Dom's inbox (often nothing), then the `dom_inbox.py summary` line and the Dom inbox table link.
 - **Could not verify** — anything unchecked or undated, and every `flagged` name with its reason.

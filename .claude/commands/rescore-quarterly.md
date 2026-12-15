@@ -17,13 +17,14 @@ attended run:
   A GATE violation (including a held or top-25 name whose only briefing is
   over 90 days old) goes at the top of the report as a failure; an UNCHECKED
   line goes there as "could not check", never as clean. The rescore
-  continues for every other name (rule 12). Rating changes are proposals in
-  `tracking/rating-proposals.md`, never applied.
+  continues for every other name (rule 12). Rating changes follow the
+  protocol's "Rating changes".
 - **Step 0** is bounded: `/refresh-context` for at most 8 names, holdings first,
   then top-25 names with no briefing in the last 30 days. Every other ✓✓ or ✓✓✓
   name stays with the weekly `/rating-research` rotation. List the names skipped.
 - **Step 2** refreshes with `python3 scripts/refresh_objective_inputs.py {TICKERS}`
   (dry-run first), then `python3 scripts/momentum_50dma.py`,
+  `python3 scripts/momentum_ratings.py`,
   `python3 scripts/refresh_reverse_dcf.py` and
   `python3 scripts/recalc_watchlist.py --sync`.
 - **Step 5** appends the `ew_events` entry but does NOT run
@@ -39,7 +40,7 @@ attended run:
 
 - [ ] Every Watchlist row with Last Updated > 90 days has refreshed financial inputs
 - [ ] Last Updated set to today for each refreshed row
-- [ ] No subjective 1-5 columns modified
+- [ ] No 1-5 rating modified except through `momentum_ratings.py` / `apply_ratings.py`
 - [ ] `/tracking/quarterly-rescore-{YYYY}-Q{N}.md` exists with these sections:
   - Tier changes (e.g., ✓ → ✓✓, or ? → ✓) with score decomposition for each
   - Top 10 score increases (with which category drove it)

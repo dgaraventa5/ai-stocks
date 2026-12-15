@@ -1,5 +1,5 @@
 ---
-description: Temporary close watch on one name while a live situation unfolds — fresh briefing every ~2 weeks plus post-event reviews, with rating proposals
+description: Temporary close watch on one name while a live situation unfolds — fresh briefing every ~2 weeks plus post-event reviews
 ---
 
 A **special situation** is a name whose story is moving faster than the rule-12
@@ -7,7 +7,7 @@ A **special situation** is a name whose story is moving faster than the rule-12
 This job gives it its own cadence until the situation settles, then hands it
 back to `/rating-research`. Normally an unattended scheduled run: **read
 `docs/ops/scheduled-runs.md` and follow its run sequence and limits exactly.**
-This job never changes a rating and never runs the scoring chain.
+It does not refresh objective inputs.
 
 Arguments: `$ARGUMENTS` = `{TICKER} [post-print]`.
 
@@ -24,7 +24,8 @@ Active watches, their exit conditions and their tasks are listed in
 ## 1. Preflight
 
 `python3 scripts/scheduled_run.py preflight --job special-{t}` (ticker in
-lower case). Exit 1 → notify with the printed problems and stop.
+lower case). Exit 75 → run it again; exit 1 → notify with the printed problems
+and stop.
 
 Then `python3 scripts/scheduled_run.py branch`.
 
@@ -50,26 +51,18 @@ China import approvals). Use the current year in every query. Append news-log
 lines for anything material, and update the catalysts table: move resolved
 items to resolved, add new dated ones.
 
-**Skip refresh-context's objective-input step.** This job does not write the
-workbook; `/daily-watch` and `/weekly-scan` own re-scoring.
+**Skip refresh-context's objective-input step.** `/daily-watch` and
+`/weekly-scan` own those inputs.
 
-## 4. Propose, don't apply
+## 4. Re-rate
 
-Compare every dimension (D1–D5, M1–M3, R1–R5) against
-`templates/rating-rubric-and-workflow.md` using the new briefing.
-
-- For each **open** proposal on this name in `tracking/rating-proposals.md`,
-  re-compute it on current data. Append a replacement entry and change the old
-  entry's `Status:` line to `SUPERSEDED {date} (re-computed below)`. If the
-  evidence no longer supports it, append an entry saying so with
-  `Status: WITHDRAWN-SUGGESTED` and leave the old one for Dom to close.
-- For any other dimension whose evidence now fits a different band, append a
-  new proposal in the `/daily-watch` step 5 format, with "effect if approved"
-  computed on a scratch copy of the workbook.
-- Say "no change" explicitly for dimensions that hold.
-
-Never edit an `APPROVED` or `DECLINED` entry. Never propose a move in order to
-cross a tier or rank threshold.
+Compare D1–D5 and R1–R5 against `templates/rating-rubric-and-workflow.md` using
+the new briefing, and follow the protocol's "Rating changes". While the
+situation is open most events are not final, so `apply_ratings.py` will leave
+those for Dom. For an open proposal on this name whose evidence no longer
+holds, change its `Status:` line to `WITHDRAWN {date}: <why>`. Never edit an
+`APPROVED` or `DECLINED` entry. Never move a rating to cross a tier or rank
+threshold. If a rating changed, run `python3 scripts/recalc_watchlist.py --sync`.
 
 ## 5. Exit check
 
@@ -84,8 +77,7 @@ Per the protocol: the inbox step (3b), test, `land`, `merge`, confirm the
 deploy. Then publish a
 Notion page `{T} Special Situation — {date}` under the protocol's parent page.
 Open with what changed since the last briefing, in plain English with sources.
-Then the proposals (ticker, dimension, current → proposed, one-line reason,
-score/rank effect, membership change yes/no), the open items still unresolved,
+Then the rating changes and anything left for Dom, the open items still unresolved,
 and the exit-check result. Then send one notification, for example
 "NVDA watch: CEO search still open; R4 proposal re-confirmed, M1 now 4→4; 2 items need you".
-Always finish with `python3 scripts/scheduled_run.py release`.
+Always finish with `python3 scripts/scheduled_run.py release --job special-{t}`.

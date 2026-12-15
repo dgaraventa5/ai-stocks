@@ -9,11 +9,18 @@ on:
     # hours late). The loader fills the newest session from Yahoo's official
     # close, so any post-close slot is current; the later slots catch the
     # settled daily bar. The last slot runs the freshness check strictly.
+    # Every slot first asks whether a close is missing from the site; late
+    # slots that land mid-session do nothing (2026-12-14).
     - cron: '10 21 * * 1-5'
     - cron: '30 2 * * 2-6'
     - cron: '30 4 * * 2-6'
     - cron: '30 7 * * 2-6'
   workflow_dispatch:
+    inputs:
+      force:
+        description: Rebuild even if the latest close is already published
+        type: boolean
+        default: false
 
 # The built-in token only reads the repository. Mutations use a dedicated
 # GitHub App installation token scoped to this repository.
@@ -33,6 +40,9 @@ jobs:
   refresh:
     runs-on: ubuntu-latest
     timeout-minutes: 30
+    # An early slot that fails is retried by the next one. Only the last slot
+    # of the night turns the run red (and emails Dom): then the day is lost.
+    continue-on-error: ${{ github.event.schedule != '30 7 * * 2-6' }}
     steps:
       - name: Require approved cutover gate
         run: |
@@ -59,10 +69,24 @@ jobs:
         with:
           python-version: '3.12'
 
+      - name: Is there a new close to publish?
+        id: due
+        env:
+          FORCE: ${{ inputs.force }}
+        run: |
+          python scripts/series_freshness.py --due \
+            --last-updated "$(git log -1 --format=%cI -- "$GENERATED_PATH")" \
+            --github-output "$GITHUB_OUTPUT"
+          if [ "$FORCE" = "true" ]; then
+            echo "value=true" >> "$GITHUB_OUTPUT"
+          fi
+
       - name: Install dependencies
+        if: steps.due.outputs.value == 'true'
         run: pip install -r requirements.txt -r requirements-test.txt
 
       - name: Rebuild performance series
+        if: steps.due.outputs.value == 'true'
         run: |
           for i in 1 2 3; do
             python scripts/track_performance.py --series-only && exit 0
@@ -76,10 +100,12 @@ jobs:
       # goes red by design when an exit clock comes due, and must not stop
       # the performance update.
       - name: Validate generated data
+        if: steps.due.outputs.value == 'true'
         run: python -m pytest tests -q --deselect tests/test_targets_reweight_gate.py::test_targets_reflect_current_scores
 
       - name: Detect generated change
         id: changed
+        if: steps.due.outputs.value == 'true'
         run: |
           if git diff --quiet -- "$GENERATED_PATH"; then
             echo "value=false" >> "$GITHUB_OUTPUT"
@@ -94,6 +120,7 @@ jobs:
         env:
           GH_TOKEN: ${{ steps.app_token.outputs.token }}
         run: |
+          source .github/scripts/gh-retry.sh
           branch_exists=false
           remote_commit=""
           branch_sha=""
@@ -106,7 +133,8 @@ jobs:
 
           desired_sha=$(shasum -a 256 "$GENERATED_PATH" | cut -d ' ' -f 1)
           listed=$(gh pr list --state open --head "$AUTOMATION_BRANCH" \
-            --json number,headRefName,baseRefName,mergeStateStatus,statusCheckRollup)
+            --json number,headRefName,baseRefName,mergeStateStatus,statusCheckRollup,isCrossRepository \
+            --jq '[.[] | select(.isCrossRepository | not)]')
           count=$(jq 'length' <<<"$listed")
           prs="$listed"
           if [ "$count" -eq 1 ]; then
@@ -138,14 +166,14 @@ jobs:
       - name: Commit series if changed
         if: >-
           steps.changed.outputs.value == 'true' &&
-          (steps.plan.outputs.action == 'create' || steps.plan.outputs.action == 'update')
+          contains(fromJSON('["create", "update", "recreate"]'), steps.plan.outputs.action)
         run: |
           git config user.name 'ai-stocks-automation[bot]'
           git config user.email 'ai-stocks-automation[bot]@users.noreply.github.com'
           git add -- "$GENERATED_PATH"
           git commit -m "chore(data): daily performance series ${{ steps.plan.outputs.asof }}"
 
-          if [ "${{ steps.plan.outputs.action }}" = "update" ]; then
+          if [ "${{ steps.plan.outputs.action }}" != "create" ]; then
             git push \
               --force-with-lease="refs/heads/$AUTOMATION_BRANCH:${{ steps.plan.outputs.remote_commit }}" \
               origin "HEAD:refs/heads/$AUTOMATION_BRANCH"
@@ -159,18 +187,23 @@ jobs:
         env:
           GH_TOKEN: ${{ steps.app_token.outputs.token }}
         run: |
-          if [ "${{ steps.plan.outputs.action }}" = "create" ]; then
-            gh pr create \
+          source .github/scripts/gh-retry.sh
+          # The lookup below is the real check: a create that timed out after
+          # GitHub made the PR fails here but succeeded.
+          if [ "${{ steps.plan.outputs.action }}" = "create" ] || \
+             [ "${{ steps.plan.outputs.action }}" = "recreate" ]; then
+            command gh pr create \
               --base main \
               --head "$AUTOMATION_BRANCH" \
               --title "chore(data): daily performance series" \
-              --body "Automated single-file update for \`$GENERATED_PATH\`. Full tests must pass in the PR-associated \`pull_request\` run before auto-merge."
+              --body "Automated single-file update for \`$GENERATED_PATH\`. Full tests must pass in the PR-associated \`pull_request\` run before auto-merge." \
+              || echo "pr create failed; checking whether the PR exists anyway"
           fi
 
           number=$(gh pr list --state open --head "$AUTOMATION_BRANCH" \
-            --json number --jq 'if length == 1 then .[0].number else error("expected one automation PR") end')
-          if [ "${{ steps.plan.outputs.action }}" = "create" ] || \
-             [ "${{ steps.plan.outputs.action }}" = "update" ]; then
+            --json number,isCrossRepository \
+            --jq '[.[] | select(.isCrossRepository | not)] | if length == 1 then .[0].number else error("expected one automation PR") end')
+          if [ "${{ steps.plan.outputs.action }}" != "wait" ]; then
             expected_sha=$(git rev-parse HEAD)
           else
             expected_sha="${{ steps.plan.outputs.remote_commit }}"
@@ -201,9 +234,10 @@ jobs:
           PR_NUMBER: ${{ steps.generated_pr.outputs.number }}
           PR_HEAD_SHA: ${{ steps.generated_pr.outputs.head_sha }}
         run: |
+          source .github/scripts/gh-retry.sh
           found=false
-          for attempt in {1..30}; do
-            checks=$(gh pr checks "$PR_NUMBER" --required \
+          for attempt in {1..150}; do
+            checks=$(command gh pr checks "$PR_NUMBER" --required \
               --json name,state,bucket,event,workflow 2>/dev/null || true)
             if jq -e 'any(.[]; .name == "test" and .event == "pull_request")' \
                 <<<"$checks" >/dev/null; then
@@ -249,12 +283,18 @@ jobs:
 
           merged=false
           for attempt in {1..60}; do
-            state=$(gh pr view "$PR_NUMBER" --json state --jq '.state')
+            state=$(gh pr view "$PR_NUMBER" --json state,mergeStateStatus \
+              --jq 'if .state == "MERGED" then .state else .mergeStateStatus end')
             if [ "$state" = "MERGED" ]; then
               merged=true
               break
             fi
-            sleep 2
+            # Something else merged first. Auto-merge stays armed, and main's
+            # rules still require the test to pass on the updated branch.
+            if [ "$state" = "BEHIND" ]; then
+              command gh pr update-branch "$PR_NUMBER" || true
+            fi
+            sleep 10
           done
           if [ "$merged" != true ]; then
             echo "::error::automation PR did not merge after required test passed"
@@ -264,12 +304,12 @@ jobs:
           merge_sha=$(gh pr view "$PR_NUMBER" --json mergeCommit --jq '.mergeCommit.oid')
           main_sha=$(gh api "repos/$GITHUB_REPOSITORY/commits/main" --jq '.sha')
           if [ "$merge_sha" != "$main_sha" ]; then
-            echo "::error::main moved after automation merge; refusing ambiguous deploy verification"
-            exit 1
+            echo "::notice::main moved on after the merge; the newer commit's deploy carries this data"
+            exit 0
           fi
 
           deploy_run_id=""
-          for attempt in {1..30}; do
+          for attempt in {1..60}; do
             deploy_run_id=$(gh run list --workflow deploy-site.yml \
               --commit "$merge_sha" --event push --limit 1 \
               --json databaseId --jq '.[0].databaseId // empty')

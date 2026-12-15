@@ -51,3 +51,42 @@ def test_main_warns_by_default_and_fails_when_strict(tmp_path, capsys):
 def test_main_passes_when_current(tmp_path):
     p = _series(tmp_path, '2999-01-01')
     assert sf.main(['--series', str(p), '--strict']) == 0
+
+
+# ── is another update worth publishing? (2026-12-14) ────────────────────────
+# GitHub delivers the slots hours late, often mid-session; each published that
+# moment's prices. 95 of 150 commits to main were performance updates.
+
+def due(as_of, updated, now):
+    return sf.update_due(as_of, at(updated), at(now))[0]
+
+
+def test_no_update_while_the_market_is_open_and_yesterday_is_published():
+    assert not due('2026-12-10', '2026-12-11T04:30', '2026-12-11T18:14')
+
+
+def test_update_once_the_session_has_closed():
+    assert due('2026-12-10', '2026-12-11T04:30', '2026-12-11T21:10')
+
+
+def test_one_more_update_when_the_settled_bar_is_out_then_none():
+    assert not due('2026-12-11', '2026-12-11T21:20', '2026-12-11T21:40')
+    assert due('2026-12-11', '2026-12-11T21:20', '2026-12-12T04:30')
+    assert not due('2026-12-11', '2026-12-12T04:35', '2026-12-12T23:14')
+
+
+def test_a_mid_session_price_is_replaced_after_the_close():
+    assert due('2026-12-11', '2026-12-11T18:20', '2026-12-11T21:10')
+
+
+def test_a_missed_day_is_caught_up_even_mid_session():
+    assert due('2026-12-09', '2026-12-10T04:30', '2026-12-11T15:13')
+
+
+def test_due_flag_writes_the_answer_for_the_workflow(tmp_path, capsys):
+    series = tmp_path / 's.json'
+    series.write_text(json.dumps({'as_of': '2020-01-02'}))
+    out = tmp_path / 'out'
+    assert sf.main(['--series', str(series), '--due', '--last-updated',
+                    '2020-01-03T04:30:00+00:00', '--github-output', str(out)]) == 0
+    assert out.read_text() == 'value=true\n'
