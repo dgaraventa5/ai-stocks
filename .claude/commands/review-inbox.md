@@ -3,13 +3,12 @@ description: Work through Dom's inbox — apply the decisions ticked in the Noti
 ---
 
 Attended only. This is the session that turns Dom's decisions into changes:
-it applies ratings, rulings and holds, which no scheduled run may do (rule 37).
+the portfolio-changing ratings and the holds no scheduled run may touch (rule 37).
 Dom decides; this session applies exactly what he decided and nothing more.
 `$ARGUMENTS` may name tickers or a priority (`1`) to narrow the pass.
 
 Work on a branch from origin/main in a worktree (CLAUDE.md branching
-discipline), never in the main checkout: the scheduled runs refuse to start
-unless it is a clean `main`.
+discipline), never in the main checkout.
 
 ## 1. Refresh the inbox
 
@@ -46,6 +45,10 @@ because they trade at the next 06:35 executor run.
 | `question` | Dom's answer is in the Note: do what it says if it is in scope here, else record it where it belongs (rubric note, catalysts file); `close` the ask. | `close`. | Raise it. |
 
 Close an ask with `python3 scripts/dom_inbox.py close ask:<id> --note "<what was decided>"`.
+
+**Undoing a change a run made:** if Dom names one (a ticker and dimension, or an
+id from the weekly report), `python3 scripts/apply_ratings.py undo <id> --note
+"<reason>"`; `apply_ratings.py recent --days 30` lists the ids.
 
 ## 4. Re-score once, at the end
 

@@ -16,24 +16,27 @@ with `--job weekly-scan`. Differences from an attended run:
   and call it a scan). Read the material filings with parallel subagents.
 - **Step 6** refreshes EVERY name, every week (2026-11-20):
   `python3 scripts/refresh_objective_inputs.py all` (dry-run first), then
+  `python3 scripts/momentum_50dma.py`, `python3 scripts/momentum_ratings.py`
+  (measures and applies M1–M3 for every tradable name),
   `python3 scripts/refresh_reverse_dcf.py` and
-  `python3 scripts/recalc_watchlist.py --sync`. About five minutes. Report
+  `python3 scripts/recalc_watchlist.py --sync`. About ten minutes. Report
   every "BLANK, data gap", "no statement FCF" and "EV/MW ... stale" flag by
-  name at the top of the report (missing data is a finding, never routine).
+  name at the top of the report (missing data is a finding, never routine),
+  after fixing the ones a filing settles, capacity figures included.
   Untradeable names (rule 30 benchmarks: foreign local listings and the
   broker-untradeable OTC ADRs) get one separate line listing their gaps;
   they are benchmarks only and need no other follow-up.
 - **Step 7** — `recalc --sync` already ran the portfolio step; do not run
-  `refresh_targets.py` a second time. A model event's ticket trades at the
-  next 06:35 executor run (rule 37, 2026-11-01); report what it will do and
-  any buys the data check left off it.
+  `refresh_targets.py` a second time.
   Then run `python3 scripts/portfolio_theses.py` and write a rule-39 thesis
   for any name it lists.
-- **Step 8** — rating changes are proposals in `tracking/rating-proposals.md`,
-  never applied. Record every other ask (EPS rulings, data fixes, hold
-  candidates, questions) with `dom_inbox.py ask`, then run the protocol's
-  inbox step (3b). The report's "Needs Dom" section gives this week's new
-  items, the summary line and the table link — not the whole backlog.
+- **Step 8** — change ratings only per the protocol's "Rating changes". Then
+  run `python3 scripts/apply_ratings.py recent --days 7` and put its table in
+  the report as **"Ratings changed this week"**, with the line "to undo one,
+  give me its id". The first momentum pass may list 200 or more: group those by
+  dimension with counts, name only holdings and the top 25, and link
+  `tracking/rating-changes.jsonl`. Run the protocol's inbox step (3b); "Needs
+  Dom" gives this week's new items and the summary line, not the whole backlog.
 - **Step 10** — heartbeat check only (10a). Skip reconciliation.
 - Report how many daily-watch runs happened this week
   (the week's `daily-watch` lines in `tracking/scheduled-run-log.md`; a missing
@@ -125,7 +128,7 @@ with `--job weekly-scan`. Differences from an attended run:
    python3 scripts/audit_rating_integrity.py --summary
    python3 scripts/audit_rating_integrity.py   # full, if the summary shows any violations
    ```
-   Report GATE violations (names carrying AI ratings with no thesis and no research briefing, or held / top-25 names whose only briefing is over 90 days old — their ratings are unbacked and should not be trusted; an UNCHECKED line means the held / top-25 lookup failed, so report it as unchecked, never as clean) and STALE names (>90d since last research-backed review). These don't block the scan, but a GATE violation in a *portfolio holding* is a flag to surface prominently. The biweekly scheduled refresh routine handles the rotation; this step is the weekly check that it's keeping up.
+   Report GATE violations (names carrying AI ratings with no thesis and no research briefing, or held / top-25 names whose only briefing is over 90 days old — their ratings are unbacked and should not be trusted; an UNCHECKED line means the held / top-25 lookup failed, so report it as unchecked, never as clean) and OVERDUE names: holdings and the top 40 past 90 days. Names outside that rotation are refreshed on earnings; queue one for a briefing only when this scan found something material (`--queue {T} --why "..."`). These don't block the scan, but a GATE violation in a *portfolio holding* is a flag to surface prominently. `/rating-research` handles the rotation; this step is the weekly check that it's keeping up.
 
 9. **Resolve due forecasts (calibration loop, Rule #17, added 2026-06-26).** Grade any forecasts whose `resolution_date` has arrived:
    ```bash
@@ -136,7 +139,7 @@ with `--job weekly-scan`. Differences from an attended run:
 
 10. **Live-pipeline health (rule #29, added 2026-08-09; ATTENDED SESSIONS ONLY — headless MCP OAuth fails, O1).** Skip silently in cloud/headless runs.
 
-   a. Heartbeat: `python3 scripts/executor_cron.py --heartbeat-check` — report any stale pipeline jobs (series/recon/execute/ticket_gen with no successful run in >3 days). A stale heartbeat means the launchd runner is silently dead; that's a prominent flag, not a footnote.
+   a. Heartbeat: `python3 scripts/executor_cron.py --heartbeat-check` — report any stale pipeline jobs (recon/execute/ticket_gen with no successful run in >3 days). A stale heartbeat means the launchd runner is silently dead; that's a prominent flag, not a footnote.
 
    b. Reconcile: pull account state via the Robinhood MCP **read tools** (portfolio, positions, orders), write it to a scratchpad JSON, and run `python3 scripts/reconcile_account.py --account-json <path>`. If Dom deposited or withdrew cash since the last snapshot, he must declare it with `--external-flow AMOUNT` (deposit > 0, withdrawal < 0) — an undeclared flow correctly halts as an unexplained equity move (see `docs/ops/deploy-cash-runbook.md`). Report: halt status (if `tracking/live/trading-halt.flag` exists, surface its contents FIRST), drift flags, fills since last week, and any `regen_needed` names (dead unfilled orders → regenerate the ticket on the next model event).
 

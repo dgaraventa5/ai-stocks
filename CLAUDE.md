@@ -208,6 +208,13 @@ For fast-ramp names where TTM averages understate the current business (e.g., 4 
 
 **Amendment 2026-11-02 (Dom-approved): the window is enforced where the model trades.** The script had accepted a briefing of any age. A held or top-25 name whose only research is a briefing past 90 days now fails the gate; every other expired name is reported as EXPIRED without failing it, and `--stalest` puts the failing names first. If the held / top-25 lookup fails, `--summary` and the full report exit nonzero as UNCHECKED (`--stalest` just loses the ordering).
 
+**Amendment 2026-12-14 (Dom-approved): the 90-day clock covers holdings and the
+top 40 tradable ranks.** Four briefings a week cannot keep 190 names inside 90
+days; 125 were overdue. Every other name is refreshed when it reports earnings,
+and gets a briefing when something material queues it
+(`audit_rating_integrity.py --queue {T} --why "..."`). The gate is unchanged.
+This replaces trigger 2 and the biweekly routine below.
+
 **Refresh triggers (subjective ratings):**
 1. **On earnings** — when a rated name reports, re-examine its D-dimensions in the same pass as the rule-9 objective refresh. A beat/miss or a new customer/PPA/contract often moves D1/D2/D5.
 2. **Rolling staleness** — no rated name should go >90 days without a research-backed review. `audit_rating_integrity.py` flags STALE names; the scheduled routine (below) feeds the stalest into `/refresh-context` on rotation.
@@ -1117,7 +1124,7 @@ Code: `scripts/fiscal_calendar.py` (pure), wired in
 `refresh_objective_inputs.py`'s judgment flags. Spec:
 `docs/superpowers/specs/2026-10-10-forward-pe-calendar-year-design.md`.
 
-### 37. Scheduled reports run on this Mac; they re-score but never rate or trade (added 2026-10-12, approved by Dom)
+### 37. Scheduled reports run on this Mac; they never trade (added 2026-10-12, approved by Dom)
 
 **Context:** the weekly scan last ran 2026-09-18 and the earnings sentinel was
 retired 2026-09-22; the report-only replacements were never switched on. Before
@@ -1218,6 +1225,26 @@ table "Dom inbox", where Dom ticks Approve / Decline / Discuss. `/review-inbox`
 after 45, and an older duplicate is superseded. Expiry rewrites only the Status
 line, and `/rating-research` re-checks expired proposals on held and top-25
 names. Runs still never apply a decision.
+
+**Amendment 2026-12-14 (Dom-approved: "i should only need to be involved when my
+input is actually necessary"): runs settle what they can settle.** This
+replaces "never rate", the main-checkout rule and the refuse-on-unfinished-work
+rule above.
+- **Own folder.** Runs work in `.cache/run-checkout`, a clone reset to `main`
+  each time. Preflight waits (exit 75 = run it again) for another run, the New
+  York close or a data outage, up to three hours. Unfinished work is listed for
+  the next run to redo, and never blocks it.
+- **Ratings.** M1–M3 are measured (`momentum_ratings.py`; rubric bands
+  unchanged). Other dimensions change through `apply_ratings.py` when a filing
+  supports it and an independent second reading agrees. Any change that would
+  alter entries or exits, and anything thin, pending, over two steps or on ANT,
+  goes to Dom. Applied changes are Rating Audit rows of type `Auto`, listed in
+  the weekly report, and can be undone.
+- **Data.** A fix a filing settles gets made, `capacity-mw.json` included.
+- **Dom decides:** what the portfolio holds, the rubric and method, the company
+  list, and money. Automatic tickets stay off until Dom turns them on.
+- **Site updates:** at most two a session (after the close, and when Yahoo's
+  settled bar is out); a stuck update PR is rebuilt from `main`.
 
 Rule 31's schedule and prompt are superseded by `/daily-watch`; its detection
 script, state file and two-phase design are unchanged. Rule 35 amendment: a
