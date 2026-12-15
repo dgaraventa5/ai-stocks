@@ -21,6 +21,11 @@ Three classes:
                   the exit code is nonzero, because "could not check" must not
                   read as clean.
 
+The 90-day rotation covers the names that can trade soon: holdings and the top
+40 tradable ranks (Dom, 2026-12-14: four briefings a week cannot cover 190
+names). The rest are refreshed when they report earnings, and get a briefing
+when something material puts them in the research queue (--queue).
+
 A thesis is "populated" if it has >MIN_ADDED bytes of content beyond the
 template baseline (read live from templates/per-stock-template.md so the
 threshold tracks template edits). Brace count is reported for context.
@@ -30,12 +35,14 @@ Usage:
   python3 scripts/audit_rating_integrity.py --layer 01      # one layer
   python3 scripts/audit_rating_integrity.py --summary       # one-line counts
   python3 scripts/audit_rating_integrity.py --stale-days 60
-  python3 scripts/audit_rating_integrity.py --stalest 5     # N stalest rated names
+  python3 scripts/audit_rating_integrity.py --stalest 5     # next N to research
+  python3 scripts/audit_rating_integrity.py --queue NBIS --why "..."
 """
 from __future__ import annotations
 
 import argparse
 import datetime as dt
+import json
 from pathlib import Path
 
 from openpyxl import load_workbook
@@ -46,6 +53,7 @@ from portfolio_sizing import is_tradable
 XLSX = ROOT / '00-master' / 'ai_supply_chain_scoring.xlsx'
 TEMPLATE = ROOT / 'templates' / 'per-stock-template.md'
 AI_COLS = [20, 21, 22, 23, 24]   # D1..D5
+ROTATION_N = 40                  # ranks kept inside the 90-day rotation
 MIN_ADDED = 400                  # bytes beyond template baseline = "worked on"
 
 
@@ -80,12 +88,15 @@ def newest_briefing_age(ticker: str, today: dt.date) -> int | None:
 
 
 def last_audit_dates(wb) -> dict[str, str]:
-    """ticker -> most recent Rating Audit date (ISO string)."""
+    """ticker -> most recent Rating Audit date (ISO string). A calculated
+    momentum rating is not a review of the company, so it does not count."""
     out: dict[str, str] = {}
     a = wb['Rating Audit']
     for row in a.iter_rows(min_row=2, values_only=True):
         d, tkr = row[0], row[1]
         if not tkr:
+            continue
+        if len(row) > 7 and row[7] == 'Auto' and str(row[2]).startswith('M'):
             continue
         ds = d.isoformat() if isinstance(d, (dt.date, dt.datetime)) else str(d)
         if ds and (tkr not in out or ds > out[tkr]):
@@ -145,6 +156,32 @@ def _held_and_top() -> tuple[set[str], set[str]]:
     return set(_holdings()), set(build_scope([], latest_ranked_rows()))
 
 
+def _in_rotation() -> set[str]:
+    """Holdings plus the top ROTATION_N tradable ranks."""
+    from earnings_sentinel import _holdings, build_scope, latest_ranked_rows
+    return set(build_scope(_holdings(), latest_ranked_rows(), top_n=ROTATION_N))
+
+
+def research_queue(today: dt.date) -> dict[str, dict]:
+    """Names something material happened to. An entry clears itself once the
+    name has a briefing written on or after the day it was queued."""
+    path = ROOT / 'tracking' / 'research-queue.json'
+    entries = json.loads(path.read_text()) if path.exists() else {}
+    out = {}
+    for t, e in entries.items():
+        age = newest_briefing_age(t, today)
+        if age is None or today - dt.timedelta(days=age) < dt.date.fromisoformat(e['added']):
+            out[t] = e
+    return out
+
+
+def queue_name(ticker: str, why: str, today: dt.date) -> None:
+    live = research_queue(today)
+    live[ticker] = {'added': str(today), 'why': why}
+    (ROOT / 'tracking' / 'research-queue.json').write_text(
+        json.dumps(live, indent=1, sort_keys=True) + '\n')
+
+
 def split_expired(rows, held, top) -> dict[str, list[str]]:
     """Expired names by group. A held name counts as held even if also top 25."""
     names = sorted(x['tkr'] for x in rows if x.get('expired'))
@@ -181,27 +218,44 @@ def main():
     ap.add_argument('--stale-days', type=int, default=90)
     ap.add_argument('--summary', action='store_true')
     ap.add_argument('--stalest', type=int, default=0,
-                    help='print the N stalest rated names (for refresh rotation)')
+                    help='print the next N names to research')
+    ap.add_argument('--queue', metavar='TICKER',
+                    help='put a name at the front of the research rotation')
+    ap.add_argument('--why', default='')
     args = ap.parse_args()
+    today = dt.date.today()
+    if args.queue:
+        if not args.why:
+            ap.error('--queue needs --why')
+        queue_name(args.queue.upper(), args.why, today)
+        print(f'queued {args.queue.upper()}: {args.why}')
+        return 0
 
     rows = audit(args.layer, args.stale_days)
     expired_text, expired_groups = expired_line(rows)
     blocked = block_expired(rows, expired_groups)
+    try:
+        rotation = _in_rotation()
+    except Exception:          # already UNCHECKED below; treat every name as due
+        rotation = {x['tkr'] for x in rows}
+    inside = [x for x in rows if x['tkr'] in rotation]
     gates = [x for x in rows if x['gate']]
-    stales = [x for x in rows if x['stale']]
+    stales = [x for x in inside if x['stale']]
     unchecked = expired_groups is None
     failing = bool(gates) or unchecked
 
     if args.stalest:
-        # Priority for the refresh rotation: unbacked names (gate violations,
-        # no research at all) are maximally stale and come first; then backed
-        # names by descending review age. Refreshing a name resets its age, so
-        # the rotation self-balances across runs. Excludes delisted tickers
-        # (review age None AND a stale audit) only if --skip-dead given.
-        INF = 10 ** 9
-        ranked = sorted(
-            rows,
-            key=lambda x: -(INF if x['gate'] or x['age'] is None else x['age']))
+        # Gate violations, then the queue, then the rotation oldest first,
+        # then everyone else. A new briefing resets a name's age, so the
+        # rotation balances itself across runs.
+        queued = research_queue(today)
+
+        def place(x):
+            group = (0 if x['gate'] else 1 if x['tkr'] in queued
+                     else 2 if x['tkr'] in rotation else 3)
+            return group, -(10 ** 9 if x['age'] is None else x['age'])
+
+        ranked = sorted(rows, key=place)
         for x in ranked[:args.stalest]:
             print(x['tkr'])
         return 0
@@ -210,8 +264,9 @@ def main():
     if args.summary:
         print(f"rating-integrity ({scope}): {len(rows)} rated names | "
               f"{len(gates) - len(blocked)} UNGATED (no research) | "
-              f"{len(blocked)} EXPIRED held/top 25 (gate) | {len(stales)} stale "
-              f"(>{args.stale_days}d) | {expired_text}")
+              f"{len(blocked)} EXPIRED held/top 25 (gate) | {len(stales)} overdue of "
+              f"{len(inside)} in the {args.stale_days}-day rotation | "
+              f"{len(rows) - len(inside)} refreshed on earnings | {expired_text}")
         if unchecked:
             print("UNCHECKED: could not read holdings and the top 25, so "
                   "expired research there was not checked")
@@ -230,7 +285,7 @@ def main():
     else:
         print("  none")
 
-    print(f"\nSTALE — populated thesis but rated >{args.stale_days}d ago "
+    print(f"\nOVERDUE — in the rotation, last reviewed >{args.stale_days}d ago "
           f"({len(stales)}):")
     if stales:
         print(f"  {'Tkr':<6}{'Lyr':<4}{'last rated':<12}{'age':>5}")
