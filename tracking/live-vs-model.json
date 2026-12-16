@@ -468,6 +468,15 @@
       "live_since_deploy_pct": -27.49,
       "model_since_deploy_pct": -28.74,
       "shortfall_since_deploy_pct": 1.25
+    },
+    {
+      "date": "2026-12-15",
+      "live_pct": -28.69,
+      "model_pct": -26.9,
+      "shortfall_pct": -1.79,
+      "live_since_deploy_pct": -28.39,
+      "model_since_deploy_pct": -29.77,
+      "shortfall_since_deploy_pct": 1.38
     }
   ],
   "deployment_date": "2026-08-17"
