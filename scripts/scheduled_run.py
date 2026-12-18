@@ -19,7 +19,8 @@ to judgment lives here instead:
                  scans did, for months).
   resolved       an unfinished run's work was redone or is not needed: close
                  its PR and stop listing it.
-  scan-filings   list recent 8-K / 6-K filings from SEC EDGAR for the watch
+  scan-filings   list recent 8-K / 6-K filings and annual and quarterly
+                 reports (10-K, 10-Q, 20-F, 40-F) from SEC EDGAR for the watch
                  scope or the whole watchlist. Fetch failures are counted and
                  a high failure rate exits 1 — "no filings" and "could not
                  look" must never read the same.
@@ -76,7 +77,11 @@ CLOSE_MARGIN = 10 * 60
 LOCK_MAX_AGE_HOURS = 4          # a crashed run must not block the next one forever
 RUN_BRANCH_PREFIX = "auto/"     # every scheduled run's branch: auto/<job>-<date>
 MAX_FETCH_FAILURE_RATE = 0.20   # above this the scan is treated as blocked
-FILING_FORMS = {"8-K", "8-K/A", "6-K"}
+# Annual and quarterly reports (2026-12-18): AVGO's 10-K of 12-16 carried a
+# new customer loan and a 49% distributor, and the scan did not list it.
+REPORT_FORMS = {"10-K", "10-K/A", "10-Q", "10-Q/A",
+                "20-F", "20-F/A", "40-F", "40-F/A"}
+FILING_FORMS = {"8-K", "8-K/A", "6-K"} | REPORT_FORMS
 EARNINGS_ITEM = "2.02"
 LAND_PATHS = ["per-stock", "00-master", "tracking"]   # the only stageable roots
 PRIVATE_PREFIX = "tracking/live/"
@@ -162,8 +167,14 @@ def filings_in_window(recent: dict, start: dt.date, end: dt.date,
             item_list = [i.strip() for i in str(items or "").split(",") if i.strip()]
             out.append({"form": form, "date": fdate, "accession": acc,
                         "doc": doc, "items": item_list,
-                        "earnings": EARNINGS_ITEM in item_list})
+                        "earnings": EARNINGS_ITEM in item_list,
+                        "report": form in REPORT_FORMS})
     return out
+
+
+def names_with_reports(filings: list[dict]) -> list[str]:
+    """Names that filed an annual or quarterly report in the window."""
+    return sorted({f["ticker"] for f in filings if f.get("report")})
 
 
 def scan_blocked(n_attempted: int, n_failed: int,
@@ -657,13 +668,15 @@ def scan_filings(scope: str, days: int, out_path: str | None) -> int:
               "tickers": len(tickers), "attempted": attempted,
               "filings": sorted(filings, key=lambda f: (f["date"], f["ticker"])),
               "earnings": sorted({f["ticker"] for f in filings if f["earnings"]}),
+              "reports": names_with_reports(filings),
               "no_edgar": no_cik, "failed": failed,
               "blocked": scan_blocked(attempted, len(failed))}
     text = json.dumps(report, indent=2)
     if out_path:
         Path(out_path).write_text(text + "\n")
         print(f"{len(filings)} filings from {attempted} names "
-              f"({len(failed)} lookups failed, {len(no_cik)} not on EDGAR) "
+              f"({len(report['reports'])} with an annual or quarterly report, "
+              f"{len(failed)} lookups failed, {len(no_cik)} not on EDGAR) "
               f"→ {out_path}")
     else:
         print(text)
