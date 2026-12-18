@@ -47,6 +47,13 @@ is not a flag.
 UNCHECKED, never as quiet. Drop filings already recorded in the name's
 `news-log.md` (the 4-day window overlaps on purpose so weekends are covered).
 
+The scan also lists annual and quarterly reports (10-K, 10-Q, 20-F, 40-F;
+`"report": true`, names under `reports`). They carry what the earnings release
+leaves out. Read each one for: customer and supplier concentration, new debt,
+guarantees or customer financing, legal proceedings and investigations, risk
+factors that are new since the last report, and events after the period end.
+Something material there is news for step 3, with the filing and note cited.
+
 Then the news watch: `python3 scripts/news_watch.py --days 2 --out
 "$TMPDIR/news.json"`. It covers holdings ∪ top 25 ∪ every name with a live
 entry hold, one dated Google News query per name, and prints a one-line summary

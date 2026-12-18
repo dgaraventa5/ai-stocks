@@ -14,6 +14,13 @@ with `--job weekly-scan`. Differences from an attended run:
   --days 8 --out "$TMPDIR/filings.json"` (exit 1 = SEC lookups failed: report
   the window as UNCHECKED and stop the scan — do NOT fall back to web search
   and call it a scan). Read the material filings with parallel subagents.
+  The scan lists annual and quarterly reports too (`"report": true`, names
+  under `reports`). Read those of holdings and the top 40 in full for customer
+  concentration, new debt or customer financing, legal proceedings, new risk
+  factors and events after the period end; `/daily-watch` has usually read the
+  top 25 already, so skip any already in the name's `news-log.md`. For every
+  other name, list the report in the scan file and read it only if an 8-K or
+  the news points at it.
 - **Step 6** refreshes EVERY name, every week (2026-11-20):
   `python3 scripts/refresh_objective_inputs.py all` (dry-run first), then
   `python3 scripts/momentum_50dma.py`, `python3 scripts/momentum_ratings.py`

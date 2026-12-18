@@ -685,3 +685,36 @@ def test_a_lock_is_never_visible_before_it_says_who_holds_it(tmp_path, monkeypat
     assert not sr.take_lock("weekly-scan", _dt.datetime.now())
     assert [p.name for p in sr.LOCK_PATH.parent.iterdir()
             if "lock" in p.name] == [sr.LOCK_PATH.name]
+
+
+def test_annual_and_quarterly_reports_are_listed_and_marked():
+    # 2026-12-16: AVGO's 10-K (new $15.7B customer loan, one distributor 49% of
+    # revenue) was not in the scan; only a news headline caught it.
+    forms = ["10-K", "10-Q", "20-F", "40-F", "10-K/A", "10-Q/A", "8-K", "4", "S-8"]
+    recent = {
+        "form": forms,
+        "accessionNumber": [f"a-{i}" for i in range(len(forms))],
+        "filingDate": ["2026-12-16"] * len(forms),
+        "primaryDocument": ["x.htm"] * len(forms),
+        "items": [""] * 6 + ["8.01", "", ""],
+    }
+    out = sr.filings_in_window(recent, dt.date(2026, 12, 14), dt.date(2026, 12, 17))
+    assert [f["form"] for f in out] == forms[:7]
+    assert [f["report"] for f in out] == [True] * 6 + [False]
+    assert not any(f["earnings"] for f in out)
+
+
+def test_callers_that_name_their_forms_still_get_only_those():
+    recent = {"form": ["10-K", "8-K"], "accessionNumber": ["a", "b"],
+              "filingDate": ["2026-12-16"] * 2, "primaryDocument": ["x.htm"] * 2,
+              "items": ["", "2.02"]}
+    out = sr.filings_in_window(recent, dt.date(2026, 12, 14),
+                               dt.date(2026, 12, 17), {"8-K"})
+    assert [f["form"] for f in out] == ["8-K"]
+
+
+def test_scan_report_lists_names_with_a_new_annual_or_quarterly_report():
+    filings = [{"ticker": "AVGO", "report": True, "earnings": False},
+               {"ticker": "MU", "report": False, "earnings": True},
+               {"ticker": "AVGO", "report": True, "earnings": False}]
+    assert sr.names_with_reports(filings) == ["AVGO"]
