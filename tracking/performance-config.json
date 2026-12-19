@@ -1472,7 +1472,9 @@
       "cash": 0.08
     }
   ],
-  "exit_pending": {},
+  "exit_pending": {
+    "GEV": "2026-12-19"
+  },
   "shadow_events": {
     "BAND_TOP": [
       {
@@ -1853,6 +1855,26 @@
           "ASML",
           "EME",
           "WDC"
+        ]
+      },
+      {
+        "date": "2026-12-19",
+        "roster": [
+          "MU",
+          "NVDA",
+          "TSM",
+          "SNDK",
+          "FIX",
+          "AVGO",
+          "CRDO",
+          "MSFT",
+          "ANET",
+          "PLTR",
+          "EME",
+          "META",
+          "VRT",
+          "ASML",
+          "APH"
         ]
       }
     ],
@@ -2305,6 +2327,21 @@
           "RDDT",
           "LRCX",
           "GEV"
+        ]
+      },
+      {
+        "date": "2026-12-19",
+        "roster": [
+          "WDC",
+          "APP",
+          "STX",
+          "ALAB",
+          "NVT",
+          "RDDT",
+          "POWL",
+          "KEYS",
+          "TER",
+          "CMI"
         ]
       }
     ],
@@ -2847,6 +2884,26 @@
           "NXT",
           "GMED",
           "KEYS"
+        ]
+      },
+      {
+        "date": "2026-12-19",
+        "roster": [
+          "VST",
+          "LRCX",
+          "TT",
+          "HPE",
+          "RMBS",
+          "GEV",
+          "GMED",
+          "CAMT",
+          "LITE",
+          "DELL",
+          "ONTO",
+          "AMAT",
+          "AAON",
+          "SYM",
+          "NTAP"
         ]
       }
     ],
@@ -4303,6 +4360,36 @@
           "LRCX",
           "GEV"
         ]
+      },
+      {
+        "date": "2026-12-19",
+        "roster": [
+          "MU",
+          "NVDA",
+          "TSM",
+          "SNDK",
+          "FIX",
+          "AVGO",
+          "CRDO",
+          "MSFT",
+          "ANET",
+          "PLTR",
+          "EME",
+          "META",
+          "VRT",
+          "ASML",
+          "APH",
+          "WDC",
+          "APP",
+          "STX",
+          "ALAB",
+          "NVT",
+          "RDDT",
+          "POWL",
+          "KEYS",
+          "TER",
+          "CMI"
+        ]
       }
     ],
     "VQR70_TOP15": [
@@ -4522,6 +4609,26 @@
           "VST",
           "ANET",
           "AVGO"
+        ]
+      },
+      {
+        "date": "2026-12-19",
+        "roster": [
+          "MU",
+          "FIX",
+          "CRDO",
+          "MSFT",
+          "EME",
+          "NVDA",
+          "TSM",
+          "WDC",
+          "ASML",
+          "AVGO",
+          "VRT",
+          "META",
+          "VST",
+          "TT",
+          "ANET"
         ]
       }
     ],

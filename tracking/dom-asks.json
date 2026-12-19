@@ -383,6 +383,14 @@
     "ticker": "",
     "urgent": false
   },
+  "question:-:test-apply-ratings-exit-pending": {
+    "kind": "question",
+    "raised": "2026-12-19",
+    "source": "pytest 2026-12-19: 1 failed, 1175 passed",
+    "text": "A test blocks every scheduled run from merging while GEV's exit clock runs: tests/test_apply_ratings.py::test_a_change_that_would_move_the_portfolio_is_proposed_not_applied picks the weakest holding (GEV) and expects flooring its ratings to change the portfolio, but GEV is already exit-pending so nothing changes. The test needs fixing in an attended session (pick a holding with no exit clock). This week's scan is parked as a draft PR until then.",
+    "ticker": "",
+    "urgent": false
+  },
   "question:ALAB:exit-no-ticket": {
     "closed": "2026-12-02",
     "kind": "question",

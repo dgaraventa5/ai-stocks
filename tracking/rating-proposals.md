@@ -684,3 +684,51 @@ Effect if approved: Total 71.58 → 72.08, rank 26 → 24 (tradable 24 → 22); 
 Status: APPROVED by Dom 2026-12-14 via inbox, applied
 
 _All 2026-12-14 proposals together: none changes membership or tier. No change proposed: RDDT D1–D5, M2, M3, R1–R5; APP D1–D5, M3, R1–R5; NVT D1–D5, M1, M2, R1–R4; POWL D1–D5, M2, M3, R1–R4. Flagged, not proposed: APP M2 stays 1 on the 6-month basis (−20.7pp vs IGV, 0.7 points inside band 1) while the 3-month window reads band 5 (+39.4pp); POWL R1 sits at the 15% line on the forward-backlog reading (≥$400M neocloud order ÷ $2.7B backlog); RDDT M3: a secondary site's $8.9M director buy is not on EDGAR's visible rows (back to 2026-09-14), older rows unchecked; APP R4: a Bloomberg Law headline on a securities-suit dismissal (daily watch 12-14) has no docket yet._
+
+## 2026-12-19 — VST — M1 EPS Revisions 4 → 3  (confidence High)
+Event: Yahoo analyst estimates, 2026-12-19
+Why: Next-year EPS consensus -0.7% in 90 days; 2 up, 1 down in 30 days. Left for Dom because it would change what the portfolio holds.
+Effect if approved: Total 70.54 → 70.04, rank 27 → 28; membership change: YES. Single change in isolation.
+Status: PROPOSED
+
+## 2026-12-19 — CMI — M1 EPS Revisions 5 → 2  (confidence High)
+Event: Yahoo analyst estimates, 2026-12-19
+Why: Next-year EPS consensus -1.0% in 90 days; 1 up, 8 down in 30 days. Left for Dom because it would change what the portfolio holds.
+Effect if approved: Total 70.57 → 69.07, rank 26 → 35; membership change: YES. Single change in isolation.
+Status: PROPOSED
+
+## 2026-12-19 — CMI — M2 Relative Strength 5 → 1  (confidence High)
+Event: Yahoo adjusted closes, 2026-12-19
+Why: -31.2 points vs XLI over six months. Left for Dom because it would change what the portfolio holds.
+Effect if approved: Total 70.57 → 68.57, rank 26 → 42; membership change: YES. Single change in isolation.
+Status: PROPOSED
+
+## 2026-12-19 — CMI — M3 Insider Activity 3 → 4  (confidence High)
+Event: Yahoo insider transactions (Form 4), 2026-12-19
+Why: 1 insider(s) bought on the open market in 12 months. Left for Dom because it would change what the portfolio holds.
+Effect if approved: Total 70.57 → 71.07, rank 26 → 24; membership change: YES. Single change in isolation.
+Status: PROPOSED
+
+## 2026-12-19 — TT — M1 EPS Revisions 5 → 4  (confidence High)
+Event: Yahoo analyst estimates, 2026-12-19
+Why: Next-year EPS consensus +1.2% in 90 days; 1 up, 1 down in 30 days. Left for Dom because it would change what the portfolio holds.
+Effect if approved: Total 70.43 → 69.93, rank 28 → 28; membership change: YES. Single change in isolation.
+Status: PROPOSED
+
+## 2026-12-19 — TT — M2 Relative Strength 3 → 2  (confidence High)
+Event: Yahoo adjusted closes, 2026-12-19
+Why: -10.5 points vs XLI over six months. Left for Dom because it would change what the portfolio holds.
+Effect if approved: Total 70.43 → 69.93, rank 28 → 28; membership change: YES. Single change in isolation.
+Status: PROPOSED
+
+## 2026-12-19 — TT — M3 Insider Activity 3 → 4  (confidence High)
+Event: Yahoo insider transactions (Form 4), 2026-12-19
+Why: 1 insider(s) bought on the open market in 12 months. Left for Dom because it would change what the portfolio holds.
+Effect if approved: Total 70.43 → 70.93, rank 28 → 24; membership change: YES. Single change in isolation.
+Status: PROPOSED
+
+## 2026-12-19 — LRCX — M2 Relative Strength 2 → 1  (confidence High)
+Event: Yahoo adjusted closes, 2026-12-19
+Why: -22.1 points vs SMH over six months. Left for Dom because it would change what the portfolio holds.
+Effect if approved: Total 71.48 → 70.98, rank 22 → 23; membership change: YES. Single change in isolation.
+Status: PROPOSED

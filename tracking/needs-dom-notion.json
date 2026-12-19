@@ -1,1 +1,38 @@
-{}
+{
+  "ask:question:-:test-apply-ratings-exit-pending": {
+    "page": "43bb69da-11c0-81de-bf4e-f447645cb613",
+    "priority": 3
+  },
+  "rating:2026-12-19:CMI:M1": {
+    "page": "43bb69da-11c0-81bc-bf73-d8195feb731f",
+    "priority": 1
+  },
+  "rating:2026-12-19:CMI:M2": {
+    "page": "43bb69da-11c0-814f-903d-db3e14c95381",
+    "priority": 1
+  },
+  "rating:2026-12-19:CMI:M3": {
+    "page": "43bb69da-11c0-8183-ac2e-cf64c3370d7c",
+    "priority": 1
+  },
+  "rating:2026-12-19:LRCX:M2": {
+    "page": "43bb69da-11c0-81c2-8f05-cb31ba5f3efe",
+    "priority": 1
+  },
+  "rating:2026-12-19:TT:M1": {
+    "page": "43bb69da-11c0-8146-9e87-ce0780910582",
+    "priority": 1
+  },
+  "rating:2026-12-19:TT:M2": {
+    "page": "43bb69da-11c0-8111-9986-e9089b914455",
+    "priority": 1
+  },
+  "rating:2026-12-19:TT:M3": {
+    "page": "43bb69da-11c0-81d6-991b-dc39c64b5034",
+    "priority": 1
+  },
+  "rating:2026-12-19:VST:M1": {
+    "page": "43bb69da-11c0-8197-aa9e-cdd5c38403a6",
+    "priority": 1
+  }
+}
