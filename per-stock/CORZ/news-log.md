@@ -15,3 +15,4 @@ Per CLAUDE.md §6: append every material development with date, source, and a on
 
 - **2026-11-05** (weekly scan 2026-11-07, SEC EDGAR, EX-99.1) — Q3: 485 MW now billing; GAAP driven by warrant fair-value swings. Source: https://www.sec.gov/Archives/edgar/data/1839341/000183934126000028/core-20261105.htm
 - **2026-11-30** (weekly scan 2026-11-30; 8-K 1.01/2.03, acc. 0001839341-26-000033) — ⚠️ $1.125B delayed-draw senior secured bridge loan (Morgan Stanley); $925M drawn 11-23 for data-center development.
+- **2026-12-17** (weekly scan 2026-12-19; [8-K Item 7.01](https://www.sec.gov/Archives/edgar/data/1839341/000183934126000035/core-20261216.htm)) — ERCOT load classifications for its Texas sites: Pecos 300 MW base load plus 300 MW studied firm load; Hunt 431 MW planned, construction started; Denton 297 MW operating plus 74 MW validated. No customers or contract values. The total is not restated, so capacity-mw.json is unchanged.

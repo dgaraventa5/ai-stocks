@@ -684,3 +684,21 @@ Effect if approved: Total 71.58 → 72.08, rank 26 → 24 (tradable 24 → 22); 
 Status: APPROVED by Dom 2026-12-14 via inbox, applied
 
 _All 2026-12-14 proposals together: none changes membership or tier. No change proposed: RDDT D1–D5, M2, M3, R1–R5; APP D1–D5, M3, R1–R5; NVT D1–D5, M1, M2, R1–R4; POWL D1–D5, M2, M3, R1–R4. Flagged, not proposed: APP M2 stays 1 on the 6-month basis (−20.7pp vs IGV, 0.7 points inside band 1) while the 3-month window reads band 5 (+39.4pp); POWL R1 sits at the 15% line on the forward-backlog reading (≥$400M neocloud order ÷ $2.7B backlog); RDDT M3: a secondary site's $8.9M director buy is not on EDGAR's visible rows (back to 2026-09-14), older rows unchecked; APP R4: a Bloomberg Law headline on a securities-suit dismissal (daily watch 12-14) has no docket yet._
+
+## 2026-12-20 — CMI — D4 Capacity 5 → 4  (confidence Medium)
+Event: 10-Q Q3 2026 filed 2026-11-05, acc. 0000026172-26-000037, MD&A Liquidity, Capital Expenditures
+Why: Band 4 (active expansion): 'We continue to invest in new product lines and targeted capacity expansions. We plan to spend an estimated 1.35 billion to 1.45 billion in 2026 on capital expenditures.' Nine-month capex 741M vs 691M (+7%), below depreciation of 851M. The band-5 case (450M / +20 GW generator program, customer commitments) is in secondary Analyst Day summaries only, in no filing. Second reader read band 3 (steady-state) on the filed company-wide numbers. Left for Dom because the second reader said 3, not 4.
+Effect if approved: Total 70.37 → 69.37, rank 27 → 35; membership change: no. Single change in isolation.
+Status: PROPOSED
+
+## 2026-12-20 — CMI — R4 Regulatory Risk 4 → 3  (confidence Medium)
+Event: 10-Q Q3 2026 filed 2026-11-05, acc. 0000026172-26-000037, Note 11 Legal Proceedings
+Why: Band 3 (pending matters disclosed): 'we became subject to shareholder, consumer and third-party litigation regarding the matters covered by the Settlement Agreements'; consent-decree obligations continue; new Electrolyzer Matter (Sept 2026 stop-use, cost not estimable). Second reader read band 2 because the company says these 'could have a material adverse impact' and withholds the immaterial statement it gives for ordinary suits. Matters pending; no accrual disclosed. Left for Dom because the second reader said 2, not 3.
+Effect if approved: Total 70.37 → 69.62, rank 27 → 31; membership change: no. Single change in isolation.
+Status: PROPOSED
+
+## 2026-12-20 — KEYS — D4 Capacity 3 → 4  (confidence Medium)
+Event: 10-K FY2026 filed 2026-12-17, acc. 0001601046-26-000049, Item 7 Liquidity, cash requirements; Item 1A AI-investment risk factor
+Why: Band 4 (active expansion): 'we expect capital expenditures to be approximately 275 million in 2027 compared to 139 million in 2026, with increasing capacity and technology investments'; Item 1A says the company is expanding manufacturing capacity. Not 5: no multi-year program or customer commitments. FY26 capex itself was below depreciation, so the step-up is guided, not yet spent. Left for Dom because it would change what the portfolio holds.
+Effect if approved: Total 70.49 → 71.49, rank 27 → 24; membership change: YES. Single change in isolation.
+Status: PROPOSED

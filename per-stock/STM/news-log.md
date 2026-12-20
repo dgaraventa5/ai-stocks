@@ -1,3 +1,4 @@
 # STM news log
 
 - **2026-10-29** (weekly scan, 6-K, acc. 0000932787-26-000089) — Q3 revenue $3,757M +17.9%, GM 37.3% vs 34.8%; Q4 $4.15B, GM 39.0%; FY ~$14.5B; demand above supply, expanding capacity. Remi El-Ouazzane CTO from 2027-01-01.
+- **2026-12-16** (weekly scan 2026-12-19; [6-K](https://www.sec.gov/Archives/edgar/data/932787/000094787126001106/ss7174419_6k-2.htm), [6-K](https://www.sec.gov/Archives/edgar/data/932787/000094787126001103/ss7174417_6k-1.htm)) — Second multi-year, "multi-billion USD" supply deal with Amazon Web Services, for InP lasers used in AI data-center optical links; Amazon gets a seven-year warrant for up to 13.6M shares at $40.7966, vesting with AWS payments. Separately taking on Almae Technologies' InP laser staff, licence and capacity (price not disclosed) and moving to volume InP production at Tours. No dollar value or capex given.

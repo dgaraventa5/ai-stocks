@@ -313,6 +313,15 @@
     "ticker": "GMED",
     "urgent": false
   },
+  "hold_candidate:GOOGL": {
+    "kind": "hold_candidate",
+    "raised": "2026-12-20",
+    "source": "per-stock/GOOGL/context-2026-12-20.md; FTC proposed stipulated order 5:26-cv-16100 (N.D. Cal.)",
+    "text": "GOOGL entry hold lapses 2026-12-31 with its event unresolved (Stewart v. Alphabet still pending; amended complaint 11-19 widened the class period) and a new government action not covered by it: Rhode Island et al. v. OpenAI Foundation et al., 1:26-cv-00944 (D.R.I., filed 2026-12-16), names Google and Alphabet and seeks a preliminary injunction on high-risk model training and release. The FTC children-privacy order (1.0B USD penalty) is settled on filing but not yet entered by the court. Renew or let lapse? GOOGL is not held and ranks about 55, so nothing is waiting on it.",
+    "ticker": "GOOGL",
+    "updated": "2026-12-20",
+    "urgent": false
+  },
   "hold_candidate:LITE": {
     "closed": "2026-11-19",
     "kind": "hold_candidate",
@@ -381,6 +390,15 @@
     "source": "weekly scan 2026-12-13; daily-refresh.yml run 49038985891",
     "text": "The site's daily refresh is blocked: its data PR #462 has conflicts with main, and every run stops at 'existing PR is DIRTY'. Site is current to 2026-12-11. OK to close #462 so the next run opens a fresh one?",
     "ticker": "",
+    "urgent": false
+  },
+  "question:-:test-apply-ratings-exit-pending": {
+    "kind": "question",
+    "raised": "2026-12-19",
+    "source": "pytest 2026-12-19: 1 failed, 1175 passed; green on 2026-12-20 without the re-score",
+    "text": "A test blocks any scheduled run that starts an exit clock on the weakest holding: tests/test_apply_ratings.py::test_a_change_that_would_move_the_portfolio_is_proposed_not_applied picks the weakest holding (GEV on 12-19) and expects flooring its ratings to change the portfolio, but an exit-pending holding changes nothing, so it fails. It parked the 12-19 weekly scan (PR 491, now closed; its research landed with the 12-20 rating-research run, its re-score and 266 measured momentum changes did not). The next full re-score will hit it again. Needs a code fix in an attended session (pick a holding with no exit clock).",
+    "ticker": "",
+    "updated": "2026-12-20",
     "urgent": false
   },
   "question:ALAB:exit-no-ticket": {
