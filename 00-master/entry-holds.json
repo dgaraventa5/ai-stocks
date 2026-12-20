@@ -3,7 +3,7 @@
   "definition": "Rule-35 entry holds. A ticker listed here may not ENTER the portfolio while its hold is live (expires is inclusive; a missing or unreadable expiry fails closed). Holds never affect scores, ranks, or names already held. Human-written in the session that writes the briefing recording the event; the scripts never edit this file.",
   "when_to_add": "The context briefing records an unresolved event the score cannot see: a new government enforcement action, a securities case filed in the last 90 days, a guidance cut, or a transformative transaction announced since the last reported quarter.",
   "expiry": "A set date, normally just after the next earnings report or other resolving event. An expired hold is simply inactive; replace or remove the entry when re-ruling.",
-  "updated": "2026-11-21"
+  "updated": "2026-12-20"
  },
  "GOOGL": {
   "reason": "Securities class action Stewart v. Alphabet, 3:26-cv-11290 (N.D. Cal., filed 2026-10-02; inside the 90-day window to 2026-12-31) alleging the Gemini 3.5 Pro delay was not disclosed - allegation only; complaint stage, lead-plaintiff motions due 2026-12-01. Not counted: California DMV Waymo freeway order (eff. 2026-11-11) and EU Advocate General opinion reviving the EUR1.49B AdSense fine (2026-11-12), both immaterial at Alphabet scale",
@@ -53,5 +53,12 @@
   "set": "2026-11-21",
   "expires": "2027-03-15",
   "review_event": "FY2026 results / first 10-K (date unconfirmed, expected Feb-Mar 2027); D.C. Circuit en banc decision"
+ },
+ "CMI": {
+  "reason": "Guidance cut 2026-11-05 with Q3 results: FY2026 revenue growth lowered to about +10% (from +10-13%) on weaker pickup-truck engine demand; Engine and Components margin ranges lowered; about $200M of Power Systems/Distribution shipments slipped to Q4 on a supplier delay (call, secondary transcript). Also unresolved: electrolyzer stop-use notice (Sept 2026), cost not estimable (10-Q Note 11). No securities case found (docket check not run: CourtListener 401)",
+  "source": "8-K Item 2.02 acc. 0000026172-26-000035 (EX-99); 10-Q acc. 0000026172-26-000037 Note 11; per-stock/CMI/context-2026-12-20.md",
+  "set": "2026-12-20",
+  "expires": "2027-02-12",
+  "review_event": "Q4 2026 results (expected early February 2027, unconfirmed), which must show the slipped Power Systems shipments recovered"
  }
 }

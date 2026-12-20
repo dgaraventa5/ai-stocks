@@ -1,1 +1,22 @@
-{}
+{
+  "ask:hold_candidate:GOOGL": {
+    "page": "43cb69da-11c0-81db-92a8-ce1c183a9c50",
+    "priority": 3
+  },
+  "ask:question:-:test-apply-ratings-exit-pending": {
+    "page": "43bb69da-11c0-81de-bf4e-f447645cb613",
+    "priority": 3
+  },
+  "rating:2026-12-20:CMI:D4": {
+    "page": "43cb69da-11c0-81ce-b049-f837573f796c",
+    "priority": 3
+  },
+  "rating:2026-12-20:CMI:R4": {
+    "page": "43cb69da-11c0-8155-9595-ed63f54b4b1b",
+    "priority": 3
+  },
+  "rating:2026-12-20:KEYS:D4": {
+    "page": "43cb69da-11c0-8184-b6e7-c33265232822",
+    "priority": 1
+  }
+}
