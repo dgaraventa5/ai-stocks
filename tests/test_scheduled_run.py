@@ -8,6 +8,18 @@ sys.path.insert(0, str(Path(__file__).resolve().parent.parent / "scripts"))
 
 import scheduled_run as sr  # noqa: E402
 
+
+def _fake_sleep(monkeypatch, sleep):
+    """Replace sleeping inside scheduled_run only. Patching the shared
+    time.sleep also caught the standard library: subprocess.run(timeout=...)
+    polls a child that has not exited yet with time.sleep(0.001), which added
+    a stray sleep to the queueing test and nudged the fake clock
+    (deploy-site run 50414670935, 2026-12-19)."""
+    import time
+    import types
+    monkeypatch.setattr(sr, "time", types.SimpleNamespace(
+        sleep=sleep, time=time.time))
+
 NOW = dt.datetime(2026, 10, 12, 15, 45)
 
 
@@ -279,7 +291,7 @@ def _stranded_checkout(tmp_path, monkeypatch, ci="pass", prs=None, pushed=False)
     gh.chmod(0o755)
     monkeypatch.setenv("PATH", f"{bin_dir}:{__import__('os').environ['PATH']}")
     monkeypatch.setattr(sr, "ROOT", work)
-    monkeypatch.setattr(sr.time, "sleep", lambda s: None)
+    _fake_sleep(monkeypatch, lambda s: None)
     return bare, work, state
 
 
@@ -435,7 +447,7 @@ def _home(tmp_path, monkeypatch, **kw):
     # sleeping moves a fake clock, so a wait ends without waiting
     clock = [_dt.datetime(2026, 12, 12, 8, 0, tzinfo=_dt.timezone.utc)]
     monkeypatch.setattr(sr, "_utcnow", lambda: clock[0])
-    monkeypatch.setattr(sr.time, "sleep", lambda s: clock.__setitem__(
+    _fake_sleep(monkeypatch, lambda s: clock.__setitem__(
         0, clock[0] + _dt.timedelta(seconds=s)))
     return bare, home, state
 
@@ -556,9 +568,9 @@ def test_a_second_job_queues_behind_a_live_one(tmp_path, monkeypatch, capsys):
         ticks.append(s)
         if len(ticks) == 2:
             sr.LOCK_PATH.unlink()
-    monkeypatch.setattr(sr.time, "sleep", sleep)
+    _fake_sleep(monkeypatch, sleep)
     rc, out = _preflight(capsys, "weekly-scan")
-    assert rc == 0 and len(ticks) == 2
+    assert rc == 0 and ticks == [sr.RETRY_SECONDS] * 2
     assert sr._read_lock()["job"] == "weekly-scan"
 
 
