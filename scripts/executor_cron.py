@@ -467,6 +467,27 @@ def main(mode: str = 'auto') -> int:
     return daily_run(LIVE_DIR, steps, macos_notify)
 
 
+def executor_host(platform: str | None = None) -> bool:
+    """The Robinhood executor and gitignored heartbeat.json live on the Mac.
+    Linux research hosts must not treat a missing heartbeat as a dead pipeline."""
+    return (platform or sys.platform) == 'darwin'
+
+
+def heartbeat_check(live_dir: Path | None = None, platform: str | None = None,
+                    today: str | None = None) -> int:
+    """Weekly-scan heartbeat. Exact Mac behaviour; skipped on other hosts."""
+    if not executor_host(platform):
+        print('heartbeat check skipped: executor runs on the Mac, not this host')
+        return 0
+    stale = stale_jobs(live_dir or LIVE_DIR, WATCHED_JOBS, today=today)
+    if stale:
+        print(f'STALE pipeline jobs (no successful run in >3d): '
+              f'{", ".join(stale)}')
+        return 1
+    print('all pipeline heartbeats fresh ✓')
+    return 0
+
+
 if __name__ == '__main__':
     import argparse
     ap = argparse.ArgumentParser(description='Daily local pipeline runner (§C5)')
@@ -475,11 +496,5 @@ if __name__ == '__main__':
                     help='print stale pipeline jobs and exit (weekly-scan step)')
     args = ap.parse_args()
     if args.heartbeat_check:
-        stale = stale_jobs(LIVE_DIR, WATCHED_JOBS)
-        if stale:
-            print(f'STALE pipeline jobs (no successful run in >3d): '
-                  f'{", ".join(stale)}')
-            sys.exit(1)
-        print('all pipeline heartbeats fresh ✓')
-        sys.exit(0)
+        sys.exit(heartbeat_check())
     sys.exit(main(args.mode))

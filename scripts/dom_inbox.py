@@ -32,6 +32,7 @@ from __future__ import annotations
 import argparse
 import datetime as dt
 import json
+import os
 import re
 import sys
 from pathlib import Path
@@ -43,6 +44,19 @@ OVERRIDES = ROOT / '00-master/eps-yoy-overrides.json'
 ASKS = ROOT / 'tracking/dom-asks.json'
 INBOX = ROOT / 'tracking/needs-dom.md'
 NOTION_MAP = ROOT / 'tracking/needs-dom-notion.json'
+
+
+def scheduled_dry_run() -> bool:
+    """True during a shadow scheduled run. The lock lives in the main checkout
+    so a later `notion-record` process still sees the dry-run preflight."""
+    if os.environ.get('SCHEDULED_RUN_DRY_RUN') == '1':
+        return True
+    try:
+        from run_home import home_of
+        lock = json.loads((home_of(ROOT) / '.cache' / 'scheduled-run.lock').read_text())
+        return bool(lock.get('dry_run'))
+    except (OSError, ValueError, ImportError):
+        return False
 SCORE_HISTORY = ROOT / 'tracking/score-history.csv'
 
 # The Notion table "Dom inbox" (child of the AI Supply Chain overview page).
@@ -485,6 +499,9 @@ def main(argv=None) -> int:
         print(f'closed {args.id}')
         return 0
     if args.cmd == 'notion-record':
+        if scheduled_dry_run():
+            print('dry-run: skipped Notion record')
+            return 0
         m = _load(NOTION_MAP)
         pri = {i['id']: i['priority'] for i in collect(today=today)['items']}
         for pair in args.created:

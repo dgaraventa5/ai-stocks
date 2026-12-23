@@ -91,6 +91,11 @@ RUN_LOG_HEADER = (
     "One line per scheduled run (rule 37), written by "
     "`scripts/scheduled_run.py log`. Append-only.\n\n")
 CI_WAIT_SECONDS = 20 * 60
+# Shadow / dry-run (Phase 1 migration): a second host can replay a scheduled
+# job without merging live auto/* PRs, pushing, opening PRs, or writing Notion.
+DRY_RUN = False
+BASE_REF = "origin/main"
+DRY_RUN_ENV = "SCHEDULED_RUN_DRY_RUN"
 
 
 # ── pure decisions (unit-tested) ────────────────────────────────────────────
@@ -339,8 +344,12 @@ def take_lock(job: str, now: dt.datetime) -> bool:
         fcntl.flock(guard, fcntl.LOCK_EX)
         if LOCK_PATH.exists() and lock_is_live(_read_lock(), now):
             return False
-        _write_lock({"job": job, "started": now.isoformat(timespec="seconds"),
-                     "pid": os.getpid()})
+        lock = {"job": job, "started": now.isoformat(timespec="seconds"),
+                "pid": os.getpid()}
+        if DRY_RUN:
+            lock["dry_run"] = True
+            lock["base_ref"] = BASE_REF
+        _write_lock(lock)
     return True
 
 
@@ -461,6 +470,44 @@ def _sweep_open_prs(items: list[dict]) -> tuple[list[str], list[dict], str]:
     return merged, items, ""
 
 
+def configure_run(*, dry_run: bool = False, base_ref: str | None = None) -> str | None:
+    """Set dry-run / base-ref for this process. Returns a problem, or None."""
+    global DRY_RUN, BASE_REF
+    if base_ref and not dry_run:
+        return "--base-ref requires --dry-run"
+    DRY_RUN = bool(dry_run)
+    BASE_REF = base_ref or "origin/main"
+    if DRY_RUN:
+        os.environ[DRY_RUN_ENV] = "1"
+    else:
+        os.environ.pop(DRY_RUN_ENV, None)
+    return None
+
+
+def dry_run_active() -> bool:
+    """True when this process was started with --dry-run, or the live lock
+    was taken by a dry-run preflight (later commands in the same shadow run)."""
+    if DRY_RUN:
+        return True
+    lock = _read_lock()
+    return bool(lock and lock.get("dry_run"))
+
+
+def resolve_base_ref(ref: str) -> tuple[str, str]:
+    """Commit SHA for `ref`, fetching it from origin if needed. ('', problem)."""
+    rc, sha = _run(["git", "rev-parse", "--verify", f"{ref}^{{commit}}"])
+    if rc == 0 and sha.strip():
+        return sha.strip().splitlines()[0], ""
+    _run(["git", "fetch", "-q", "origin", ref], timeout=120)
+    rc, sha = _run(["git", "rev-parse", "--verify", f"{ref}^{{commit}}"])
+    if rc == 0 and sha.strip():
+        return sha.strip().splitlines()[0], ""
+    rc, sha = _run(["git", "rev-parse", "--verify", "FETCH_HEAD^{commit}"])
+    if rc == 0 and sha.strip():
+        return sha.strip().splitlines()[0], ""
+    return "", f"could not resolve base ref {ref!r}"
+
+
 def _ready_folder() -> tuple[list[str], list[dict], str]:
     """Land or set aside what is in the run folder and reset it to the latest
     main. Returns (recovered, unfinished, problem)."""
@@ -471,25 +518,42 @@ def _ready_folder() -> tuple[list[str], list[dict], str]:
     if rc:
         return [], _load_unfinished(), f"git fetch failed ({out[:120]})"
     items = _load_unfinished()
-    recovered, stuck = recover_stranded()
-    _, left = _run(["git", "status", "--porcelain"])
-    left = [ln for ln in left.splitlines() if ln[2:].strip() not in MACHINE_WRITTEN]
-    if stuck or left:
-        items.append(_set_aside("; ".join(stuck) or "files left uncommitted"))
+    recovered: list[str] = []
+    if dry_run_active():
+        # Never recover_stranded or _sweep_open_prs: those push and merge
+        # live auto/* PRs. Local leftover files are still set aside.
+        _, left = _run(["git", "status", "--porcelain"])
+        left = [ln for ln in left.splitlines() if ln[2:].strip() not in MACHINE_WRITTEN]
+        if left:
+            items.append(_set_aside("files left uncommitted"))
+            _save_unfinished(items)
+    else:
+        recovered, stuck = recover_stranded()
+        _, left = _run(["git", "status", "--porcelain"])
+        left = [ln for ln in left.splitlines() if ln[2:].strip() not in MACHINE_WRITTEN]
+        if stuck or left:
+            items.append(_set_aside("; ".join(stuck) or "files left uncommitted"))
+            _save_unfinished(items)
+        merged, items, problem = _sweep_open_prs(items)
+        # an aside entry for a branch whose PR is listed too would say it twice
+        with_pr = {i["branch"] for i in items if i.get("pr")}
+        items = [i for i in items if i.get("pr") or i["branch"] not in with_pr]
         _save_unfinished(items)
-    merged, items, problem = _sweep_open_prs(items)
-    # an aside entry for a branch whose PR is listed too would say it twice
-    with_pr = {i["branch"] for i in items if i.get("pr")}
-    items = [i for i in items if i.get("pr") or i["branch"] not in with_pr]
-    _save_unfinished(items)
-    if problem:
-        return recovered, items, problem
+        if problem:
+            return recovered, items, problem
+        recovered = recovered + merged
     _run(["git", "fetch", "-q", "origin", "main"], timeout=120)
-    rc, out = _run(["git", "checkout", "-q", "-f", "-B", "main", "origin/main"])
+    target = "origin/main"
+    if dry_run_active() and BASE_REF != "origin/main":
+        sha, problem = resolve_base_ref(BASE_REF)
+        if problem:
+            return recovered, items, problem
+        target = sha
+    rc, out = _run(["git", "checkout", "-q", "-f", "-B", "main", target])
     if rc:
         return recovered, items, f"could not reset the run folder ({out[:120]})"
     _bring_status_files()
-    return recovered + merged, items, ""
+    return recovered, items, ""
 
 
 def sync_home() -> str:
@@ -556,12 +620,16 @@ def _attempt(job: str) -> tuple[dict | None, list[str]]:
         recovered, unfinished, problem = _ready_folder()
         if problem:
             return None, [problem]
-        note = sync_home()
+        note = "" if dry_run_active() else sync_home()
         _update_lock(pid=None)          # from here the lock is the session's
         ok = True
-        return {"ok": True, "job": job, "folder": str(RUN_FOLDER),
-                "date": f"{dt.datetime.now():%Y-%m-%d}", "recovered": recovered,
-                "unfinished": unfinished, "note": note}, []
+        result = {"ok": True, "job": job, "folder": str(RUN_FOLDER),
+                  "date": f"{dt.datetime.now():%Y-%m-%d}", "recovered": recovered,
+                  "unfinished": unfinished, "note": note}
+        if dry_run_active():
+            result["dry_run"] = True
+            result["base_ref"] = BASE_REF
+        return result, []
     finally:
         ROOT = caller_root
         if not ok:
@@ -608,15 +676,20 @@ def resolved(branch_name: str) -> int:
     if not branch_name.startswith((RUN_BRANCH_PREFIX, "aside/")):
         return _fail(f"{branch_name} is not a scheduled run's branch")
     items = _load_unfinished()
-    for i in items:
-        if i["branch"] == branch_name and i.get("pr"):
-            rc, out = _run(["gh", "pr", "close", str(i["pr"]), "--comment",
-                            "Closed by a later scheduled run, which redid this "
-                            "work or found it no longer needed."])
-            if rc:
-                return _fail(f"could not close #{i['pr']}: {out[:120]}")
+    if not dry_run_active():
+        for i in items:
+            if i["branch"] == branch_name and i.get("pr"):
+                rc, out = _run(["gh", "pr", "close", str(i["pr"]), "--comment",
+                                "Closed by a later scheduled run, which redid this "
+                                "work or found it no longer needed."])
+                if rc:
+                    return _fail(f"could not close #{i['pr']}: {out[:120]}")
     _save_unfinished([i for i in items if i["branch"] != branch_name])
-    print(json.dumps({"ok": True, "resolved": branch_name}))
+    out = {"ok": True, "resolved": branch_name}
+    if dry_run_active():
+        out["dry_run"] = True
+        out["closed_pr"] = False
+    print(json.dumps(out))
     return 0
 
 
@@ -711,7 +784,13 @@ def branch() -> int:
         return _fail(f"not in the runs' own folder — cd {RUN_FOLDER} first")
     name = next(n for n in [base] + [f"{base}-{i}" for i in range(2, 50)]
                 if not _branch_taken(n))
-    rc, out = _run(["git", "checkout", "-b", name, "origin/main"])
+    start = "origin/main"
+    if dry_run_active() and BASE_REF != "origin/main":
+        sha, problem = resolve_base_ref(BASE_REF)
+        if problem:
+            return _fail(problem)
+        start = sha
+    rc, out = _run(["git", "checkout", "-b", name, start])
     if rc:
         return _fail(f"could not create {name}: {out[:160]}")
     _update_lock(branch=name)
@@ -932,6 +1011,11 @@ def land(message: str, body_file: str | None, hold: bool = False) -> int:
         rc, out = _run(["git", "commit", "-q", "-m", full])
         if rc:
             return _fail(f"commit failed: {out[:160]}")
+    if dry_run_active():
+        print(json.dumps({"ok": True, "dry_run": True, "pr": None,
+                          "files": len(paths), "resumed": action == "resume",
+                          "held": hold, "pushed": False}))
+        return 0
     rc, out = _push(name)
     if rc:
         return _fail(f"push failed after retries: {out[:160]} — re-run land; "
@@ -947,6 +1031,10 @@ def land(message: str, body_file: str | None, hold: bool = False) -> int:
 
 
 def merge() -> int:
+    if dry_run_active():
+        print(json.dumps({"ok": True, "dry_run": True, "merged": None,
+                          "skipped": "dry-run does not merge"}))
+        return 0
     lock = _read_lock() or {}
     name, pr = run_branch(lock), lock.get("pr")
     if not name or not pr:
@@ -979,6 +1067,10 @@ def notify_args(message: str) -> list[str] | None:
 
 
 def notify(message: str) -> int:
+    if dry_run_active():
+        print(json.dumps({"ok": True, "dry_run": True, "notified": None,
+                          "skipped": "dry-run does not notify"}))
+        return 0
     args = notify_args(message)
     if not args:
         return _fail("empty notification")
@@ -1001,31 +1093,51 @@ def release(job: str) -> int:
 
 
 def main(argv=None) -> int:
+    def add_shadow_flags(parser, *, default_dry, default_ref):
+        parser.add_argument("--dry-run", action="store_true", default=default_dry,
+                            help="shadow run: skip live PR sweep/merge, push, PR "
+                                 "creation, auto-merge, and Notion writes")
+        parser.add_argument("--base-ref", default=default_ref,
+                            help="with --dry-run, pin the checkout to this ref or SHA")
+
     ap = argparse.ArgumentParser(description=__doc__.split("\n\n")[0])
+    add_shadow_flags(ap, default_dry=False, default_ref=None)
     sub = ap.add_subparsers(dest="cmd", required=True)
     p = sub.add_parser("preflight")
+    add_shadow_flags(p, default_dry=argparse.SUPPRESS, default_ref=argparse.SUPPRESS)
     p.add_argument("--job", required=True)
     s = sub.add_parser("scan-filings")
+    add_shadow_flags(s, default_dry=argparse.SUPPRESS, default_ref=argparse.SUPPRESS)
     s.add_argument("--scope", choices=["watch", "all"], default="watch")
     s.add_argument("--days", type=int, default=3)
     s.add_argument("--out")
-    sub.add_parser("branch")
+    br = sub.add_parser("branch")
+    add_shadow_flags(br, default_dry=argparse.SUPPRESS, default_ref=argparse.SUPPRESS)
     lg = sub.add_parser("log")
+    add_shadow_flags(lg, default_dry=argparse.SUPPRESS, default_ref=argparse.SUPPRESS)
     lg.add_argument("--text", required=True)
     ln = sub.add_parser("land")
+    add_shadow_flags(ln, default_dry=argparse.SUPPRESS, default_ref=argparse.SUPPRESS)
     ln.add_argument("--message", required=True)
     ln.add_argument("--body-file")
     ln.add_argument("--hold", action="store_true",
                     help="tests failed: open the PR as a draft and do not merge; "
                          "the next run lists it as unfinished")
-    sub.add_parser("merge")
+    mg = sub.add_parser("merge")
+    add_shadow_flags(mg, default_dry=argparse.SUPPRESS, default_ref=argparse.SUPPRESS)
     nt = sub.add_parser("notify")
+    add_shadow_flags(nt, default_dry=argparse.SUPPRESS, default_ref=argparse.SUPPRESS)
     nt.add_argument("--message", required=True)
     rl = sub.add_parser("release")
+    add_shadow_flags(rl, default_dry=argparse.SUPPRESS, default_ref=argparse.SUPPRESS)
     rl.add_argument("--job", required=True)
     rs = sub.add_parser("resolved")
+    add_shadow_flags(rs, default_dry=argparse.SUPPRESS, default_ref=argparse.SUPPRESS)
     rs.add_argument("--branch", required=True)
     a = ap.parse_args(argv)
+    problem = configure_run(dry_run=a.dry_run, base_ref=a.base_ref)
+    if problem:
+        return _fail(problem)
     if a.cmd == "preflight":
         return preflight(a.job)
     if a.cmd == "scan-filings":

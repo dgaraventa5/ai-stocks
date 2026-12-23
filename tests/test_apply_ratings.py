@@ -81,6 +81,24 @@ def far_name(repo):
     return ar.ranked(ar.Book(repo))[120]
 
 
+def floor_all(ticker):
+    """Push every subjective rating on `ticker` to the floor."""
+    return [{"ticker": ticker, "dim": d, "new": 1} for d in ar.DIM_COLS]
+
+
+def holding_that_moves_the_line(book):
+    """Weakest holding whose floor would change who enters or whose exit clock
+    runs. The lowest-ranked holding is the wrong probe when it is already
+    EXIT PENDING (rank > book.m): flooring it further leaves the signature
+    unchanged, which is what failed the 2026-12-19 weekly scan on GEV."""
+    held = [t for t in ar.ranked(book) if t in book.held]
+    before = ar.signature(book)
+    for t in reversed(held):
+        if ar.signature(book.with_changes(floor_all(t))) != before:
+            return t
+    raise AssertionError("no holding's floor would change what the portfolio holds")
+
+
 def test_a_change_is_written_with_its_audit_row_and_log(repo):
     t = far_name(repo)
     old = rating(repo, t, "M2")
@@ -103,8 +121,8 @@ def test_an_unchanged_rating_writes_nothing(repo):
 
 def test_a_change_that_would_move_the_portfolio_is_proposed_not_applied(repo):
     book = ar.Book(repo)
-    held = [t for t in ar.ranked(book) if t in book.held][-1]
-    # push the weakest holding's momentum, thesis and risk to the floor
+    held = holding_that_moves_the_line(book)
+    # push that holding's momentum, thesis and risk to the floor
     changes = [calc(held, d, 1) for d in ("M1", "M2", "M3")]
     for c in changes:
         c["old"] = book.rating(c["ticker"], c["dim"])
@@ -120,6 +138,29 @@ def test_a_change_that_would_move_the_portfolio_is_proposed_not_applied(repo):
     assert rating(repo, other, "M2") == new          # the rest still goes through
     text = (repo / "tracking/rating-proposals.md").read_text()
     assert "membership change: YES" in text and "Status: PROPOSED" in text
+
+
+def test_an_already_exiting_holding_is_not_the_membership_probe(repo, monkeypatch):
+    """2026-12-19 / PR #491: GEV was rank 31, already EXIT PENDING. Flooring
+    the weakest holding then left membership unchanged and the live test
+    failed. The probe must skip a name whose exit clock is already running."""
+    book = ar.Book(repo)
+    weakest = [t for t in ar.ranked(book) if t in book.held][-1]
+    real_ranked = ar.ranked
+
+    def ranked_already_exiting(b):
+        order = real_ranked(b)
+        if weakest in order:
+            return [t for t in order if t != weakest] + [weakest]
+        return order
+
+    monkeypatch.setattr(ar, "ranked", ranked_already_exiting)
+    book = ar.Book(repo)
+    assert ar.ranked(book).index(weakest) + 1 > book.m
+    assert ar.signature(book) == ar.signature(book.with_changes(floor_all(weakest)))
+    probe = holding_that_moves_the_line(book)
+    assert probe != weakest
+    assert ar.signature(book) != ar.signature(book.with_changes(floor_all(probe)))
 
 
 def test_a_refused_change_becomes_one_proposal_not_two(repo):

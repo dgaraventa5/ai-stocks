@@ -730,3 +730,94 @@ def test_scan_report_lists_names_with_a_new_annual_or_quarterly_report():
                {"ticker": "MU", "report": False, "earnings": True},
                {"ticker": "AVGO", "report": True, "earnings": False}]
     assert sr.names_with_reports(filings) == ["AVGO"]
+
+
+# ── dry-run / shadow host (Phase 1 migration) ───────────────────────────────
+
+def test_base_ref_without_dry_run_is_refused(capsys):
+    assert sr.main(["--base-ref", "abc123", "release", "--job", "daily-watch"]) == 1
+    assert "--base-ref requires --dry-run" in capsys.readouterr().out
+    sr.configure_run(dry_run=False)
+
+
+def test_dry_run_flag_is_accepted_after_the_subcommand(monkeypatch, capsys):
+    monkeypatch.setattr(sr, "release", lambda job: 0)
+    assert sr.main(["release", "--job", "daily-watch", "--dry-run"]) == 0
+    assert sr.DRY_RUN is True
+    sr.configure_run(dry_run=False)
+
+
+def test_dry_run_preflight_does_not_merge_a_live_green_pr(
+        tmp_path, monkeypatch, capsys):
+    prs = [{"number": 456, "head": BR, "state": "OPEN", "isDraft": False}]
+    _, home, state = _home(tmp_path, monkeypatch, prs=prs, pushed=True)
+    monkeypatch.setattr(sr, "DRY_RUN", True)
+    rc, out = _preflight(capsys)
+    assert rc == 0, out
+    assert out.get("dry_run") is True
+    assert json.loads(state.read_text())["prs"][0]["state"] == "OPEN"
+    assert out["unfinished"] == [] or all(
+        i.get("pr") != 456 or "merged" not in str(i) for i in out["unfinished"])
+
+
+def test_live_preflight_still_merges_a_green_pr(tmp_path, monkeypatch, capsys):
+    prs = [{"number": 456, "head": BR, "state": "OPEN", "isDraft": False}]
+    _, home, state = _home(tmp_path, monkeypatch, prs=prs, pushed=True)
+    monkeypatch.setattr(sr, "DRY_RUN", False)
+    rc, out = _preflight(capsys)
+    assert rc == 0 and out["unfinished"] == []
+    assert json.loads(state.read_text())["prs"][0]["state"] == "MERGED"
+
+
+def test_dry_run_land_commits_locally_and_does_not_push_or_open_a_pr(
+        tmp_path, monkeypatch, capsys):
+    bare, work, state = _stranded_checkout(tmp_path, monkeypatch)
+    lock = work / ".cache" / "scheduled-run.lock"
+    lock.parent.mkdir()
+    lock.write_text(json.dumps({"job": "daily-watch",
+                                "started": "2026-11-04T15:57:00"}))
+    monkeypatch.setattr(sr, "LOCK_PATH", lock)
+    monkeypatch.setattr(sr, "DRY_RUN", True)
+    (work / "per-stock" / "more.md").write_text("shadow\n")
+    assert sr.land("daily-watch shadow", None) == 0
+    out = json.loads(capsys.readouterr().out)
+    assert out["dry_run"] is True and out["pushed"] is False and out["pr"] is None
+    assert json.loads(state.read_text())["prs"] == []
+    remote = _git(bare, "branch", "--list", BR)
+    assert BR not in remote
+    assert "shadow" in (work / "per-stock" / "more.md").read_text()
+
+
+def test_dry_run_merge_and_notify_are_no_ops(monkeypatch, capsys):
+    monkeypatch.setattr(sr, "DRY_RUN", True)
+    assert sr.merge() == 0
+    assert json.loads(capsys.readouterr().out)["skipped"]
+    assert sr.notify("anything") == 0
+    assert json.loads(capsys.readouterr().out)["dry_run"] is True
+
+
+def test_dry_run_resolved_does_not_close_the_live_pr(
+        tmp_path, monkeypatch, capsys):
+    prs = [{"number": 456, "head": BR, "state": "OPEN", "isDraft": False}]
+    _, home, state = _home(tmp_path, monkeypatch, ci="fail", prs=prs, pushed=True)
+    _preflight(capsys)                       # live: lists the red PR as unfinished
+    monkeypatch.setattr(sr, "DRY_RUN", True)
+    assert sr.resolved(BR) == 0
+    assert json.loads(state.read_text())["prs"][0]["state"] == "OPEN"
+
+
+def test_dry_run_can_pin_the_run_folder_to_a_prior_sha(
+        tmp_path, monkeypatch, capsys):
+    bare, home, _ = _home(tmp_path, monkeypatch)
+    first = _git(home, "rev-parse", "HEAD")
+    (home / "tracking" / "later.md").write_text("later\n")
+    _git(home, "add", "tracking/later.md")
+    _git(home, "commit", "-qm", "later")
+    _git(home, "push", "-q", "origin", "main")
+    monkeypatch.setattr(sr, "DRY_RUN", True)
+    monkeypatch.setattr(sr, "BASE_REF", first)
+    rc, out = _preflight(capsys)
+    assert rc == 0, out
+    run = home / ".cache" / "run-checkout"
+    assert _git(run, "rev-parse", "HEAD") == first
+    assert not (run / "tracking" / "later.md").exists()
