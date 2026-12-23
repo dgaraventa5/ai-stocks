@@ -1,18 +1,6 @@
 {
- "CIEN": {
-  "added": "2026-12-19",
-  "why": "Weekly scan 2026-12-19: FY26 10-K shows top customer 26% of revenue (18% a year ago), top five 57%, supplier commitments 6.6B; check R1 and R3"
- },
- "CMI": {
-  "added": "2026-12-19",
-  "why": "Weekly scan 2026-12-19: tradable rank 25, entry deferred (briefing 131 days old); three momentum proposals open"
- },
- "GOOGL": {
-  "added": "2026-12-18",
-  "why": "FTC $1B COPPA settlement over Gemini for under-13 users (2026-12-16); R4 check"
- },
- "KEYS": {
-  "added": "2026-12-19",
-  "why": "Weekly scan 2026-12-19: tradable rank 23, entry deferred (briefing 173 days old); FY26 10-K read (orders +49%, backlog 3.56B, no 10% customer, China 17.5%)"
+ "SPCX": {
+  "added": "2026-12-23",
+  "why": "NYT 2026-12-23: reported ~$250B NVIDIA chip purchase in 2027, financing unknown; R3 check"
  }
 }
