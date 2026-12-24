@@ -661,6 +661,11 @@ clock, the rule-35 entry gate, the rule-30 tradability filter. Seam stamped
 comparable; MODEL_TOP25 now nearly coincides with the Model (as EW_ROSTER did
 after rule 33). The V/Q/R trackers keep running for the weights question.
 
+**Amendment 2026-12-24 (Dom): Frontier Lab Sleeve sits beside the Top 25.**
+See rule 41. The Top-25 rank rules, hysteresis, and exit clocks are unchanged
+for every name that is not a sleeve hold. Equal weight is 1/N across the
+combined roster (Top 25 + sleeve).
+
 ### 29. Live execution boundary — read-only Claude, one order writer, tracking/live/ privacy (added 2026-08-09, approved by Dom)
 
 Spec: `docs/superpowers/specs/2026-08-09-agentic-execution-pipeline-spec.md`.
@@ -1318,6 +1323,43 @@ skip those floors once they have `MIN_BYPASS_DAYS` (10) trading days.
 
 No rule-32-C seam: the only live name is ANT, far outside the portfolio,
 and a seam would damp unrelated exit clocks (rule 30 amendment precedent).
+
+### 41. Frontier Lab Sleeve (added 2026-12-24, approved by Dom)
+
+**Context:** ANT is the first listed foundation-model lab. After the rule-40
+momentum bypass its AI Score is 90 and Growth Score is 71.7, but Total Score
+ranks it far outside the Top 25 because Value is expensive on a recent IPO.
+Dom added a sleeve so a listed lab can be owned for AI and growth without
+waiting for the composite rank, and lifted ANT's 2027-03-15 entry hold the
+same day so ANT enters now.
+
+**Rule:** names whose Watchlist Layer contains `Foundation models` (today
+`ANT`; OpenAI once it lists) may occupy up to **2 extra slots** beside the
+Top 25. Live switch and floors: `tracking/portfolio-config.json`
+`frontier_lab_sleeve`. Code: `scripts/frontier_lab_sleeve.py`, wired in
+`refresh_targets.py`.
+
+- **Entry:** AI Score >= 85 AND Growth Score >= 70, tradable (rule 30), and
+  the rule-35 entry gate clear (fresh briefing, no live `entry-holds.json`
+  row). If more than 2 qualify, rank by AI Score desc, then Total Score desc.
+- **Hold / exit:** a sleeve hold outside the Top 25 ignores rank-based exit
+  clocks. It leaves the sleeve only if AI Score < 80 OR Growth Score < 60.
+  If the name later ranks into the Top 25 on its own, ordinary rank rules
+  apply. Dead, untradable, and Override=EXCLUDE still exit immediately.
+- **Sizing:** equal weight with the Top 25, `100 / N` across every included
+  name (26 names ≈ 3.85% with ANT; 27 ≈ 3.70% once a second lab lists).
+  `max_positions = 30` still binds.
+- **Unchanged:** Top-25 entry/exit ranks, the rule-26 clock for non-sleeve
+  names, MODEL_TOP25 / VQR shadows (still pure rank), and
+  `apply_ratings.CONFLICTED = {"ANT"}`.
+
+**ANT hold lift (Dom, 2026-12-24):** ANT is removed from
+`00-master/entry-holds.json`. The unresolved designation, FTC CID, IPO
+recapitalization, and later state AG suit stay in the briefing; they no
+longer block this entry.
+
+No rule-32-C seam: adding ANT does not start or confirm any Top-25 exit
+clock, and a seam would damp unrelated clocks (rule 30 amendment precedent).
 
 ## Common tools and libraries (pre-approved for installation)
 

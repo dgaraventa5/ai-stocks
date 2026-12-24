@@ -5,7 +5,7 @@ skill; the desktop scheduler only holds a thin prompt that invokes it.
 
 | Job (`--job`) | Skill | Schedule (Pacific) | What it does |
 |---|---|---|---|
-| `daily-watch` | `/daily-watch` | Mon–Fri 15:45 | Earnings sentinel (briefing, then mechanical re-score) + news and filing watch on holdings ∪ top 25 |
+| `daily-watch` | `/daily-watch` | Mon–Fri 15:45 | Earnings sentinel (briefing, then mechanical re-score) + news and filing watch on holdings ∪ top 25 (sleeve names in the book count as holdings, rule 41) |
 | `weekly-scan` | `/weekly-scan` | Sat 08:00 | Full-watchlist filing scan, objective refresh, portfolio pipeline, weekly mark |
 | `rating-research` | `/rating-research` | Sun 08:00 | Fresh briefings for holdings and the top 40 on a 90-day clock, plus queued names; applies the rating changes they support |
 | `quarterly-rescore` | `/rescore-quarterly` | 22nd of Feb, May, Aug, Nov at 12:00 | Refreshes rows over 90 days old, re-baselines the EW benchmark, writes the rescore and calibration reports |

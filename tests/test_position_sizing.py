@@ -114,3 +114,12 @@ def test_equal_weights_are_uniform_and_sum_to_one():
 def test_equal_weights_empty_roster():
     from position_sizing import equal_weights
     assert equal_weights([]) == {}
+
+
+def test_equal_weights_sleeve_book_26_and_27():
+    """Rule 41: Top 25 plus one or two sleeve names, equal weight, sum to 1."""
+    from position_sizing import equal_weights
+    for n in (26, 27):
+        w = equal_weights([f'T{i:02d}' for i in range(n)])
+        assert sum(w.values()) == pytest.approx(1.0)
+        assert all(v == pytest.approx(1.0 / n) for v in w.values())

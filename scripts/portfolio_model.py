@@ -67,6 +67,13 @@ DEFAULT_PCFG = {
     'selection': {'mode': 'score', 'tradable_only': False,
                   'entry_gate': False, 'entry_gate_days': 30},
     'shadows': {'top': 15, 'next': 25, 'tail': 40},
+    # Rule 41 (2026-12-24): extra slots beside the Top 25. Default off so a
+    # missing key reproduces pre-sleeve membership exactly.
+    'frontier_lab_sleeve': {
+        'enabled': False, 'slots': 2, 'sub_layer': 'Foundation models',
+        'entry_ai': 85.0, 'entry_growth': 70.0,
+        'exit_ai': 80.0, 'exit_growth': 60.0,
+    },
 }
 
 

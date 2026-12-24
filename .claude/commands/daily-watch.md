@@ -8,6 +8,7 @@ sequence and limits exactly** (preflight → branch → job → test → land �
 report → release). Read CLAUDE.md rules 9, 12, 25, 26, 29, 31, 35.
 
 Scope: current holdings ∪ top 25 tradable ranks (the earnings-sentinel scope).
+Frontier Lab Sleeve names in the book (rule 41) are holdings.
 
 ## 1. Preflight
 

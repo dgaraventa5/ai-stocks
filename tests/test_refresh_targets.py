@@ -955,3 +955,137 @@ def test_rank_seeds_hold_top_25_with_room_for_the_band():
     seeds = {name: val for name, val, _note in rt.NEW_PARAMS}
     assert (seeds['Entry rank'], seeds['Exit rank']) == (25, 28)
     assert seeds['Max positions'] >= seeds['Exit rank']
+
+
+# ---- Frontier Lab Sleeve (rule 41, 2026-12-24) ------------------------------
+
+_FM = '10 Models, Software & Applications / Foundation models'
+
+
+def _sleeve_pcfg():
+    p = _rank_pcfg()
+    p['sizing'] = {'mode': 'equal', 'lookback': 60, 'sigma_floor': 0.005,
+                   'max_weight': 0.12, 'min_weight': 0.03, 'drift_band': 0.25}
+    p['frontier_lab_sleeve'] = {
+        'enabled': True, 'slots': 2, 'sub_layer': 'Foundation models',
+        'entry_ai': 85, 'entry_growth': 70, 'exit_ai': 80, 'exit_growth': 60}
+    return p
+
+
+def _sleeve_env(monkeypatch, live, cfg):
+    calls, saves = _mock_env(monkeypatch, live, cfg)
+    monkeypatch.setattr(rt, 'load_pcfg', _sleeve_pcfg)
+    monkeypatch.setattr(rt, '_update_invvol_shadow', lambda *a, **k: False)
+    return calls, saves
+
+
+def _sleeve_live(extra):
+    live = _rank_live(20)
+    live.extend(extra)
+    return live
+
+
+def _lab(ticker, ai=90.0, growth=75.0, total=50.0, layer=_FM):
+    return {'ticker': ticker, 'layer': layer, 'TOTAL': total, 'Tier': '✓',
+            'AI': ai, 'Growth': growth}
+
+
+def test_sleeve_enters_foundation_model_outside_top_n(monkeypatch, tmp_path):
+    path = tmp_path / 'portfolio.xlsx'
+    prior = [f'T{i:02d}' for i in range(1, 16)]
+    _build_portfolio(path, [(t, '06 Silicon', 90.0, '✓✓') for t in prior])
+    live = _sleeve_live([_lab('ANT')])
+    calls, _saves = _sleeve_env(monkeypatch, live, _rank_cfg(prior))
+
+    rep = rt.refresh(portfolio=str(path))
+
+    assert 'ANT' in rep['entered']
+    assert calls[0]['weights']['ANT'] == pytest.approx(1 / 16)
+    tg = openpyxl.load_workbook(path)['Targets']
+    rows = {r[0]: r for r in tg.iter_rows(min_row=3, values_only=True) if r[0]}
+    assert rows['ANT'][6] == 'Y'
+    assert 'Frontier Lab Sleeve' in (rows['ANT'][5] or '')
+    assert '2026-12-24' in (rows['ANT'][9] or '')
+    assert 'hold lifted' in (rows['ANT'][9] or '')
+
+
+def test_sleeve_two_slot_cap_and_non_lab_ignored(monkeypatch, tmp_path):
+    path = tmp_path / 'portfolio.xlsx'
+    prior = [f'T{i:02d}' for i in range(1, 16)]
+    _build_portfolio(path, [(t, '06 Silicon', 90.0, '✓✓') for t in prior])
+    live = _sleeve_live([
+        _lab('LABA', ai=91.0, total=40.0),
+        _lab('LABB', ai=90.0, total=55.0),
+        _lab('LABC', ai=99.0, total=30.0),
+        _lab('SOFT', ai=99.0, growth=99.0, total=49.0,
+             layer='10 Models, Software & Applications'),
+    ])
+    _sleeve_env(monkeypatch, live, _rank_cfg(prior))
+
+    entered = rt.refresh(portfolio=str(path))['entered']
+
+    assert set(entered) == {'LABC', 'LABA'}     # AI 99 then AI 91; LABB loses the cap
+    assert 'SOFT' not in entered
+    assert 'LABB' not in entered
+
+
+def test_sleeve_hold_ignores_rank_exit_clock(monkeypatch, tmp_path):
+    path = tmp_path / 'portfolio.xlsx'
+    prior = [f'T{i:02d}' for i in range(1, 16)] + ['ANT']
+    _build_portfolio(path, [(t, '06 Silicon', 90.0, '✓✓') for t in prior[:-1]]
+                     + [('ANT', _FM, 50.0, '✓')])
+    live = _sleeve_live([_lab('ANT', ai=82.0, growth=65.0)])
+    _sleeve_env(monkeypatch, live, _rank_cfg(prior))
+
+    dry = rt.refresh(dry_run=True, portfolio=str(path), check_freshness=False)
+    assert 'ANT' not in dry['exited']
+    assert dry['pending'] == {}
+    assert dry['fire'] is False
+
+
+def test_sleeve_exits_when_ai_or_growth_breaks_hold_floor(monkeypatch, tmp_path):
+    path = tmp_path / 'portfolio.xlsx'
+    prior = [f'T{i:02d}' for i in range(1, 16)] + ['ANT']
+    _build_portfolio(path, [(t, '06 Silicon', 90.0, '✓✓') for t in prior[:-1]]
+                     + [('ANT', _FM, 50.0, '✓')])
+    live = _sleeve_live([_lab('ANT', ai=79.0, growth=80.0)])
+    calls, _saves = _sleeve_env(monkeypatch, live, _rank_cfg(prior))
+
+    rep = rt.refresh(portfolio=str(path))
+
+    assert 'ANT' in rep['exited']
+    assert calls and 'ANT' not in calls[0]['weights']
+
+
+def test_sleeve_entry_gate_blocks_then_allows(monkeypatch, tmp_path):
+    path = tmp_path / 'portfolio.xlsx'
+    prior = [f'T{i:02d}' for i in range(1, 16)]
+    _build_portfolio(path, [(t, '06 Silicon', 90.0, '✓✓') for t in prior])
+    live = _sleeve_live([_lab('ANT')])
+    calls, _saves = _sleeve_env(monkeypatch, live, _rank_cfg(prior))
+    p = _sleeve_pcfg()
+    p['selection']['entry_gate'] = True
+    monkeypatch.setattr(rt, 'load_pcfg', lambda: p)
+    monkeypatch.setattr(rt, 'entry_block',
+                        lambda *a, **k: 'entry hold until 2027-03-15: ipo')
+
+    blocked = rt.refresh(portfolio=str(path))
+    assert 'ANT' not in blocked['entered']
+    assert calls == []
+
+    monkeypatch.setattr(rt, 'entry_block', lambda *a, **k: None)
+    opened = rt.refresh(portfolio=str(path))
+    assert 'ANT' in opened['entered']
+    assert calls and calls[0]['weights']['ANT'] == pytest.approx(1 / 16)
+
+
+def test_sleeve_off_does_not_add_foundation_models(monkeypatch, tmp_path):
+    path = tmp_path / 'portfolio.xlsx'
+    prior = [f'T{i:02d}' for i in range(1, 16)]
+    _build_portfolio(path, [(t, '06 Silicon', 90.0, '✓✓') for t in prior])
+    live = _sleeve_live([_lab('ANT')])
+    _mock_env(monkeypatch, live, _rank_cfg(prior))
+    monkeypatch.setattr(rt, 'load_pcfg', _rank_pcfg)
+    monkeypatch.setattr(rt, '_update_invvol_shadow', lambda *a, **k: False)
+
+    assert 'ANT' not in rt.refresh(portfolio=str(path))['entered']

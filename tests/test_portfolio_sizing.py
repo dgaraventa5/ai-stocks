@@ -97,3 +97,4 @@ def test_pcfg_defaults_tradable_only_false(monkeypatch, tmp_path):
     import portfolio_model as pm
     monkeypatch.setattr(pm, 'PCONFIG', tmp_path / 'missing.json')
     assert pm.load_pcfg()['selection']['tradable_only'] is False
+    assert pm.load_pcfg()['frontier_lab_sleeve']['enabled'] is False
