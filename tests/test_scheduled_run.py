@@ -4,6 +4,8 @@ import json
 import sys
 from pathlib import Path
 
+import pytest
+
 sys.path.insert(0, str(Path(__file__).resolve().parent.parent / "scripts"))
 
 import scheduled_run as sr  # noqa: E402
@@ -860,13 +862,37 @@ def test_dry_run_merge_returns_the_folder_to_main_and_drops_the_branch(
     run = home / ".cache" / "run-checkout"
     monkeypatch.setattr(sr, "ROOT", run)
     assert sr.branch() == 0
+    capsys.readouterr()
     branch = _git(run, "rev-parse", "--abbrev-ref", "HEAD")
     (run / "tracking" / "shadow.md").write_text("shadow\n")
     _git(run, "add", "tracking/shadow.md")
     _git(run, "commit", "-qm", "shadow")
+    sha = _git(run, "rev-parse", "HEAD")
     assert sr.merge() == 0
+    out = json.loads(capsys.readouterr().out)
+    assert out["sha"] == sha
     assert _git(run, "rev-parse", "--abbrev-ref", "HEAD") == "main"
     assert branch not in _git(run, "branch")
+
+
+def test_dry_run_release_prints_the_shadow_commit_sha(
+        tmp_path, monkeypatch, capsys):
+    _, home, _ = _home(tmp_path, monkeypatch)
+    monkeypatch.setattr(sr, "DRY_RUN", True)
+    assert _preflight(capsys)[0] == 0
+    run = home / ".cache" / "run-checkout"
+    monkeypatch.setattr(sr, "ROOT", run)
+    assert sr.branch() == 0
+    capsys.readouterr()
+    (run / "tracking" / "shadow.md").write_text("shadow\n")
+    _git(run, "add", "tracking/shadow.md")
+    _git(run, "commit", "-qm", "shadow")
+    sha = _git(run, "rev-parse", "HEAD")
+    monkeypatch.setattr(sr, "ROOT", home)
+    assert sr.release("weekly-scan") == 0
+    printed = capsys.readouterr().out
+    assert f"dry-run commit {sha}" in printed
+    assert _git(run, "rev-parse", "--abbrev-ref", "HEAD") == "main"
 
 
 def test_live_preflight_discards_a_dry_run_branch_without_pushing_it(
@@ -918,6 +944,19 @@ def test_unresolvable_base_ref_exits_1_without_waiting(
     _home(tmp_path, monkeypatch)
     monkeypatch.setattr(sr, "DRY_RUN", True)
     monkeypatch.setattr(sr, "BASE_REF", "no-such-ref-xyz")
+    rc, out = _preflight(capsys)
+    assert rc == 1
+    assert "could not resolve base ref" in json.dumps(out)
+
+
+@pytest.mark.parametrize("ref", ["deadbeefdeadbeef", "origin/no-such-branch"])
+def test_unknown_hex_or_origin_ref_does_not_fall_back_to_fetch_head(
+        tmp_path, monkeypatch, capsys, ref):
+    _home(tmp_path, monkeypatch)
+    sha, problem = sr.resolve_base_ref(ref)
+    assert sha == "" and "could not resolve base ref" in problem
+    monkeypatch.setattr(sr, "DRY_RUN", True)
+    monkeypatch.setattr(sr, "BASE_REF", ref)
     rc, out = _preflight(capsys)
     assert rc == 1
     assert "could not resolve base ref" in json.dumps(out)

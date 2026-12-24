@@ -540,15 +540,16 @@ def resolve_base_ref(ref: str) -> tuple[str, str]:
     elif not _looks_like_sha(ref) and not ref.startswith("origin/"):
         candidates = [f"origin/{ref}", ref]
     else:
-        candidates = [ref, "FETCH_HEAD"]
+        candidates = [ref]
     for cand in candidates:
         rc, sha = _run(["git", "rev-parse", "--verify", f"{cand}^{{commit}}"])
         if rc == 0 and sha.strip():
             return sha.strip().splitlines()[0], ""
-    _run(["git", "fetch", "-q", "origin", ref], timeout=120)
-    rc, sha = _run(["git", "rev-parse", "--verify", "FETCH_HEAD^{commit}"])
-    if rc == 0 and sha.strip() and ref not in ("main", "origin/main"):
-        return sha.strip().splitlines()[0], ""
+    rc, _ = _run(["git", "fetch", "-q", "origin", ref], timeout=120)
+    if rc == 0:
+        rc, sha = _run(["git", "rev-parse", "--verify", "FETCH_HEAD^{commit}"])
+        if rc == 0 and sha.strip() and ref not in ("main", "origin/main"):
+            return sha.strip().splitlines()[0], ""
     return "", f"could not resolve base ref {ref!r}"
 
 
@@ -557,16 +558,26 @@ def _fatal_preflight(problem: str) -> bool:
             or problem.startswith("dry-run will not reset"))
 
 
-def _discard_dry_run_branch() -> None:
-    """Leave a local dry-run/* branch and return the run folder to main.
-    Never pushes."""
+def _dry_run_head() -> str | None:
+    """SHA of the current dry-run branch, or None if this folder is not on one."""
     if ROOT.resolve() != RUN_FOLDER.resolve():
-        return
+        return None
+    if not str(_current_branch()).startswith(DRY_RUN_BRANCH_PREFIX):
+        return None
+    rc, sha = _run(["git", "rev-parse", "HEAD"])
+    return sha.strip() if rc == 0 and sha.strip() else None
+
+
+def _discard_dry_run_branch() -> str | None:
+    """Leave a local dry-run/* branch and return the run folder to main.
+    Never pushes. Returns the discarded commit SHA, if any."""
+    sha = _dry_run_head()
+    if not sha:
+        return None
     branch = _current_branch()
-    if not str(branch).startswith(DRY_RUN_BRANCH_PREFIX):
-        return
     _run(["git", "checkout", "-q", "-f", "-B", "main", "origin/main"])
     _run(["git", "branch", "-D", branch])
+    return sha
 
 
 def _ready_folder() -> tuple[list[str], list[dict], str]:
@@ -1118,9 +1129,9 @@ def land(message: str, body_file: str | None, hold: bool = False) -> int:
 
 def merge() -> int:
     if dry_run_active() or str(_current_branch()).startswith(DRY_RUN_BRANCH_PREFIX):
-        _discard_dry_run_branch()
+        sha = _discard_dry_run_branch()
         print(json.dumps({"ok": True, "dry_run": True, "merged": None,
-                          "skipped": "dry-run does not merge"}))
+                          "sha": sha, "skipped": "dry-run does not merge"}))
         return 0
     lock = _read_lock() or {}
     name, pr = run_branch(lock), lock.get("pr")
@@ -1174,15 +1185,18 @@ def release(job: str) -> int:
     owner = (_read_lock() or {}).get("job")
     if owner and owner != job:
         return _fail(f"the lock belongs to {owner}, not {job} — left alone")
+    sha = None
     if dry_run_active():
         caller = ROOT
         try:
             if RUN_FOLDER.exists():
                 globals()["ROOT"] = RUN_FOLDER
-                _discard_dry_run_branch()
+                sha = _discard_dry_run_branch()
         finally:
             globals()["ROOT"] = caller
     LOCK_PATH.unlink(missing_ok=True)
+    if sha:
+        print(f"dry-run commit {sha}")
     print("lock released")
     return 0
 
