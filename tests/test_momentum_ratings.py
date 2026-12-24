@@ -79,6 +79,82 @@ def test_the_six_month_gap_uses_shared_trading_days():
     assert mr.six_month_gap(short, flat) is None
 
 
+# ── M2 IPO floor and the frontier-lab bypass (rule 40, 2026-12-24) ───────────
+
+def _path(n, start=100.0, step=1.0, origin=None):
+    origin = origin or dt.date(2026, 11, 19)
+    days = [origin + dt.timedelta(days=i) for i in range(n)]
+    return {d: start + i * step for i, d in enumerate(days)}
+
+
+def test_a_recent_ipo_without_the_bypass_still_needs_six_months():
+    stock, fund = _path(25, step=2.0), _path(25, step=0.2)
+    gap, why = mr.m2_gap(stock, fund, "NEWIPO")
+    assert gap is None and why == "under six months of prices"
+    assert mr.six_month_gap(stock, fund) is None
+
+
+def test_bypass_ticker_uses_day1_through_latest_vs_the_sector_fund():
+    stock, fund = _path(25, start=97.17, step=2.5), _path(25, start=96.10, step=0.35)
+    gap, window = mr.m2_gap(stock, fund, "ANT")
+    days = sorted(stock)
+    want = (stock[days[-1]] / stock[days[0]] - fund[days[-1]] / fund[days[0]]) * 100
+    assert window == "25 post-IPO trading days"
+    assert gap == pytest.approx(want)
+    assert mr.m2_band(gap) == 5
+
+
+def test_bypass_ticker_under_the_ten_day_floor_stays_unmeasured():
+    stock, fund = _path(9, step=2.0), _path(9, step=0.2)
+    gap, why = mr.m2_gap(stock, fund, "ANT")
+    assert gap is None and "10" in why
+
+
+def test_bypass_ticker_with_a_full_window_still_uses_six_months():
+    stock, fund = _path(140, step=1.0), _path(140, step=0.0)
+    gap, window = mr.m2_gap(stock, fund, "ANT")
+    assert window == "six months"
+    assert gap == pytest.approx(mr.six_month_gap(stock, fund))
+
+
+def test_openai_is_documented_but_not_on_the_bypass_set_until_it_lists():
+    from momentum_bypass import MOMENTUM_BYPASS_TICKERS
+    assert "ANT" in MOMENTUM_BYPASS_TICKERS
+    assert "OPENAI" not in MOMENTUM_BYPASS_TICKERS
+
+
+def test_conflicted_ant_is_still_skipped_by_an_automated_momentum_run(monkeypatch):
+    seen = []
+
+    class Book:
+        index = {"ANT": {}, "NOW": {}}
+        def tradable(self, t):
+            return True
+        def rating(self, t, d):
+            return 3
+
+    class Sheet:
+        def iter_rows(self, **kw):
+            return [("ANT", "Anthropic", "10 Models"),
+                    ("NOW", "ServiceNow", "10 Models")]
+
+    class WB:
+        def __getitem__(self, name):
+            return Sheet()
+
+    monkeypatch.setattr(mr, "measure", lambda names, rating, today: seen.extend(names) or [])
+    monkeypatch.setattr(mr, "usable", lambda readings: [])
+    import apply_ratings as ar
+    monkeypatch.setattr(ar, "Book", lambda root: Book())
+    monkeypatch.setattr(ar, "apply", lambda *a, **k: {"applied": [], "needs_dom": []})
+    monkeypatch.setattr(ar, "report", lambda out: "applied 0")
+    import openpyxl
+    monkeypatch.setattr(openpyxl, "load_workbook", lambda *a, **k: WB())
+    mr.main(["--dry-run"])
+    assert [t for t, _ in seen] == ["NOW"]
+    assert "ANT" in ar.CONFLICTED
+
+
 # ── M3: has an insider bought? ──────────────────────────────────────────────
 
 def buy(who, value, days_ago=30, position="Director"):

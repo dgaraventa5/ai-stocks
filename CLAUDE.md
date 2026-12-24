@@ -196,7 +196,7 @@ For fast-ramp names where TTM averages understate the current business (e.g., 4 
 
 **Metric:** "50DMA %" (Watchlist col AC) = % of the last 120 trading days where close > 50-day SMA, from yfinance price history. Distinguishes consistent uptrends from one-gap bounces. Bands: ≥85→100, ≥70→90, ≥55→75, ≥40→60, ≥25→40, <25→20. Momentum Score averages the three subjective ratings (×20) with this banded score.
 
-**How to refresh:** `python3 scripts/momentum_50dma.py` (all names) or with ticker args for a subset. Refresh alongside any objective input refresh (rule 9) and at quarterly rescores. Names with <60 days of price history are flagged and left blank (the Momentum average just skips them).
+**How to refresh:** `python3 scripts/momentum_50dma.py` (all names) or with ticker args for a subset. Refresh alongside any objective input refresh (rule 9) and at quarterly rescores. Names with <60 days of price history are flagged and left blank (the Momentum average just skips them). Frontier-lab IPO exception: rule 40.
 
 **Companion change (same review):** FCF conversion (TTM FCF ÷ TTM net income) was added to `/refresh-context` as a qualitative red-flag check — NOT a scored metric, because it misfires on high-SBC names (flatters them) and heavy-capex names (penalizes investment). See refresh-context.md Step 2b for the conditional flag definition.
 
@@ -1289,6 +1289,35 @@ thesis is left alone. `python3 scripts/portfolio_theses.py` lists gaps, and
 `tests/test_portfolio_theses.py` fails the build on any, so a scheduled run
 cannot land an entry without one. Writing a thesis is allowed in scheduled runs;
 it changes no score.
+
+### 40. Frontier-lab IPO momentum bypass (added 2026-12-24, approved by Dom)
+
+**Context:** M2 (relative strength vs sector ETF) is unmeasured until a name
+has 126 shared trading days (`scripts/momentum_ratings.py`; rubric default 3).
+`50DMA %` stays blank until 60 valid 50-day-SMA comparisons
+(`scripts/momentum_50dma.py`). ANT listed 2026-11-19 and on 2026-12-24 had 25
+sessions, +61.6% vs the Day-1 close and +52.5 pp vs IGV, while M2 sat at 3
+and 50DMA % was blank.
+
+**Rule:** tickers in `scripts/momentum_bypass.py` `MOMENTUM_BYPASS_TICKERS`
+skip those floors once they have `MIN_BYPASS_DAYS` (10) trading days.
+- **M2:** total return from the Day-1 close through the latest close, minus
+  the sector ETF over the same dates (IGV for Layer 10). Same bands. Once
+  126 shared days exist, the standard six-month window resumes.
+- **50DMA %:** until 60 valid 50-day-SMA comparisons exist, the share of
+  sessions after Day 1 whose close is above the expanding mean of closes
+  from Day 1. Day 1 equals that mean, so it is not counted. Same 0–100
+  scale and bands. Flagged as a short-window proxy. Once the 60-day floor
+  is met, the standard metric resumes.
+- **Set:** `ANT` now. OpenAI is private as of 2026-12 (targeting 1H 2027);
+  add its ticker to the set in the IPO session so scheduled runs follow
+  this rule automatically. Other recent IPOs keep the normal floors.
+- **CONFLICTED unchanged:** `apply_ratings.CONFLICTED = {"ANT"}` still
+  blocks automated writes of ANT's subjective ratings. A scheduled run
+  measures ANT's 50DMA % (objective) and leaves M2 for Dom.
+
+No rule-32-C seam: the only live name is ANT, far outside the portfolio,
+and a seam would damp unrelated exit clocks (rule 30 amendment precedent).
 
 ## Common tools and libraries (pre-approved for installation)
 

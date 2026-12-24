@@ -16,6 +16,12 @@ how each is measured, so every name is read the same way every week.
 M1 and M2 only move once a reading is clearly past the line, so a name sitting
 on it does not flip every week. Anything unmeasurable keeps its rating.
 
+Recent IPOs stay unmeasured (M2 default 3) until they have WINDOW+1 shared
+trading days. Tickers in momentum_bypass.MOMENTUM_BYPASS_TICKERS (ANT now;
+OpenAI once it lists) instead use Day-1 close through the latest close vs
+the sector ETF, once they have MIN_BYPASS_DAYS sessions. Automated runs
+still skip apply_ratings.CONFLICTED (ANT).
+
   momentum_ratings.py                 every tradable name, apply
   momentum_ratings.py NVDA NOW        a subset
   momentum_ratings.py --dry-run       print only
@@ -28,6 +34,8 @@ import argparse
 import datetime as dt
 import sys
 import time
+
+from momentum_bypass import MIN_BYPASS_DAYS, MOMENTUM_BYPASS_TICKERS
 
 M1_MARGIN = 0.5      # percentage points past a line before M1 moves
 M2_MARGIN = 2.0      # same for M2
@@ -109,6 +117,31 @@ def six_month_gap(stock: dict, fund: dict) -> float | None:
         return None
     a, b = days[-WINDOW - 1], days[-1]
     return (stock[b] / stock[a] - fund[b] / fund[a]) * 100
+
+
+def post_ipo_gap(stock: dict, fund: dict) -> float | None:
+    """Day-1 close through latest close, stock minus fund, in points.
+    None with fewer than MIN_BYPASS_DAYS shared sessions."""
+    days = sorted(set(stock) & set(fund))
+    if len(days) < MIN_BYPASS_DAYS:
+        return None
+    a, b = days[0], days[-1]
+    return (stock[b] / stock[a] - fund[b] / fund[a]) * 100
+
+
+def m2_gap(stock: dict, fund: dict, ticker: str) -> tuple[float | None, str]:
+    """(gap, window label) for M2. Full six-month window when it exists;
+    bypass tickers with a shorter post-IPO history use Day-1 through latest."""
+    gap = six_month_gap(stock, fund)
+    if gap is not None:
+        return gap, "six months"
+    if ticker in MOMENTUM_BYPASS_TICKERS:
+        gap = post_ipo_gap(stock, fund)
+        if gap is None:
+            return None, f"under {MIN_BYPASS_DAYS} post-IPO trading days"
+        n = len(set(stock) & set(fund))
+        return gap, f"{n} post-IPO trading days"
+    return None, "under six months of prices"
 
 
 def m3_band(buys: list[dict], old: int | None, today: dt.date) -> int:
@@ -196,10 +229,10 @@ def measure(names: list[tuple[str, str]], rating, today: dt.date) -> list[dict]:
             fund = benchmark(ticker, layer)
             if fund not in funds:
                 funds[fund] = _closes(fund)
-            gap = six_month_gap(_closes(ticker), funds[fund])
+            gap, window = m2_gap(_closes(ticker), funds[fund], ticker)
             if gap is None:
-                return None, "under six months of prices"
-            return settle(m2_band, gap, M2_MARGIN, old), f"{gap:+.1f} points vs {fund} over six months"
+                return None, window
+            return settle(m2_band, gap, M2_MARGIN, old), f"{gap:+.1f} points vs {fund} over {window}"
 
         def m3(old):
             if ticker in M3_PRECEDENTS:
