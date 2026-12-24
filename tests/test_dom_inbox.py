@@ -249,14 +249,49 @@ def test_notion_record_is_skipped_in_scheduled_dry_run(tmp_path, monkeypatch, ca
     assert mapping.read_text() == '{}\n'
 
 
+def test_notion_plan_is_empty_in_scheduled_dry_run(monkeypatch, capsys):
+    monkeypatch.setenv('SCHEDULED_RUN_DRY_RUN', '1')
+    assert d.main(['notion-plan']) == 0
+    plan = json.loads(capsys.readouterr().out)
+    assert plan['dry_run'] is True
+    assert plan['create'] == [] and plan['update'] == [] and plan['close'] == []
+
+
+def test_notion_plan_reads_dry_run_from_the_scheduled_lock(
+        tmp_path, monkeypatch, capsys):
+    cache = tmp_path / '.cache'
+    cache.mkdir()
+    (cache / 'scheduled-run.lock').write_text(json.dumps({
+        'job': 'daily-watch', 'dry_run': True,
+        'started': dt.datetime.now().isoformat(timespec='seconds')}))
+    monkeypatch.setattr(d, 'ROOT', tmp_path)
+    monkeypatch.delenv('SCHEDULED_RUN_DRY_RUN', raising=False)
+    assert d.main(['notion-plan']) == 0
+    plan = json.loads(capsys.readouterr().out)
+    assert plan['dry_run'] is True
+    assert plan['create'] == [] and plan['update'] == [] and plan['close'] == []
+
+
+def test_stale_dry_run_lock_does_not_skip_notion(tmp_path, monkeypatch):
+    cache = tmp_path / '.cache'
+    cache.mkdir()
+    old = (dt.datetime.now() - dt.timedelta(hours=5)).isoformat(timespec='seconds')
+    (cache / 'scheduled-run.lock').write_text(json.dumps({
+        'job': 'daily-watch', 'dry_run': True, 'started': old}))
+    monkeypatch.setattr(d, 'ROOT', tmp_path)
+    monkeypatch.delenv('SCHEDULED_RUN_DRY_RUN', raising=False)
+    assert d.scheduled_dry_run() is False
+
+
 def test_notion_record_reads_dry_run_from_the_scheduled_lock(
         tmp_path, monkeypatch, capsys):
     mapping = tmp_path / 'needs-dom-notion.json'
     mapping.write_text('{}\n')
     cache = tmp_path / '.cache'
     cache.mkdir()
-    (cache / 'scheduled-run.lock').write_text(
-        json.dumps({'job': 'daily-watch', 'dry_run': True}))
+    (cache / 'scheduled-run.lock').write_text(json.dumps({
+        'job': 'daily-watch', 'dry_run': True,
+        'started': dt.datetime.now().isoformat(timespec='seconds')}))
     monkeypatch.setattr(d, 'NOTION_MAP', mapping)
     monkeypatch.setattr(d, 'ROOT', tmp_path)
     monkeypatch.delenv('SCHEDULED_RUN_DRY_RUN', raising=False)

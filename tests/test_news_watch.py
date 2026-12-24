@@ -246,9 +246,9 @@ def test_google_503_or_429_falls_back_to_bing_and_yahoo(code):
             return YAHOO_ITEM
         raise AssertionError(url)
 
-    items = nw.in_window(
-        nw.load_feed("AAA", "Alpha", D(2026, 10, 29), D(2026, 10, 29), fetch),
-        D(2026, 10, 29), D(2026, 10, 29))
+    raw, meta = nw.load_feed("AAA", "Alpha", D(2026, 10, 29), D(2026, 10, 29), fetch)
+    items = nw.in_window(raw, D(2026, 10, 29), D(2026, 10, 29))
+    assert meta["feed"] == "fallback"
     assert any("news.google.com" in u for u in seen)
     assert any("bing.com" in u for u in seen)
     assert any("finance.yahoo.com" in u for u in seen)
@@ -286,8 +286,9 @@ def test_partial_fallback_success_is_empty_not_failed(bing, yahoo):
             return empty
         _http_error(url, which)
 
-    items = nw.load_feed("AAA", "Alpha", D(2026, 10, 29), D(2026, 10, 29), fetch)
+    items, meta = nw.load_feed("AAA", "Alpha", D(2026, 10, 29), D(2026, 10, 29), fetch)
     assert items == []
+    assert meta["feed"] == "fallback" and meta["fallback_failed"]
 
 
 def test_both_fallback_feeds_failing_is_a_failed_lookup():
@@ -312,3 +313,44 @@ def test_run_uses_fallback_so_a_cloud_503_is_not_thin_or_blocked():
     assert r["failed"] == [] and r["empty"] == []
     assert r["blocked"] is False and r["thin"] is False
     assert all(n["count"] >= 1 for n in r["names"])
+    assert all(n["feed"] == "fallback" for n in r["names"])
+
+
+def test_empty_link_is_not_a_canonical_key():
+    assert nw.canonical_link("") == ""
+    assert nw.canonical_link("not a url") == ""
+
+
+def test_canonical_link_keeps_id_and_drops_tracking_params():
+    assert nw.canonical_link("https://news.example/story?id=42&utm_source=rss") \
+        == "https://news.example/story?id=42"
+    twins = nw.dedupe_items([
+        {"title": "One", "link": "https://news.example/story?id=1", "source": "A"},
+        {"title": "Two", "link": "https://news.example/story?id=2", "source": "A"},
+    ])
+    assert len(twins) == 2
+
+
+def test_linkless_items_dedupe_by_title_instead_of_collapsing():
+    items = nw.dedupe_items([
+        {"title": "Alpha wins", "link": "", "source": "A"},
+        {"title": "Beta files", "link": "", "source": "B"},
+        {"title": "Alpha wins", "link": "", "source": "C"},
+    ])
+    assert [i["title"] for i in items] == ["Alpha wins", "Beta files"]
+
+
+def test_partial_fallback_is_named_on_the_ticker_row():
+    empty = "<?xml version='1.0'?><rss><channel><title>x</title></channel></rss>"
+
+    def fetch(url):
+        if "news.google.com" in url:
+            _http_error(url, 503)
+        if "bing.com" in url:
+            return BING_ITEM
+        _http_error(url, 503)
+
+    r = nw.run(["AAA"], D(2026, 10, 29), D(2026, 10, 29),
+               {"AAA": "Alpha Inc."}, fetch=fetch, sleep=lambda s: None)
+    assert r["names"][0]["feed"] == "fallback"
+    assert r["names"][0]["fallback_failed"] == ["yahoo"]

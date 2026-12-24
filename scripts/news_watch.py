@@ -144,12 +144,28 @@ def _child_text(item: ET.Element, *names: str) -> str:
     return ""
 
 
+_TRACKING_PARAMS = {
+    "utm_source", "utm_medium", "utm_campaign", "utm_term", "utm_content",
+    "utm_id", "fbclid", "gclid", "mc_cid", "mc_eid", "tsrc", ".tsrc",
+}
+
+
 def canonical_link(link: str) -> str:
-    """Dedup key: unwrap Bing, drop tracking query/fragment, ignore trailing slash."""
-    parsed = urllib.parse.urlparse(unwrap_bing_link(link))
+    """Dedup key: unwrap Bing, drop tracking params, keep identifying query
+    keys such as id=. An empty or host-less link is not a key."""
+    raw = unwrap_bing_link(link or "").strip()
+    if not raw:
+        return ""
+    parsed = urllib.parse.urlparse(raw)
     host = (parsed.hostname or "").lower()
+    if not parsed.scheme or not host:
+        return ""
     path = parsed.path.rstrip("/")
-    return f"{parsed.scheme.lower()}://{host}{path}"
+    kept = [(k, v) for k, v in urllib.parse.parse_qsl(parsed.query, keep_blank_values=True)
+            if k.lower() not in _TRACKING_PARAMS and not k.lower().startswith("utm_")]
+    query = urllib.parse.urlencode(kept)
+    key = f"{parsed.scheme.lower()}://{host}{path}"
+    return f"{key}?{query}" if query else key
 
 
 def dedupe_items(items: list[dict]) -> list[dict]:
@@ -209,27 +225,33 @@ def _http_code(exc: BaseException) -> int | None:
     return code if isinstance(code, int) else None
 
 
-def load_feed(ticker: str, phrase: str, start: dt.date, end: dt.date, fetch) -> list[dict]:
-    """Google News first; on 503/429, union Bing News and Yahoo Finance."""
+def load_feed(ticker: str, phrase: str, start: dt.date, end: dt.date, fetch
+              ) -> tuple[list[dict], dict]:
+    """Google News first; on 503/429, union Bing News and Yahoo Finance.
+    Returns (items, meta) where meta records whether fallback ran."""
     try:
-        return parse_feed(fetch(feed_url(phrase, start, end)))
+        return parse_feed(fetch(feed_url(phrase, start, end))), {"feed": "google"}
     except Exception as e:
         if _http_code(e) not in FALLBACK_HTTP:
             raise
         google_err = e
     collected: list[dict] = []
     successes = 0
+    failed_backups: list[str] = []
     last_err: BaseException = google_err
-    for url in (bing_feed_url(phrase), yahoo_feed_url(ticker)):
+    for name, url in (("bing", bing_feed_url(phrase)),
+                      ("yahoo", yahoo_feed_url(ticker))):
         try:
             collected.extend(parse_feed(fetch(url)))
             successes += 1
         except Exception as fe:                         # noqa: BLE001
             last_err = fe
+            failed_backups.append(name)
     # One backup answering is enough: an empty Bing plus a failed Yahoo is
     # the same incomplete union as a failed Bing plus an empty Yahoo.
     if successes:
-        return dedupe_items(collected)
+        return dedupe_items(collected), {"feed": "fallback",
+                                         "fallback_failed": failed_backups}
     raise last_err
 
 
@@ -298,7 +320,8 @@ def run(tickers: list[str], start: dt.date, end: dt.date,
     for n, t in enumerate(tickers):
         phrase = query_name(companies.get(t), t)
         try:
-            items = in_window(load_feed(t, phrase, start, end, fetch), start, end)
+            raw, meta = load_feed(t, phrase, start, end, fetch)
+            items = in_window(raw, start, end)
         except Exception as e:                          # noqa: BLE001
             failed.append({"ticker": t, "query": phrase,
                            "error": f"{type(e).__name__}: {str(e)[:80]}"})
@@ -308,10 +331,14 @@ def run(tickers: list[str], start: dt.date, end: dt.date,
                 sleep(PAUSE_SECONDS)
         if not items:
             empty.append(t)
-        names.append({"ticker": t, "query": phrase, "count": len(items),
-                      "hinted": sum(i["hint"] for i in items),
-                      "items": sorted(items, key=lambda i: not i["hint"])
-                               [:ITEMS_PER_NAME]})
+        row = {"ticker": t, "query": phrase, "count": len(items),
+               "hinted": sum(i["hint"] for i in items),
+               "feed": meta.get("feed", "google"),
+               "items": sorted(items, key=lambda i: not i["hint"])
+                        [:ITEMS_PER_NAME]}
+        if meta.get("fallback_failed"):
+            row["fallback_failed"] = meta["fallback_failed"]
+        names.append(row)
     report = {"from": start.isoformat(), "to": end.isoformat(),
               "attempted": len(tickers), "failed": failed, "empty": empty,
               "names": names}
