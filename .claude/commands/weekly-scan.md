@@ -24,7 +24,8 @@ with `--job weekly-scan`. Differences from an attended run:
 - **Step 6** refreshes EVERY name, every week (2026-11-20):
   `python3 scripts/refresh_objective_inputs.py all` (dry-run first), then
   `python3 scripts/momentum_50dma.py`, `python3 scripts/momentum_ratings.py`
-  (measures and applies M1–M3 for every tradable name),
+  (measures and applies M1–M3 for every tradable name; rule 40 bypasses
+  the IPO trading-day floors for `MOMENTUM_BYPASS_TICKERS`),
   `python3 scripts/refresh_reverse_dcf.py` and
   `python3 scripts/recalc_watchlist.py --sync`. About ten minutes. Report
   every "BLANK, data gap", "no statement FCF" and "EV/MW ... stale" flag by

@@ -55,7 +55,13 @@ executor run, less any buy `scripts/ticket_data_check.py` leaves off.
 ## Rating changes
 
 - **Momentum (M1–M3)** is measured: `python3 scripts/momentum_ratings.py`.
-  Never propose or argue one by hand.
+  Never propose or argue one by hand. Recent IPOs keep M2 at 3 until 126
+  shared trading days. Rule 40 (`scripts/momentum_bypass.py`) lets `ANT`,
+  and OpenAI once its ticker is added on IPO day, use the post-IPO window
+  vs the sector ETF after 10 sessions; `momentum_50dma.py` fills ANT's
+  50DMA % with the expanding-mean proxy until the 60-day floor. Automated
+  runs still skip ANT's subjective ratings (`CONFLICTED`); 50DMA % is
+  objective and is written.
 - **Every other dimension** needs a filing and two readings that agree:
   1. Rate the dimension from the new briefing and the rubric.
   2. Give a fresh subagent the briefing, the filing link and the rubric

@@ -113,6 +113,9 @@ python3 scripts/recalc_watchlist.py --sync
 python3 scripts/earnings_sentinel.py --mark rescored {T} {report_date}   # each ticker
 ```
 
+Rule 40: `ANT` (and OpenAI once its ticker is added on IPO day) skip the IPO
+trading-day floors for M2 and 50DMA %.
+
 Record before/after Total Score and rank for each. Flag, do not fix:
 "BLANK, data gap" EPS YoY cells (rule 15 writes the reported number; a data-gap
 blank is a Yahoo problem worth naming), Layer-9 MW denominators (rule 13),

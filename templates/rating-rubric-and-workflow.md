@@ -243,6 +243,10 @@ Do not hand-tune these here. Category-weight changes are gated on measured Infor
 
 **Bias check:** This is a momentum input, not a quality input. A great company with poor near-term price action might warrant a 2 here — and that's correct, that's what the rating means. Don't fight the read.
 
+**Recent IPOs:** hold M2 at the default **3** until the name has 126 shared trading days with its sector ETF (`scripts/momentum_ratings.py`). A 63-day (3-month) window is context in briefings; it does not replace the six-month measurement.
+
+**Frontier-lab IPO exception (Dom, 2026-12-24; CLAUDE.md rule 40):** `ANT`, and OpenAI once it lists, skip that floor after 10 trading days. Measure Day-1 close through the latest close vs the sector ETF (IGV for Layer 10) and apply the same bands. Other recent IPOs keep the 126-day floor. Automated runs still do not write ANT's M2 (`apply_ratings.CONFLICTED`); Dom applies that rating.
+
 ---
 
 #### M3. Insider Activity
