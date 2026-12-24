@@ -100,7 +100,8 @@ executor run, less any buy `scripts/ticket_data_check.py` leaves off.
    `python3 scripts/scheduled_run.py resolved --branch <branch>`. Old work
    never stops a new run.
 2. **Branch.** `python3 scripts/scheduled_run.py branch` (creates
-   `auto/<job>-<date>` from origin/main). Every run branches, quiet or not.
+   `auto/<job>-<date>` from origin/main, or `dry-run/<job>-<date>` in a
+   shadow run). Every run branches, quiet or not.
 3. **Do the job** per its skill. Use the real date (`date +%F`). Then log the
    outcome: `python3 scripts/scheduled_run.py log --text "<one line>"` appends
    to `tracking/scheduled-run-log.md`. Every run logs and lands (Dom,

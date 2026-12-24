@@ -32,6 +32,7 @@ from __future__ import annotations
 import argparse
 import datetime as dt
 import json
+import os
 import re
 import sys
 from pathlib import Path
@@ -43,6 +44,40 @@ OVERRIDES = ROOT / '00-master/eps-yoy-overrides.json'
 ASKS = ROOT / 'tracking/dom-asks.json'
 INBOX = ROOT / 'tracking/needs-dom.md'
 NOTION_MAP = ROOT / 'tracking/needs-dom-notion.json'
+
+
+def _lock_still_live(lock: dict) -> bool:
+    """Match scheduled_run.lock_is_live without importing that module."""
+    started = lock.get('seen') or lock.get('started')
+    if not started:
+        return False
+    pid = lock.get('pid')
+    if pid:
+        try:
+            os.kill(int(pid), 0)
+        except ProcessLookupError:
+            return False
+        except (PermissionError, TypeError, ValueError):
+            pass
+    try:
+        age = dt.datetime.now() - dt.datetime.fromisoformat(str(started))
+    except ValueError:
+        return False
+    return age < dt.timedelta(hours=4)
+
+
+def scheduled_dry_run() -> bool:
+    """True during a shadow scheduled run. The lock lives in the main checkout
+    so a later `notion-record` process still sees the dry-run preflight.
+    A stale lock is ignored so a crashed dry-run cannot silence later work."""
+    if os.environ.get('SCHEDULED_RUN_DRY_RUN') == '1':
+        return True
+    try:
+        from run_home import home_of
+        lock = json.loads((home_of(ROOT) / '.cache' / 'scheduled-run.lock').read_text())
+        return bool(lock.get('dry_run')) and _lock_still_live(lock)
+    except (OSError, ValueError, ImportError):
+        return False
 SCORE_HISTORY = ROOT / 'tracking/score-history.csv'
 
 # The Notion table "Dom inbox" (child of the AI Supply Chain overview page).
@@ -485,6 +520,9 @@ def main(argv=None) -> int:
         print(f'closed {args.id}')
         return 0
     if args.cmd == 'notion-record':
+        if scheduled_dry_run():
+            print('dry-run: skipped Notion record')
+            return 0
         m = _load(NOTION_MAP)
         pri = {i['id']: i['priority'] for i in collect(today=today)['items']}
         for pair in args.created:
@@ -511,7 +549,12 @@ def main(argv=None) -> int:
             for i in c['items']:
                 print(f"P{i['priority']}  {i['id']:<34} {i['title']}")
     elif args.cmd == 'notion-plan':
-        print(json.dumps(notion_plan(c, _load(NOTION_MAP)), indent=2, ensure_ascii=False))
+        if scheduled_dry_run():
+            print(json.dumps({'dry_run': True, 'data_source': NOTION_DATA_SOURCE,
+                              'create': [], 'update': [], 'close': []},
+                             indent=2, ensure_ascii=False))
+        else:
+            print(json.dumps(notion_plan(c, _load(NOTION_MAP)), indent=2, ensure_ascii=False))
     for prob in c['problems']:
         print(f'COULD NOT CHECK: {prob}', file=sys.stderr)
     return 0

@@ -566,3 +566,22 @@ def test_quote_drift_retry_keeps_the_refused_tickets_identity(live_dir):
 def test_heartbeat_check_only_watches_jobs_that_still_run():
     # 'series' left the daily run on 2026-09-22 and alarmed every week after
     assert ec.WATCHED_JOBS == ['recon', 'execute', 'ticket_gen']
+
+
+def test_heartbeat_check_on_mac_still_flags_missing_and_stale(live_dir, capsys):
+    assert ec.heartbeat_check(live_dir, platform='darwin', today='2026-08-14') == 1
+    assert 'STALE pipeline jobs' in capsys.readouterr().out
+    for job in ec.WATCHED_JOBS:
+        ec.heartbeat_stamp(live_dir, job, today='2026-08-14')
+    assert ec.heartbeat_check(live_dir, platform='darwin', today='2026-08-14') == 0
+    assert 'fresh' in capsys.readouterr().out
+
+
+def test_heartbeat_check_on_a_linux_research_host_does_not_false_alarm(
+        live_dir, capsys):
+    # heartbeat.json is gitignored and stays on the Mac; a missing file on
+    # Linux used to look like every pipeline job was dead.
+    assert not (live_dir / 'heartbeat.json').exists()
+    assert ec.heartbeat_check(live_dir, platform='linux', today='2026-08-14') == 0
+    out = capsys.readouterr().out
+    assert 'skipped' in out and 'STALE' not in out

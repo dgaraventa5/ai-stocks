@@ -155,3 +155,202 @@ def test_main_exits_zero_on_a_normal_window(monkeypatch, tmp_path):
     monkeypatch.setattr(nw.time, "sleep", lambda s: None)
     assert nw.main(["--tickers", "AAA", "--from", "2026-10-29", "--to",
                     "2026-10-29", "--out", str(tmp_path / "n.json")]) == 0
+
+
+# ── Google 503/429 → Bing ∪ Yahoo (cloud-host fallback) ─────────────────────
+
+BING_ITEM = """<?xml version='1.0'?>
+<rss xmlns:News="https://www.bing.com/news/search?q=Alpha&amp;format=rss">
+<channel><title>Alpha - BingNews</title>
+<item>
+  <title>Chipmaker's chief seen as target of foreign spy plot</title>
+  <link>http://www.bing.com/news/apiclick.aspx?ref=FexRss&amp;url=https%3a%2f%2fwww.reuters.com%2fworld%2fchip-spy&amp;c=1</link>
+  <pubDate>Thu, 29 Oct 2026 14:05:00 GMT</pubDate>
+  <News:Source>Reuters</News:Source>
+</item>
+<item>
+  <title>Alpha wins a cloud contract</title>
+  <link>http://www.bing.com/news/apiclick.aspx?ref=FexRss&amp;url=https%3a%2f%2fwww.example.com%2falpha-deal&amp;c=2</link>
+  <pubDate>Thu, 29 Oct 2026 16:00:00 GMT</pubDate>
+</item>
+</channel></rss>"""
+
+YAHOO_ITEM = """<?xml version='1.0'?>
+<rss><channel><title>Yahoo! Finance: AAA News</title>
+<item>
+  <title>Chipmaker's chief seen as target of foreign spy plot</title>
+  <link>https://www.reuters.com/world/chip-spy?.tsrc=rss</link>
+  <pubDate>Thu, 29 Oct 2026 14:05:00 GMT</pubDate>
+</item>
+<item>
+  <title>Alpha files an 8-K on the contract</title>
+  <link>https://finance.yahoo.com/news/alpha-8k?.tsrc=rss</link>
+  <pubDate>Thu, 29 Oct 2026 18:00:00 GMT</pubDate>
+</item>
+</channel></rss>"""
+
+
+def _http_error(url, code):
+    import urllib.error
+    raise urllib.error.HTTPError(url, code, "blocked", hdrs=None, fp=None)
+
+
+def test_bing_url_strips_google_date_operators():
+    url = nw.bing_feed_url('"Alpha" after:2026-10-28 before:2026-10-31')
+    q = urllib.parse.parse_qs(urllib.parse.urlparse(url).query)
+    assert q["q"] == ['"Alpha"']
+    assert q["format"] == ["rss"]
+    assert "after:" not in url and "before:" not in url
+
+
+def test_bing_apiclick_url_is_unwrapped_and_source_parsed():
+    items = nw.parse_feed(BING_ITEM)
+    assert items[0]["link"] == "https://www.reuters.com/world/chip-spy"
+    assert items[0]["source"] == "Reuters"
+    # no News:Source → hostname of the unwrapped publisher URL
+    assert items[1]["link"] == "https://www.example.com/alpha-deal"
+    assert items[1]["source"] == "example.com"
+
+
+def test_yahoo_item_without_source_falls_back_to_hostname():
+    items = nw.parse_feed(YAHOO_ITEM)
+    assert items[1]["source"] == "finance.yahoo.com"
+
+
+def test_dedupe_collapses_bing_yahoo_union_of_the_same_story():
+    union = nw.dedupe_items(nw.parse_feed(BING_ITEM) + nw.parse_feed(YAHOO_ITEM))
+    titles = [i["title"] for i in union]
+    assert titles.count("Chipmaker's chief seen as target of foreign spy plot") == 1
+    assert "Alpha wins a cloud contract" in titles
+    assert "Alpha files an 8-K on the contract" in titles
+    assert len(union) == 3
+    # same headline, different URLs: keep both
+    twins = nw.dedupe_items([
+        {"title": "Same headline", "link": "https://a.example/one", "source": "A"},
+        {"title": "Same headline", "link": "https://b.example/two", "source": "B"},
+    ])
+    assert len(twins) == 2
+
+
+@pytest.mark.parametrize("code", [503, 429])
+def test_google_503_or_429_falls_back_to_bing_and_yahoo(code):
+    seen = []
+
+    def fetch(url):
+        seen.append(url)
+        if "news.google.com" in url:
+            _http_error(url, code)
+        if "bing.com" in url:
+            return BING_ITEM
+        if "finance.yahoo.com" in url:
+            return YAHOO_ITEM
+        raise AssertionError(url)
+
+    raw, meta = nw.load_feed("AAA", "Alpha", D(2026, 10, 29), D(2026, 10, 29), fetch)
+    items = nw.in_window(raw, D(2026, 10, 29), D(2026, 10, 29))
+    assert meta["feed"] == "fallback"
+    assert any("news.google.com" in u for u in seen)
+    assert any("bing.com" in u for u in seen)
+    assert any("finance.yahoo.com" in u for u in seen)
+    assert {i["title"] for i in items} == {
+        "Chipmaker's chief seen as target of foreign spy plot",
+        "Alpha wins a cloud contract",
+        "Alpha files an 8-K on the contract",
+    }
+
+
+def test_non_fallback_google_error_does_not_call_bing_or_yahoo():
+    seen = []
+
+    def fetch(url):
+        seen.append(url)
+        raise OSError("timed out")
+
+    with pytest.raises(OSError):
+        nw.load_feed("AAA", "Alpha", D(2026, 10, 29), D(2026, 10, 29), fetch)
+    assert seen == [nw.feed_url("Alpha", D(2026, 10, 29), D(2026, 10, 29))]
+
+
+@pytest.mark.parametrize("bing, yahoo", [
+    ("empty", 503),
+    (503, "empty"),
+])
+def test_partial_fallback_success_is_empty_not_failed(bing, yahoo):
+    empty = "<?xml version='1.0'?><rss><channel><title>x</title></channel></rss>"
+
+    def fetch(url):
+        if "news.google.com" in url:
+            _http_error(url, 503)
+        which = bing if "bing.com" in url else yahoo
+        if which == "empty":
+            return empty
+        _http_error(url, which)
+
+    items, meta = nw.load_feed("AAA", "Alpha", D(2026, 10, 29), D(2026, 10, 29), fetch)
+    assert items == []
+    assert meta["feed"] == "fallback" and meta["fallback_failed"]
+
+
+def test_both_fallback_feeds_failing_is_a_failed_lookup():
+    def fetch(url):
+        _http_error(url, 503)
+
+    with pytest.raises(Exception):
+        nw.load_feed("AAA", "Alpha", D(2026, 10, 29), D(2026, 10, 29), fetch)
+
+
+def test_run_uses_fallback_so_a_cloud_503_is_not_thin_or_blocked():
+    def fetch(url):
+        if "news.google.com" in url:
+            _http_error(url, 503)
+        if "bing.com" in url:
+            return BING_ITEM
+        return YAHOO_ITEM
+
+    r = nw.run(["AAA", "BBB"], D(2026, 10, 29), D(2026, 10, 29),
+               {"AAA": "Alpha Inc.", "BBB": "Beta Corp"},
+               fetch=fetch, sleep=lambda s: None)
+    assert r["failed"] == [] and r["empty"] == []
+    assert r["blocked"] is False and r["thin"] is False
+    assert all(n["count"] >= 1 for n in r["names"])
+    assert all(n["feed"] == "fallback" for n in r["names"])
+
+
+def test_empty_link_is_not_a_canonical_key():
+    assert nw.canonical_link("") == ""
+    assert nw.canonical_link("not a url") == ""
+
+
+def test_canonical_link_keeps_id_and_drops_tracking_params():
+    assert nw.canonical_link("https://news.example/story?id=42&utm_source=rss") \
+        == "https://news.example/story?id=42"
+    twins = nw.dedupe_items([
+        {"title": "One", "link": "https://news.example/story?id=1", "source": "A"},
+        {"title": "Two", "link": "https://news.example/story?id=2", "source": "A"},
+    ])
+    assert len(twins) == 2
+
+
+def test_linkless_items_dedupe_by_title_instead_of_collapsing():
+    items = nw.dedupe_items([
+        {"title": "Alpha wins", "link": "", "source": "A"},
+        {"title": "Beta files", "link": "", "source": "B"},
+        {"title": "Alpha wins", "link": "", "source": "C"},
+    ])
+    assert [i["title"] for i in items] == ["Alpha wins", "Beta files"]
+
+
+def test_partial_fallback_is_named_on_the_ticker_row():
+    empty = "<?xml version='1.0'?><rss><channel><title>x</title></channel></rss>"
+
+    def fetch(url):
+        if "news.google.com" in url:
+            _http_error(url, 503)
+        if "bing.com" in url:
+            return BING_ITEM
+        _http_error(url, 503)
+
+    r = nw.run(["AAA"], D(2026, 10, 29), D(2026, 10, 29),
+               {"AAA": "Alpha Inc."}, fetch=fetch, sleep=lambda s: None)
+    assert r["names"][0]["feed"] == "fallback"
+    assert r["names"][0]["fallback_failed"] == ["yahoo"]

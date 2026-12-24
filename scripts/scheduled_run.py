@@ -24,7 +24,8 @@ to judgment lives here instead:
                  scope or the whole watchlist. Fetch failures are counted and
                  a high failure rate exits 1 — "no filings" and "could not
                  look" must never read the same.
-  branch         create this run's branch (auto/<job>-<date>) from origin/main.
+  branch         create this run's branch (auto/<job>-<date>, or
+                 dry-run/<job>-<date> in a shadow run) from origin/main.
   log            append this run's one-line outcome to the committed run log
                  (tracking/scheduled-run-log.md). Every run logs, quiet or
                  not, so each one ends in a merged record and a missed run is
@@ -76,6 +77,7 @@ CLOSE_JOBS = {"daily-watch"}    # jobs that need the day's closing prices
 CLOSE_MARGIN = 10 * 60
 LOCK_MAX_AGE_HOURS = 4          # a crashed run must not block the next one forever
 RUN_BRANCH_PREFIX = "auto/"     # every scheduled run's branch: auto/<job>-<date>
+DRY_RUN_BRANCH_PREFIX = "dry-run/"  # shadow runs never share the live auto/* namespace
 MAX_FETCH_FAILURE_RATE = 0.20   # above this the scan is treated as blocked
 # Annual and quarterly reports (2026-12-18): AVGO's 10-K of 12-16 carried a
 # new customer loan and a 49% distributor, and the scan did not list it.
@@ -91,6 +93,12 @@ RUN_LOG_HEADER = (
     "One line per scheduled run (rule 37), written by "
     "`scripts/scheduled_run.py log`. Append-only.\n\n")
 CI_WAIT_SECONDS = 20 * 60
+# Shadow / dry-run (Phase 1 migration): a second host can replay a scheduled
+# job without merging live auto/* PRs, pushing, opening PRs, or writing Notion.
+DRY_RUN = False
+BASE_REF = "origin/main"
+DRY_RUN_ENV = "SCHEDULED_RUN_DRY_RUN"
+_WE_OWN_DRY_ENV = False
 
 
 # ── pure decisions (unit-tested) ────────────────────────────────────────────
@@ -194,13 +202,16 @@ def staged_violations(paths: list[str]) -> list[str]:
 
 
 def run_branch(lock: dict | None) -> str | None:
-    """The one branch this run may create, push and merge."""
+    """The one branch this run may create. Live runs use auto/*; dry-run
+    uses dry-run/* so a later live preflight cannot treat shadow commits as
+    a stranded run and merge them."""
     if not lock or not lock.get("job") or not lock.get("started"):
         return None
     if lock.get("branch"):
         return lock["branch"]
     job = "".join(c for c in str(lock["job"]) if c.isalnum() or c == "-")
-    return f"{RUN_BRANCH_PREFIX}{job}-{str(lock['started'])[:10]}"
+    prefix = DRY_RUN_BRANCH_PREFIX if lock.get("dry_run") else RUN_BRANCH_PREFIX
+    return f"{prefix}{job}-{str(lock['started'])[:10]}"
 
 
 def run_log_line(lock: dict | None, text: str) -> str | None:
@@ -256,6 +267,13 @@ def ci_state(checks: str) -> str:
 
 def is_held(message: str) -> bool:
     return HOLD_TRAILER in str(message)
+
+
+DRY_RUN_TRAILER = "Dry-run: true"
+
+
+def is_dry_run_commit(message: str) -> bool:
+    return DRY_RUN_TRAILER in str(message)
 
 
 def stranded_plan(branch: str, modified: list[str], ahead: int,
@@ -339,8 +357,12 @@ def take_lock(job: str, now: dt.datetime) -> bool:
         fcntl.flock(guard, fcntl.LOCK_EX)
         if LOCK_PATH.exists() and lock_is_live(_read_lock(), now):
             return False
-        _write_lock({"job": job, "started": now.isoformat(timespec="seconds"),
-                     "pid": os.getpid()})
+        lock = {"job": job, "started": now.isoformat(timespec="seconds"),
+                "pid": os.getpid()}
+        if dry_run_active():
+            lock["dry_run"] = True
+            lock["base_ref"] = active_base_ref()
+        _write_lock(lock)
     return True
 
 
@@ -461,6 +483,103 @@ def _sweep_open_prs(items: list[dict]) -> tuple[list[str], list[dict], str]:
     return merged, items, ""
 
 
+def configure_run(*, dry_run: bool = False, base_ref: str | None = None) -> str | None:
+    """Set dry-run / base-ref for this process. Returns a problem, or None."""
+    global DRY_RUN, BASE_REF, _WE_OWN_DRY_ENV
+    env_on = os.environ.get(DRY_RUN_ENV) == "1"
+    user_exported = env_on and not _WE_OWN_DRY_ENV
+    DRY_RUN = bool(dry_run) or user_exported
+    if base_ref and not DRY_RUN:
+        return "--base-ref requires --dry-run"
+    BASE_REF = base_ref or "origin/main"
+    if DRY_RUN:
+        if not env_on:
+            os.environ[DRY_RUN_ENV] = "1"
+            _WE_OWN_DRY_ENV = True
+    elif _WE_OWN_DRY_ENV:
+        os.environ.pop(DRY_RUN_ENV, None)
+        _WE_OWN_DRY_ENV = False
+    return None
+
+
+def _lock_is_live_now(lock: dict | None) -> bool:
+    return lock_is_live(lock, dt.datetime.now())
+
+
+def dry_run_active() -> bool:
+    """True for --dry-run, an exported SCHEDULED_RUN_DRY_RUN=1, or a live
+    dry-run lock. A stale/crashed dry-run lock is ignored."""
+    if DRY_RUN or os.environ.get(DRY_RUN_ENV) == "1":
+        return True
+    lock = _read_lock()
+    return bool(lock and lock.get("dry_run") and _lock_is_live_now(lock))
+
+
+def active_base_ref() -> str:
+    """Pinned base for this process: CLI/env first, then the live lock."""
+    if BASE_REF and BASE_REF != "origin/main":
+        return BASE_REF
+    lock = _read_lock()
+    if (lock and lock.get("base_ref") and lock.get("dry_run")
+            and _lock_is_live_now(lock)):
+        return str(lock["base_ref"])
+    return BASE_REF or "origin/main"
+
+
+def _looks_like_sha(ref: str) -> bool:
+    return bool(ref) and all(c in "0123456789abcdef" for c in ref.lower()) and len(ref) >= 7
+
+
+def resolve_base_ref(ref: str) -> tuple[str, str]:
+    """Commit SHA for `ref`. Fetches origin first so `--base-ref main` cannot
+    pin a stale local main. ('', problem) when the ref cannot be resolved."""
+    _run(["git", "fetch", "-q", "origin"], timeout=120)
+    candidates = []
+    if ref in ("main", "origin/main"):
+        candidates = ["origin/main"]
+    elif not _looks_like_sha(ref) and not ref.startswith("origin/"):
+        candidates = [f"origin/{ref}", ref]
+    else:
+        candidates = [ref]
+    for cand in candidates:
+        rc, sha = _run(["git", "rev-parse", "--verify", f"{cand}^{{commit}}"])
+        if rc == 0 and sha.strip():
+            return sha.strip().splitlines()[0], ""
+    rc, _ = _run(["git", "fetch", "-q", "origin", ref], timeout=120)
+    if rc == 0:
+        rc, sha = _run(["git", "rev-parse", "--verify", "FETCH_HEAD^{commit}"])
+        if rc == 0 and sha.strip() and ref not in ("main", "origin/main"):
+            return sha.strip().splitlines()[0], ""
+    return "", f"could not resolve base ref {ref!r}"
+
+
+def _fatal_preflight(problem: str) -> bool:
+    return (problem.startswith("could not resolve base ref")
+            or problem.startswith("dry-run will not reset"))
+
+
+def _dry_run_head() -> str | None:
+    """SHA of the current dry-run branch, or None if this folder is not on one."""
+    if ROOT.resolve() != RUN_FOLDER.resolve():
+        return None
+    if not str(_current_branch()).startswith(DRY_RUN_BRANCH_PREFIX):
+        return None
+    rc, sha = _run(["git", "rev-parse", "HEAD"])
+    return sha.strip() if rc == 0 and sha.strip() else None
+
+
+def _discard_dry_run_branch() -> str | None:
+    """Leave a local dry-run/* branch and return the run folder to main.
+    Never pushes. Returns the discarded commit SHA, if any."""
+    sha = _dry_run_head()
+    if not sha:
+        return None
+    branch = _current_branch()
+    _run(["git", "checkout", "-q", "-f", "-B", "main", "origin/main"])
+    _run(["git", "branch", "-D", branch])
+    return sha
+
+
 def _ready_folder() -> tuple[list[str], list[dict], str]:
     """Land or set aside what is in the run folder and reset it to the latest
     main. Returns (recovered, unfinished, problem)."""
@@ -471,25 +590,52 @@ def _ready_folder() -> tuple[list[str], list[dict], str]:
     if rc:
         return [], _load_unfinished(), f"git fetch failed ({out[:120]})"
     items = _load_unfinished()
-    recovered, stuck = recover_stranded()
-    _, left = _run(["git", "status", "--porcelain"])
-    left = [ln for ln in left.splitlines() if ln[2:].strip() not in MACHINE_WRITTEN]
-    if stuck or left:
-        items.append(_set_aside("; ".join(stuck) or "files left uncommitted"))
+    recovered: list[str] = []
+    current = _current_branch()
+    if dry_run_active():
+        # Never recover_stranded or _sweep_open_prs: those push and merge
+        # live auto/* PRs. Never reset a cut-off live run either.
+        if str(current).startswith(RUN_BRANCH_PREFIX):
+            return [], items, (f"dry-run will not reset a live run branch "
+                               f"({current})")
+        if str(current).startswith(DRY_RUN_BRANCH_PREFIX):
+            _discard_dry_run_branch()
+        _, left = _run(["git", "status", "--porcelain"])
+        left = [ln for ln in left.splitlines() if ln[2:].strip() not in MACHINE_WRITTEN]
+        if left:
+            items.append(_set_aside("files left uncommitted"))
+            _save_unfinished(items)
+    else:
+        if str(current).startswith(DRY_RUN_BRANCH_PREFIX):
+            # Shadow leftovers are local only: drop them, never push or merge.
+            _discard_dry_run_branch()
+        recovered, stuck = recover_stranded()
+        _, left = _run(["git", "status", "--porcelain"])
+        left = [ln for ln in left.splitlines() if ln[2:].strip() not in MACHINE_WRITTEN]
+        if stuck or left:
+            items.append(_set_aside("; ".join(stuck) or "files left uncommitted"))
+            _save_unfinished(items)
+        merged, items, problem = _sweep_open_prs(items)
+        # an aside entry for a branch whose PR is listed too would say it twice
+        with_pr = {i["branch"] for i in items if i.get("pr")}
+        items = [i for i in items if i.get("pr") or i["branch"] not in with_pr]
         _save_unfinished(items)
-    merged, items, problem = _sweep_open_prs(items)
-    # an aside entry for a branch whose PR is listed too would say it twice
-    with_pr = {i["branch"] for i in items if i.get("pr")}
-    items = [i for i in items if i.get("pr") or i["branch"] not in with_pr]
-    _save_unfinished(items)
-    if problem:
-        return recovered, items, problem
+        if problem:
+            return recovered, items, problem
+        recovered = recovered + merged
     _run(["git", "fetch", "-q", "origin", "main"], timeout=120)
-    rc, out = _run(["git", "checkout", "-q", "-f", "-B", "main", "origin/main"])
+    target = "origin/main"
+    pin = active_base_ref()
+    if dry_run_active() and pin != "origin/main":
+        sha, problem = resolve_base_ref(pin)
+        if problem:
+            return recovered, items, problem
+        target = sha
+    rc, out = _run(["git", "checkout", "-q", "-f", "-B", "main", target])
     if rc:
         return recovered, items, f"could not reset the run folder ({out[:120]})"
     _bring_status_files()
-    return recovered + merged, items, ""
+    return recovered, items, ""
 
 
 def sync_home() -> str:
@@ -556,12 +702,16 @@ def _attempt(job: str) -> tuple[dict | None, list[str]]:
         recovered, unfinished, problem = _ready_folder()
         if problem:
             return None, [problem]
-        note = sync_home()
+        note = "" if dry_run_active() else sync_home()
         _update_lock(pid=None)          # from here the lock is the session's
         ok = True
-        return {"ok": True, "job": job, "folder": str(RUN_FOLDER),
-                "date": f"{dt.datetime.now():%Y-%m-%d}", "recovered": recovered,
-                "unfinished": unfinished, "note": note}, []
+        result = {"ok": True, "job": job, "folder": str(RUN_FOLDER),
+                  "date": f"{dt.datetime.now():%Y-%m-%d}", "recovered": recovered,
+                  "unfinished": unfinished, "note": note}
+        if dry_run_active():
+            result["dry_run"] = True
+            result["base_ref"] = active_base_ref()
+        return result, []
     finally:
         ROOT = caller_root
         if not ok:
@@ -592,6 +742,11 @@ def preflight(job: str, now_et: dt.datetime | None = None) -> int:
             _wait_state(job).unlink(missing_ok=True)
             print(json.dumps(result, indent=2, ensure_ascii=False))
             return 0
+        if any(_fatal_preflight(p) for p in problems):
+            _wait_state(job).unlink(missing_ok=True)
+            print(json.dumps({"ok": False, "job": job, "problems": problems},
+                             indent=2, ensure_ascii=False))
+            return 1
         if _utcnow() >= give_up:
             _wait_state(job).unlink(missing_ok=True)
             print(json.dumps({"ok": False, "job": job, "problems": problems,
@@ -605,18 +760,23 @@ def preflight(job: str, now_et: dt.datetime | None = None) -> int:
 
 def resolved(branch_name: str) -> int:
     """Close the books on an unfinished run. Its commits stay where they are."""
-    if not branch_name.startswith((RUN_BRANCH_PREFIX, "aside/")):
+    if not branch_name.startswith((RUN_BRANCH_PREFIX, DRY_RUN_BRANCH_PREFIX, "aside/")):
         return _fail(f"{branch_name} is not a scheduled run's branch")
     items = _load_unfinished()
-    for i in items:
-        if i["branch"] == branch_name and i.get("pr"):
-            rc, out = _run(["gh", "pr", "close", str(i["pr"]), "--comment",
-                            "Closed by a later scheduled run, which redid this "
-                            "work or found it no longer needed."])
-            if rc:
-                return _fail(f"could not close #{i['pr']}: {out[:120]}")
+    if not dry_run_active():
+        for i in items:
+            if i["branch"] == branch_name and i.get("pr"):
+                rc, out = _run(["gh", "pr", "close", str(i["pr"]), "--comment",
+                                "Closed by a later scheduled run, which redid this "
+                                "work or found it no longer needed."])
+                if rc:
+                    return _fail(f"could not close #{i['pr']}: {out[:120]}")
     _save_unfinished([i for i in items if i["branch"] != branch_name])
-    print(json.dumps({"ok": True, "resolved": branch_name}))
+    out = {"ok": True, "resolved": branch_name}
+    if dry_run_active():
+        out["dry_run"] = True
+        out["closed_pr"] = False
+    print(json.dumps(out))
     return 0
 
 
@@ -704,6 +864,8 @@ def _branch_taken(name: str) -> bool:
 
 def branch() -> int:
     lock = _read_lock()
+    if dry_run_active() and lock and not lock.get("dry_run"):
+        return _fail("dry-run cannot branch from a live lock")
     base = run_branch(lock)
     if not base:
         return _fail("no lock — run preflight first")
@@ -711,7 +873,14 @@ def branch() -> int:
         return _fail(f"not in the runs' own folder — cd {RUN_FOLDER} first")
     name = next(n for n in [base] + [f"{base}-{i}" for i in range(2, 50)]
                 if not _branch_taken(n))
-    rc, out = _run(["git", "checkout", "-b", name, "origin/main"])
+    start = "origin/main"
+    pin = active_base_ref()
+    if dry_run_active() and pin != "origin/main":
+        sha, problem = resolve_base_ref(pin)
+        if problem:
+            return _fail(problem)
+        start = sha
+    rc, out = _run(["git", "checkout", "-b", name, start])
     if rc:
         return _fail(f"could not create {name}: {out[:160]}")
     _update_lock(branch=name)
@@ -880,6 +1049,8 @@ def recover_stranded() -> tuple[list[str], list[str]]:
     if rc:
         return done, [f"git fetch failed ({out[:120]})"]
     _, msg = _run(["git", "log", "-1", "--format=%B"])
+    if is_dry_run_commit(msg):
+        return done, [f"earlier run {branch} was a dry-run shadow commit"]
     pr = _find_pr(branch)
     action, why = stranded_plan(branch, modified, _ahead_of_origin(), pr,
                                 is_held(msg))
@@ -916,6 +1087,9 @@ def land(message: str, body_file: str | None, hold: bool = False) -> int:
     name = run_branch(lock)
     if not name or _current_branch() != name:
         return _fail(f"not on this run's branch ({name})")
+    shadow = dry_run_active() or str(name).startswith(DRY_RUN_BRANCH_PREFIX)
+    if shadow and str(name).startswith(RUN_BRANCH_PREFIX):
+        return _fail("dry-run must not land on a live auto/* branch")
     # git stages nothing at all if one of the named folders is missing
     _run(["git", "add", "--", *[p for p in LAND_PATHS if (ROOT / p).exists()]])
     _, staged = _run(["git", "diff", "--cached", "--name-only"])
@@ -929,9 +1103,16 @@ def land(message: str, body_file: str | None, hold: bool = False) -> int:
         return _fail("nothing to commit")
     if action == "commit":
         full = f"{message}\n\n{HOLD_TRAILER}" if hold else message
+        if shadow:
+            full = f"{full}\n\n{DRY_RUN_TRAILER}"
         rc, out = _run(["git", "commit", "-q", "-m", full])
         if rc:
             return _fail(f"commit failed: {out[:160]}")
+    if shadow:
+        print(json.dumps({"ok": True, "dry_run": True, "pr": None,
+                          "files": len(paths), "resumed": action == "resume",
+                          "held": hold, "pushed": False}))
+        return 0
     rc, out = _push(name)
     if rc:
         return _fail(f"push failed after retries: {out[:160]} — re-run land; "
@@ -947,6 +1128,11 @@ def land(message: str, body_file: str | None, hold: bool = False) -> int:
 
 
 def merge() -> int:
+    if dry_run_active() or str(_current_branch()).startswith(DRY_RUN_BRANCH_PREFIX):
+        sha = _discard_dry_run_branch()
+        print(json.dumps({"ok": True, "dry_run": True, "merged": None,
+                          "sha": sha, "skipped": "dry-run does not merge"}))
+        return 0
     lock = _read_lock() or {}
     name, pr = run_branch(lock), lock.get("pr")
     if not name or not pr:
@@ -979,6 +1165,10 @@ def notify_args(message: str) -> list[str] | None:
 
 
 def notify(message: str) -> int:
+    if dry_run_active():
+        print(json.dumps({"ok": True, "dry_run": True, "notified": None,
+                          "skipped": "dry-run does not notify"}))
+        return 0
     args = notify_args(message)
     if not args:
         return _fail("empty notification")
@@ -995,37 +1185,68 @@ def release(job: str) -> int:
     owner = (_read_lock() or {}).get("job")
     if owner and owner != job:
         return _fail(f"the lock belongs to {owner}, not {job} — left alone")
+    sha = None
+    if dry_run_active():
+        caller = ROOT
+        try:
+            if RUN_FOLDER.exists():
+                globals()["ROOT"] = RUN_FOLDER
+                sha = _discard_dry_run_branch()
+        finally:
+            globals()["ROOT"] = caller
     LOCK_PATH.unlink(missing_ok=True)
+    if sha:
+        print(f"dry-run commit {sha}")
     print("lock released")
     return 0
 
 
 def main(argv=None) -> int:
+    def add_shadow_flags(parser, *, default_dry, default_ref):
+        parser.add_argument("--dry-run", action="store_true", default=default_dry,
+                            help="shadow run: skip live PR sweep/merge, push, PR "
+                                 "creation, auto-merge, and Notion writes")
+        parser.add_argument("--base-ref", default=default_ref,
+                            help="with --dry-run, pin the checkout to this ref or SHA")
+
     ap = argparse.ArgumentParser(description=__doc__.split("\n\n")[0])
+    add_shadow_flags(ap, default_dry=False, default_ref=None)
     sub = ap.add_subparsers(dest="cmd", required=True)
     p = sub.add_parser("preflight")
+    add_shadow_flags(p, default_dry=argparse.SUPPRESS, default_ref=argparse.SUPPRESS)
     p.add_argument("--job", required=True)
     s = sub.add_parser("scan-filings")
+    add_shadow_flags(s, default_dry=argparse.SUPPRESS, default_ref=argparse.SUPPRESS)
     s.add_argument("--scope", choices=["watch", "all"], default="watch")
     s.add_argument("--days", type=int, default=3)
     s.add_argument("--out")
-    sub.add_parser("branch")
+    br = sub.add_parser("branch")
+    add_shadow_flags(br, default_dry=argparse.SUPPRESS, default_ref=argparse.SUPPRESS)
     lg = sub.add_parser("log")
+    add_shadow_flags(lg, default_dry=argparse.SUPPRESS, default_ref=argparse.SUPPRESS)
     lg.add_argument("--text", required=True)
     ln = sub.add_parser("land")
+    add_shadow_flags(ln, default_dry=argparse.SUPPRESS, default_ref=argparse.SUPPRESS)
     ln.add_argument("--message", required=True)
     ln.add_argument("--body-file")
     ln.add_argument("--hold", action="store_true",
                     help="tests failed: open the PR as a draft and do not merge; "
                          "the next run lists it as unfinished")
-    sub.add_parser("merge")
+    mg = sub.add_parser("merge")
+    add_shadow_flags(mg, default_dry=argparse.SUPPRESS, default_ref=argparse.SUPPRESS)
     nt = sub.add_parser("notify")
+    add_shadow_flags(nt, default_dry=argparse.SUPPRESS, default_ref=argparse.SUPPRESS)
     nt.add_argument("--message", required=True)
     rl = sub.add_parser("release")
+    add_shadow_flags(rl, default_dry=argparse.SUPPRESS, default_ref=argparse.SUPPRESS)
     rl.add_argument("--job", required=True)
     rs = sub.add_parser("resolved")
+    add_shadow_flags(rs, default_dry=argparse.SUPPRESS, default_ref=argparse.SUPPRESS)
     rs.add_argument("--branch", required=True)
     a = ap.parse_args(argv)
+    problem = configure_run(dry_run=a.dry_run, base_ref=a.base_ref)
+    if problem:
+        return _fail(problem)
     if a.cmd == "preflight":
         return preflight(a.job)
     if a.cmd == "scan-filings":

@@ -4,6 +4,8 @@ import json
 import sys
 from pathlib import Path
 
+import pytest
+
 sys.path.insert(0, str(Path(__file__).resolve().parent.parent / "scripts"))
 
 import scheduled_run as sr  # noqa: E402
@@ -88,6 +90,8 @@ def test_run_branch_is_fixed_by_the_lock_and_sanitized():
     assert sr.run_branch({"job": "x:main --force", "started": "2026-10-12T15:51:00"}) \
         == "auto/xmain--force-2026-10-12"
     assert sr.run_branch(None) is None and sr.run_branch({"job": "a"}) is None
+    assert sr.run_branch({"job": "daily-watch", "started": "2026-10-12T15:51:00",
+                          "dry_run": True}) == "dry-run/daily-watch-2026-10-12"
 
 
 def test_run_log_line_is_one_dated_line_per_run():
@@ -185,6 +189,8 @@ def test_already_merged_or_empty_run_branch_just_returns_to_main():
     merged = {"number": 275, "state": "MERGED", "isDraft": False}
     assert sr.stranded_plan(BR, [], 1, merged, False)[0] == "return"
     assert sr.stranded_plan(BR, MACHINE, 0, None, False)[0] == "return"
+    assert sr.stranded_plan("dry-run/daily-watch-2026-11-04", [], 1, None, False)[0] \
+        == "none"
 
 
 def test_unfinished_held_or_closed_runs_still_refuse():
@@ -730,3 +736,315 @@ def test_scan_report_lists_names_with_a_new_annual_or_quarterly_report():
                {"ticker": "MU", "report": False, "earnings": True},
                {"ticker": "AVGO", "report": True, "earnings": False}]
     assert sr.names_with_reports(filings) == ["AVGO"]
+
+
+# ── dry-run / shadow host (Phase 1 migration) ───────────────────────────────
+
+def test_base_ref_without_dry_run_is_refused(capsys):
+    assert sr.main(["--base-ref", "abc123", "release", "--job", "daily-watch"]) == 1
+    assert "--base-ref requires --dry-run" in capsys.readouterr().out
+    sr.configure_run(dry_run=False)
+
+
+def test_dry_run_flag_is_accepted_after_the_subcommand(monkeypatch, capsys):
+    monkeypatch.setattr(sr, "release", lambda job: 0)
+    assert sr.main(["release", "--job", "daily-watch", "--dry-run"]) == 0
+    assert sr.DRY_RUN is True
+    sr.configure_run(dry_run=False)
+
+
+def test_dry_run_preflight_does_not_merge_a_live_green_pr(
+        tmp_path, monkeypatch, capsys):
+    prs = [{"number": 456, "head": BR, "state": "OPEN", "isDraft": False}]
+    _, home, state = _home(tmp_path, monkeypatch, prs=prs, pushed=True)
+    monkeypatch.setattr(sr, "DRY_RUN", True)
+    rc, out = _preflight(capsys)
+    assert rc == 0, out
+    assert out.get("dry_run") is True
+    assert json.loads(state.read_text())["prs"][0]["state"] == "OPEN"
+    assert out["unfinished"] == [] or all(
+        i.get("pr") != 456 or "merged" not in str(i) for i in out["unfinished"])
+
+
+def test_live_preflight_still_merges_a_green_pr(tmp_path, monkeypatch, capsys):
+    prs = [{"number": 456, "head": BR, "state": "OPEN", "isDraft": False}]
+    _, home, state = _home(tmp_path, monkeypatch, prs=prs, pushed=True)
+    monkeypatch.setattr(sr, "DRY_RUN", False)
+    rc, out = _preflight(capsys)
+    assert rc == 0 and out["unfinished"] == []
+    assert json.loads(state.read_text())["prs"][0]["state"] == "MERGED"
+
+
+def test_dry_run_land_commits_locally_and_does_not_push_or_open_a_pr(
+        tmp_path, monkeypatch, capsys):
+    bare, home, state = _home(tmp_path, monkeypatch)
+    monkeypatch.setattr(sr, "DRY_RUN", True)
+    rc, ready = _preflight(capsys)
+    assert rc == 0, ready
+    run = home / ".cache" / "run-checkout"
+    monkeypatch.setattr(sr, "ROOT", run)
+    assert sr.branch() == 0
+    capsys.readouterr()
+    branch = _git(run, "rev-parse", "--abbrev-ref", "HEAD")
+    assert branch.startswith("dry-run/")
+    (run / "per-stock").mkdir(exist_ok=True)
+    (run / "per-stock" / "more.md").write_text("shadow\n")
+    assert sr.land("daily-watch shadow", None) == 0
+    out = json.loads(capsys.readouterr().out)
+    assert out["dry_run"] is True and out["pushed"] is False and out["pr"] is None
+    assert json.loads(state.read_text())["prs"] == []
+    assert "dry-run/" not in _git(bare, "branch")
+    assert "shadow" in (run / "per-stock" / "more.md").read_text()
+
+
+def test_dry_run_merge_and_notify_are_no_ops(monkeypatch, capsys):
+    monkeypatch.setattr(sr, "DRY_RUN", True)
+    assert sr.merge() == 0
+    assert json.loads(capsys.readouterr().out)["skipped"]
+    assert sr.notify("anything") == 0
+    assert json.loads(capsys.readouterr().out)["dry_run"] is True
+
+
+def test_dry_run_resolved_does_not_close_the_live_pr(
+        tmp_path, monkeypatch, capsys):
+    prs = [{"number": 456, "head": BR, "state": "OPEN", "isDraft": False}]
+    _, home, state = _home(tmp_path, monkeypatch, ci="fail", prs=prs, pushed=True)
+    _preflight(capsys)                       # live: lists the red PR as unfinished
+    monkeypatch.setattr(sr, "DRY_RUN", True)
+    assert sr.resolved(BR) == 0
+    assert json.loads(state.read_text())["prs"][0]["state"] == "OPEN"
+
+
+def test_dry_run_can_pin_the_run_folder_to_a_prior_sha(
+        tmp_path, monkeypatch, capsys):
+    bare, home, _ = _home(tmp_path, monkeypatch)
+    first = _git(home, "rev-parse", "HEAD")
+    (home / "tracking" / "later.md").write_text("later\n")
+    _git(home, "add", "tracking/later.md")
+    _git(home, "commit", "-qm", "later")
+    _git(home, "push", "-q", "origin", "main")
+    monkeypatch.setattr(sr, "DRY_RUN", True)
+    monkeypatch.setattr(sr, "BASE_REF", first)
+    rc, out = _preflight(capsys)
+    assert rc == 0, out
+    run = home / ".cache" / "run-checkout"
+    assert _git(run, "rev-parse", "HEAD") == first
+    assert not (run / "tracking" / "later.md").exists()
+    assert sr._read_lock()["base_ref"] == first
+
+
+def test_branch_reads_the_pinned_base_ref_back_from_the_lock(
+        tmp_path, monkeypatch, capsys):
+    _, home, _ = _home(tmp_path, monkeypatch)
+    first = _git(home, "rev-parse", "HEAD")
+    (home / "tracking" / "later.md").write_text("later\n")
+    _git(home, "add", "tracking/later.md")
+    _git(home, "commit", "-qm", "later")
+    _git(home, "push", "-q", "origin", "main")
+    monkeypatch.setattr(sr, "DRY_RUN", True)
+    monkeypatch.setattr(sr, "BASE_REF", first)
+    rc, out = _preflight(capsys)
+    assert rc == 0, out
+    run = home / ".cache" / "run-checkout"
+    monkeypatch.setattr(sr, "ROOT", run)
+    monkeypatch.setattr(sr, "DRY_RUN", False)
+    monkeypatch.setattr(sr, "BASE_REF", "origin/main")
+    assert sr.main(["branch"]) == 0
+    assert _git(run, "rev-parse", "HEAD") == first
+    assert _git(run, "rev-parse", "--abbrev-ref", "HEAD").startswith("dry-run/")
+
+
+def test_dry_run_merge_returns_the_folder_to_main_and_drops_the_branch(
+        tmp_path, monkeypatch, capsys):
+    _, home, _ = _home(tmp_path, monkeypatch)
+    monkeypatch.setattr(sr, "DRY_RUN", True)
+    assert _preflight(capsys)[0] == 0
+    run = home / ".cache" / "run-checkout"
+    monkeypatch.setattr(sr, "ROOT", run)
+    assert sr.branch() == 0
+    capsys.readouterr()
+    branch = _git(run, "rev-parse", "--abbrev-ref", "HEAD")
+    (run / "tracking" / "shadow.md").write_text("shadow\n")
+    _git(run, "add", "tracking/shadow.md")
+    _git(run, "commit", "-qm", "shadow")
+    sha = _git(run, "rev-parse", "HEAD")
+    assert sr.merge() == 0
+    out = json.loads(capsys.readouterr().out)
+    assert out["sha"] == sha
+    assert _git(run, "rev-parse", "--abbrev-ref", "HEAD") == "main"
+    assert branch not in _git(run, "branch")
+
+
+def test_dry_run_release_prints_the_shadow_commit_sha(
+        tmp_path, monkeypatch, capsys):
+    _, home, _ = _home(tmp_path, monkeypatch)
+    monkeypatch.setattr(sr, "DRY_RUN", True)
+    assert _preflight(capsys)[0] == 0
+    run = home / ".cache" / "run-checkout"
+    monkeypatch.setattr(sr, "ROOT", run)
+    assert sr.branch() == 0
+    capsys.readouterr()
+    (run / "tracking" / "shadow.md").write_text("shadow\n")
+    _git(run, "add", "tracking/shadow.md")
+    _git(run, "commit", "-qm", "shadow")
+    sha = _git(run, "rev-parse", "HEAD")
+    monkeypatch.setattr(sr, "ROOT", home)
+    assert sr.release("weekly-scan") == 0
+    printed = capsys.readouterr().out
+    assert f"dry-run commit {sha}" in printed
+    assert _git(run, "rev-parse", "--abbrev-ref", "HEAD") == "main"
+
+
+def test_live_preflight_discards_a_dry_run_branch_without_pushing_it(
+        tmp_path, monkeypatch, capsys):
+    bare, home, state = _home(tmp_path, monkeypatch)
+    monkeypatch.setattr(sr, "DRY_RUN", True)
+    assert _preflight(capsys)[0] == 0
+    run = home / ".cache" / "run-checkout"
+    monkeypatch.setattr(sr, "ROOT", run)
+    assert sr.branch() == 0
+    (run / "tracking" / "shadow.md").write_text("shadow\n")
+    _git(run, "add", "tracking/shadow.md")
+    _git(run, "commit", "-qm", "shadow land")
+    sr.LOCK_PATH.unlink()          # leave the dry-run branch in place
+    capsys.readouterr()
+    monkeypatch.setattr(sr, "ROOT", home)
+    monkeypatch.setattr(sr, "DRY_RUN", False)
+    rc, out = _preflight(capsys)
+    assert rc == 0, out
+    assert _git(run, "rev-parse", "--abbrev-ref", "HEAD") == "main"
+    assert "dry-run/" not in _git(bare, "branch")
+    assert json.loads(state.read_text())["prs"] == []
+    assert not (run / "tracking" / "shadow.md").exists()
+
+
+def test_dry_run_preflight_does_not_reset_a_stranded_live_run(
+        tmp_path, monkeypatch, capsys):
+    _, home, _ = _home(tmp_path, monkeypatch)
+    assert _preflight(capsys)[0] == 0
+    run = home / ".cache" / "run-checkout"
+    today = f"{_dt.datetime.now():%Y-%m-%d}"
+    live = f"auto/weekly-scan-{today}"
+    _git(run, "checkout", "-qb", live)
+    (run / "tracking" / "live-cut-off.md").write_text("keep\n")
+    _git(run, "add", "tracking/live-cut-off.md")
+    _git(run, "commit", "-qm", "cut off")
+    sr.release("weekly-scan")
+    capsys.readouterr()
+    monkeypatch.setattr(sr, "DRY_RUN", True)
+    rc, out = _preflight(capsys)
+    assert rc == 1
+    assert "dry-run will not reset" in json.dumps(out)
+    assert _git(run, "rev-parse", "--abbrev-ref", "HEAD") == live
+    assert (run / "tracking" / "live-cut-off.md").read_text() == "keep\n"
+
+
+def test_unresolvable_base_ref_exits_1_without_waiting(
+        tmp_path, monkeypatch, capsys):
+    _home(tmp_path, monkeypatch)
+    monkeypatch.setattr(sr, "DRY_RUN", True)
+    monkeypatch.setattr(sr, "BASE_REF", "no-such-ref-xyz")
+    rc, out = _preflight(capsys)
+    assert rc == 1
+    assert "could not resolve base ref" in json.dumps(out)
+
+
+@pytest.mark.parametrize("ref", ["deadbeefdeadbeef", "origin/no-such-branch"])
+def test_unknown_hex_or_origin_ref_does_not_fall_back_to_fetch_head(
+        tmp_path, monkeypatch, capsys, ref):
+    _home(tmp_path, monkeypatch)
+    sha, problem = sr.resolve_base_ref(ref)
+    assert sha == "" and "could not resolve base ref" in problem
+    monkeypatch.setattr(sr, "DRY_RUN", True)
+    monkeypatch.setattr(sr, "BASE_REF", ref)
+    rc, out = _preflight(capsys)
+    assert rc == 1
+    assert "could not resolve base ref" in json.dumps(out)
+
+
+def test_base_ref_main_pins_origin_main_not_a_stale_local_main(
+        tmp_path, monkeypatch, capsys):
+    _, home, _ = _home(tmp_path, monkeypatch)
+    monkeypatch.setattr(sr, "DRY_RUN", True)
+    assert _preflight(capsys)[0] == 0
+    run = home / ".cache" / "run-checkout"
+    stale = _git(run, "rev-parse", "HEAD")
+    (home / "tracking" / "fresh.md").write_text("fresh\n")
+    _git(home, "add", "tracking/fresh.md")
+    _git(home, "commit", "-qm", "fresh")
+    _git(home, "push", "-q", "origin", "main")
+    fresh = _git(home, "rev-parse", "HEAD")
+    _git(run, "reset", "-q", "--hard", stale)
+    sr.release("weekly-scan")
+    capsys.readouterr()
+    monkeypatch.setattr(sr, "BASE_REF", "main")
+    rc, out = _preflight(capsys)
+    assert rc == 0, out
+    assert _git(run, "rev-parse", "HEAD") == fresh
+    assert _git(run, "rev-parse", "HEAD") != stale
+
+
+def test_stale_dry_run_lock_is_not_inherited(tmp_path, monkeypatch):
+    monkeypatch.setattr(sr, "LOCK_PATH", tmp_path / "scheduled-run.lock")
+    monkeypatch.setattr(sr, "DRY_RUN", False)
+    monkeypatch.delenv("SCHEDULED_RUN_DRY_RUN", raising=False)
+    old = (_dt.datetime.now() - _dt.timedelta(hours=5)).isoformat(timespec="seconds")
+    sr.LOCK_PATH.write_text(json.dumps({
+        "job": "daily-watch", "started": old, "dry_run": True,
+        "base_ref": "deadbeef"}))
+    assert sr.dry_run_active() is False
+    assert sr.active_base_ref() == "origin/main"
+    sr.LOCK_PATH.write_text(json.dumps({
+        "job": "daily-watch",
+        "started": _dt.datetime.now().isoformat(timespec="seconds"),
+        "pid": 999999, "dry_run": True, "base_ref": "deadbeef"}))
+    assert sr.dry_run_active() is False
+
+
+def test_exported_dry_run_env_is_not_cleared(monkeypatch):
+    monkeypatch.setenv("SCHEDULED_RUN_DRY_RUN", "1")
+    monkeypatch.setattr(sr, "_WE_OWN_DRY_ENV", False)
+    assert sr.configure_run(dry_run=False) is None
+    assert sr.DRY_RUN is True
+    assert __import__("os").environ.get("SCHEDULED_RUN_DRY_RUN") == "1"
+    monkeypatch.delenv("SCHEDULED_RUN_DRY_RUN", raising=False)
+    monkeypatch.setattr(sr, "_WE_OWN_DRY_ENV", False)
+    sr.configure_run(dry_run=False)
+
+
+def test_expired_lock_still_does_not_push_a_dry_run_branch(
+        tmp_path, monkeypatch, capsys):
+    bare, home, state = _home(tmp_path, monkeypatch)
+    monkeypatch.setattr(sr, "DRY_RUN", True)
+    assert _preflight(capsys)[0] == 0
+    run = home / ".cache" / "run-checkout"
+    monkeypatch.setattr(sr, "ROOT", run)
+    assert sr.branch() == 0
+    capsys.readouterr()
+    branch = _git(run, "rev-parse", "--abbrev-ref", "HEAD")
+    (run / "tracking" / "shadow.md").write_text("shadow\n")
+    lock = json.loads(sr.LOCK_PATH.read_text())
+    lock["started"] = (_dt.datetime.now() - _dt.timedelta(hours=5)).isoformat(
+        timespec="seconds")
+    lock.pop("seen", None)
+    sr.LOCK_PATH.write_text(json.dumps(lock))
+    monkeypatch.setattr(sr, "DRY_RUN", False)
+    monkeypatch.delenv("SCHEDULED_RUN_DRY_RUN", raising=False)
+    sr.configure_run(dry_run=False)
+    assert sr.dry_run_active() is False
+    assert sr.land("shadow after expiry", None) == 0
+    out = json.loads(capsys.readouterr().out)
+    assert out["pushed"] is False and out["pr"] is None
+    assert branch not in _git(bare, "branch")
+    assert json.loads(state.read_text())["prs"] == []
+
+
+def test_live_recovery_refuses_a_dry_run_trailer_on_an_auto_branch(
+        tmp_path, monkeypatch):
+    _, work, state = _stranded_checkout(tmp_path, monkeypatch)
+    _git(work, "commit", "--amend", "-qm",
+         "shadow leftover\n\nDry-run: true")
+    done, problems = sr.recover_stranded()
+    assert done == [] and "dry-run" in problems[0]
+    assert json.loads(state.read_text())["prs"] == []
+    assert _git(work, "rev-parse", "--abbrev-ref", "HEAD") == BR
