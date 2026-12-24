@@ -10,7 +10,7 @@
 
 ## 1. One-line thesis
 
-> {Three sentences, no dates or status notes: what the business is and its AI role; why it is owned; the main risk.}
+> Anthropic builds the Claude frontier models and sells them through its API, apps, and cloud marketplaces, so its revenue is the model layer of the AI stack. It is owned as a Frontier Lab Sleeve holding because it is the listed foundation-model lab whose AI Thesis and Growth scores clear the sleeve floors, beside the Top 25 rather than on composite rank. The main risk is that the unresolved Department of War supply-chain-risk designation, state safety litigation, and about $900.9B of take-or-pay compute commitments can hit demand or cash needs faster than the score can see.
 
 ---
 

@@ -24,6 +24,11 @@ Pipeline rules (parameters live on the Sizing Rules sheet — edit there):
     normalized to (1 - cash buffer), then max-single-position cap, then layer
     cap (default 1.0 = off, per Dom's pure-score-driven preference — layer
     exposure is reported every run so that choice stays visible).
+  - Frontier Lab Sleeve (rule 41, 2026-12-24): up to 2 Foundation-models
+    names can sit beside the Top 25 when AI Score >= 85 and Growth Score
+    >= 70 and the rule-35 entry gate is clear. Sleeve names ignore rank
+    exit clocks while AI >= 80 and Growth >= 60. Equal weight is 1/N
+    across Top 25 + sleeve.
 
 Per CLAUDE.md rule 5: the Reconciliation sheet is a mechanical target-vs-
 current diff, not a trade recommendation. Decisions are Dom's.
@@ -47,6 +52,10 @@ from common import flag
 from portfolio_model import (current_weights, load_cfg, load_pcfg,
                              log_rebalance, save_cfg)
 from entry_gate import entry_block
+from frontier_lab_sleeve import (extra_holders, is_foundation_model,
+                                 meets_entry, meets_hold,
+                                 merged as sleeve_merged, pick_entrants,
+                                 sleeve_note)
 from portfolio_sizing import (build_reason, is_tradable, rank_by_score,
                               tier_changes, topn_membership,
                               weights_score_monotonic)
@@ -149,6 +158,9 @@ NEW_PARAMS = [
     ('Exit rank', 28, 'selection.mode=rank: holding EXITs below rank M; '
                       'N+1..M is the hysteresis dead-band; inert under '
                       'mode=score'),
+    ('Frontier Lab Sleeve slots', 2, 'Rule 41 (2026-12-24): extra Foundation-'
+                                    'models seats beside the Top 25; live '
+                                    'switch is tracking/portfolio-config.json'),
 ]
 
 
@@ -161,7 +173,8 @@ def load_params(ws) -> dict:
                       'Target position count', 'Portfolio Value ($)',
                       'Entry score', 'Exit score',
                       'Entry rank', 'Exit rank', 'Exit confirm runs',
-                      'Max positions', 'Max stale price days', 'Layer cap %'):
+                      'Max positions', 'Max stale price days', 'Layer cap %',
+                      'Frontier Lab Sleeve slots'):
             params[row[0]] = row[1]
         if row[0] == 'Tier' and row[1] == 'Score Floor':
             for trow in rows[i + 1:]:
@@ -449,6 +462,9 @@ def refresh(dry_run: bool = False, resize: bool = False,
                   if tradable_only else set())
     gate_on = bool(pcfg['selection'].get('entry_gate'))
     gate_days = int(pcfg['selection'].get('entry_gate_days', 30))
+    sleeve = sleeve_merged(pcfg.get('frontier_lab_sleeve'))
+    sleeve_on = bool(sleeve.get('enabled'))
+    sleeve_slots = int(sleeve.get('slots', 2))
     for _t, _v in overrides.items():
         if _v == 'INCLUDE' and _t in untradable:
             flag(f'{_t}: Override=INCLUDE but untradable — filter wins, stays out')
@@ -481,8 +497,13 @@ def refresh(dry_run: bool = False, resize: bool = False,
                    if x['TOTAL'] >= exit_score}
 
     # ---- freshness gate on every name that could end up included ----
+    sleeve_watch = set()
+    if sleeve_on:
+        sleeve_watch = {x['ticker'] for x in sel_live
+                        if meets_entry(x, sleeve) or (
+                            x['ticker'] in prior_include and meets_hold(x, sleeve))}
     candidates = sorted(
-        in_play | prior_include
+        in_play | prior_include | sleeve_watch
         | {t for t, v in overrides.items() if v == 'INCLUDE'})
     dead: set[str] = set()
     if check_freshness:   # network; skipped by the offline pending_rebalance() gate
@@ -510,6 +531,23 @@ def refresh(dry_run: bool = False, resize: bool = False,
         if keeps(t):
             include.append(t)
             statuses[t] = 'HOLD'
+        elif (sleeve_on and t in info and meets_hold(info[t], sleeve)):
+            # Rule 41: sleeve names outside the Top 25 ignore rank exit
+            # clocks while AI and Growth stay at or above the hold floors.
+            include.append(t)
+            statuses[t] = 'HOLD (Frontier Lab Sleeve)'
+        elif (sleeve_on and t in info
+              and is_foundation_model(info[t].get('layer'), sleeve['sub_layer'])
+              and not meets_hold(info[t], sleeve)):
+            # Foundation-model name held only via the sleeve, now below the
+            # hold floors (AI < 80 or Growth < 60): leave immediately. Rank
+            # clocks do not apply.
+            ai = info[t].get('AI')
+            growth = info[t].get('Growth')
+            statuses[t] = (f'EXIT (Frontier Lab Sleeve, AI {ai}, '
+                           f'Growth {growth})')
+            flag(f'{t}: EXIT (Frontier Lab Sleeve — AI {ai}, Growth {growth} '
+                 f'below hold floors)')
         elif resize:
             # Intentional re-sizing: drop below-threshold names immediately.
             statuses[t] = f'EXIT (resize, {below(t)})'
@@ -581,6 +619,59 @@ def refresh(dry_run: bool = False, resize: bool = False,
                 statuses[t] = f'BLOCKED ({why(t)}, max positions full)'
                 flag(f'{t}: qualifies ({why(t)}) but max positions '
                      f'({max_positions}) full')
+
+    # ---- Frontier Lab Sleeve (rule 41): extra seats beside the Top 25 ----
+    sleeve_in: set[str] = set()
+    if sleeve_on:
+        held_extra = extra_holders(include, info, keeps, sleeve)
+        sleeve_in.update(held_extra)
+        slots_left = sleeve_slots - len(held_extra)
+        pool = []
+        for x in sel_live:
+            t = x['ticker']
+            if t in include or t in statuses or t in dead or t in untradable:
+                continue
+            if overrides.get(t) == 'EXCLUDE':
+                continue
+            if t in prior_include:
+                continue          # hold/exit already decided above
+            if meets_entry(x, sleeve):
+                pool.append(x)
+        added = 0
+        for x in pick_entrants(pool, len(pool)):
+            if added >= slots_left:
+                break
+            t = x['ticker']
+            blocked = (entry_block(t, today, _REPO_ROOT, gate_days)
+                       if gate_on else None)
+            if blocked:
+                statuses[t] = (f'ENTRY DEFERRED (Frontier Lab Sleeve, '
+                               f'AI {x["AI"]:.1f}, Growth {x["Growth"]:.1f}; '
+                               f'{blocked})')
+                flag(f'{t}: Frontier Lab Sleeve deferred — {blocked}')
+                continue
+            if len(include) >= max_positions:
+                statuses[t] = (f'BLOCKED (Frontier Lab Sleeve, max positions '
+                               f'{max_positions} full)')
+                flag(f'{t}: Frontier Lab Sleeve qualifies but max positions '
+                     f'({max_positions}) full')
+                continue
+            include.append(t)
+            sleeve_in.add(t)
+            added += 1
+            statuses[t] = (f'ENTER (Frontier Lab Sleeve, AI {x["AI"]:.1f}, '
+                           f'Growth {x["Growth"]:.1f})')
+            flag(f'{t}: ENTER (Frontier Lab Sleeve, AI {x["AI"]:.1f}, '
+                 f'Growth {x["Growth"]:.1f})')
+            prior_note = notes.get(t, '')
+            tag = sleeve_note(t)
+            if tag not in prior_note:
+                notes[t] = f'{prior_note} | {tag}'.strip(' |') if prior_note else tag
+        for t in held_extra:
+            prior_note = notes.get(t, '')
+            tag = sleeve_note(t)
+            if tag not in prior_note:
+                notes[t] = f'{prior_note} | {tag}'.strip(' |') if prior_note else tag
 
     # ---- sizing (v2 spec A1): tier bands, inverse trailing volatility, or
     # equal weight (live since 2026-09-08; inverse-vol retired to a shadow).

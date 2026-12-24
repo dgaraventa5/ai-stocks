@@ -1,5 +1,5 @@
 {
-  "_comment": "Live portfolio construction: rank selection plus equal-weight sizing (Dom-approved 2026-09-08; see CLAUDE.md rule 33). Selection N/M live on the Sizing Rules sheet. drift_band governs the live monthly equal-weight check; lookback/sigma_floor/max_weight/min_weight remain for the INVVOL_ROSTER shadow only. Do NOT tune params against the short history.",
+  "_comment": "Live portfolio construction: rank selection plus equal-weight sizing (Dom-approved 2026-09-08; see CLAUDE.md rule 33). Selection N/M live on the Sizing Rules sheet. drift_band governs the live monthly equal-weight check; lookback/sigma_floor/max_weight/min_weight remain for the INVVOL_ROSTER shadow only. Do NOT tune params against the short history. Frontier Lab Sleeve (rule 41, 2026-12-24): up to 2 Foundation-models names beside the Top 25.",
   "sizing": {
     "mode": "equal",
     "lookback": 60,
@@ -18,6 +18,15 @@
     "top": 15,
     "next": 25,
     "tail": 40
+  },
+  "frontier_lab_sleeve": {
+    "enabled": true,
+    "slots": 2,
+    "sub_layer": "Foundation models",
+    "entry_ai": 85,
+    "entry_growth": 70,
+    "exit_ai": 80,
+    "exit_growth": 60
   },
   "execution": {
     "auto_tickets": false,
