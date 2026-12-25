@@ -9,6 +9,38 @@ import pytest
 sys.path.insert(0, str(Path(__file__).resolve().parent.parent / "scripts"))
 
 import scheduled_run as sr  # noqa: E402
+from run_home import RUN_FOLDER_REL, home_of  # noqa: E402
+
+# Paths as imported, before any fixture redirects them. A scheduled run's
+# pytest lives inside `.cache/run-checkout`, so these can be the live shadow
+# checkout, lock, and dry-run/* branch.
+_LIVE_ROOT = Path(sr.__file__).resolve().parent.parent
+_LIVE_HOME = home_of(_LIVE_ROOT)
+_LIVE_RUN_FOLDER = _LIVE_HOME / RUN_FOLDER_REL
+_LIVE_LOCK = _LIVE_HOME / ".cache" / "scheduled-run.lock"
+
+
+@pytest.fixture(autouse=True)
+def _isolate_scheduled_run_paths(tmp_path, monkeypatch):
+    """Keep every test off the live checkout, lock, and dry-run branches.
+
+    `release --dry-run` retargets ROOT at RUN_FOLDER and deletes the current
+    dry-run/* branch; `merge` does the same when pytest's cwd is the run
+    folder. A 2026-12-24 shadow daily-watch lost its branch that way.
+    """
+    home = tmp_path / "scheduled-run-home"
+    home.mkdir()
+    run = home / ".cache" / "run-checkout"
+    monkeypatch.setattr(sr, "HOME", home)
+    monkeypatch.setattr(sr, "ROOT", home)
+    monkeypatch.setattr(sr, "RUN_FOLDER", run)
+    monkeypatch.setattr(sr, "LOCK_PATH", home / ".cache" / "scheduled-run.lock")
+    monkeypatch.setattr(sr, "UNFINISHED", home / ".cache" / "unfinished-runs.json")
+    monkeypatch.setattr(sr, "RUN_LOG", home / "tracking" / "scheduled-run-log.md")
+    monkeypatch.setattr(sr, "DRY_RUN", False)
+    monkeypatch.setattr(sr, "BASE_REF", "origin/main")
+    monkeypatch.setattr(sr, "_WE_OWN_DRY_ENV", False)
+    monkeypatch.delenv(sr.DRY_RUN_ENV, raising=False)
 
 
 def _fake_sleep(monkeypatch, sleep):
@@ -753,6 +785,36 @@ def test_dry_run_flag_is_accepted_after_the_subcommand(monkeypatch, capsys):
     sr.configure_run(dry_run=False)
 
 
+def test_scheduled_run_tests_do_not_use_the_live_home_paths():
+    assert sr.HOME.resolve() != _LIVE_HOME.resolve()
+    assert sr.ROOT.resolve() != _LIVE_ROOT.resolve()
+    assert sr.RUN_FOLDER.resolve() != _LIVE_RUN_FOLDER.resolve()
+    assert sr.LOCK_PATH.resolve() != _LIVE_LOCK.resolve()
+
+
+def _live_shadow_snapshot():
+    branch = head = None
+    if (_LIVE_RUN_FOLDER / ".git").exists():
+        branch = _git(_LIVE_RUN_FOLDER, "rev-parse", "--abbrev-ref", "HEAD")
+        head = _git(_LIVE_RUN_FOLDER, "rev-parse", "HEAD")
+    lock = _LIVE_LOCK.read_text() if _LIVE_LOCK.exists() else None
+    return branch, head, lock
+
+
+def test_dry_run_release_and_merge_leave_a_live_shadow_checkout_alone(capsys):
+    before = _live_shadow_snapshot()
+    assert sr.main(["release", "--job", "daily-watch", "--dry-run"]) == 0
+    sr.configure_run(dry_run=False)
+    monkeypatch_dry = sr.DRY_RUN
+    sr.DRY_RUN = True
+    try:
+        assert sr.merge() == 0
+    finally:
+        sr.DRY_RUN = monkeypatch_dry
+        sr.configure_run(dry_run=False)
+    assert _live_shadow_snapshot() == before
+
+
 def test_dry_run_preflight_does_not_merge_a_live_green_pr(
         tmp_path, monkeypatch, capsys):
     prs = [{"number": 456, "head": BR, "state": "OPEN", "isDraft": False}]
@@ -797,12 +859,22 @@ def test_dry_run_land_commits_locally_and_does_not_push_or_open_a_pr(
     assert "shadow" in (run / "per-stock" / "more.md").read_text()
 
 
-def test_dry_run_merge_and_notify_are_no_ops(monkeypatch, capsys):
+def test_dry_run_merge_and_notify_are_no_ops(tmp_path, monkeypatch, capsys):
+    _, home, _ = _home(tmp_path, monkeypatch)
     monkeypatch.setattr(sr, "DRY_RUN", True)
+    assert _preflight(capsys)[0] == 0
+    run = home / ".cache" / "run-checkout"
+    monkeypatch.setattr(sr, "ROOT", run)
+    assert sr.branch() == 0
+    capsys.readouterr()
+    branch = _git(run, "rev-parse", "--abbrev-ref", "HEAD")
+    assert branch.startswith("dry-run/")
     assert sr.merge() == 0
     assert json.loads(capsys.readouterr().out)["skipped"]
     assert sr.notify("anything") == 0
     assert json.loads(capsys.readouterr().out)["dry_run"] is True
+    # Isolated folder is reset; the live run-checkout is untouched by autouse.
+    assert _git(run, "rev-parse", "--abbrev-ref", "HEAD") == "main"
 
 
 def test_dry_run_resolved_does_not_close_the_live_pr(
