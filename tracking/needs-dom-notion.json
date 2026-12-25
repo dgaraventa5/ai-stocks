@@ -3,6 +3,10 @@
     "page": "43cb69da-11c0-81db-92a8-ce1c183a9c50",
     "priority": 3
   },
+  "ask:question:-:site-deploy-pandas": {
+    "page": "440b69da-11c0-81d9-86d4-dea9d22bc0a2",
+    "priority": 1
+  },
   "ask:question:-:test-apply-ratings-exit-pending": {
     "page": "43bb69da-11c0-81de-bf4e-f447645cb613",
     "priority": 3

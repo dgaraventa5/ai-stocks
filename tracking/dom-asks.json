@@ -382,6 +382,14 @@
     "ticker": "",
     "urgent": false
   },
+  "question:-:site-deploy-pandas": {
+    "kind": "question",
+    "raised": "2026-12-24",
+    "source": "gh run 51690182406, 51668069809, 51655332486, 51651347177",
+    "text": "The site has not deployed since #505 (2026-12-24 11:17 PT): all four deploys failed. tests/test_momentum_50dma.py line 4 imports pandas at the top, and the deploy environment does not install it. Needs a code fix in an attended session: replace that line with pd = pytest.importorskip('pandas') after 'import pytest', as other tests do. Runs cannot land code.",
+    "ticker": "",
+    "urgent": true
+  },
   "question:-:site-refresh-pr-462": {
     "closed": "2026-12-14",
     "kind": "question",
