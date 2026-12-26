@@ -11,6 +11,10 @@
     "page": "43bb69da-11c0-81de-bf4e-f447645cb613",
     "priority": 3
   },
+  "ask:question:-:thesis-triggers": {
+    "page": "442b69da-11c0-815d-bd6c-d2e2bd846ae3",
+    "priority": 3
+  },
   "hold:GOOGL:2026-12-31": {
     "page": "43db69da-11c0-81ca-8811-c4d912d12cab",
     "priority": 3
@@ -25,6 +29,34 @@
   },
   "rating:2026-12-20:KEYS:D4": {
     "page": "43cb69da-11c0-8184-b6e7-c33265232822",
+    "priority": 1
+  },
+  "rating:2026-12-26:CMI:M1": {
+    "page": "442b69da-11c0-81ba-98db-f81bcaa4e162",
+    "priority": 1
+  },
+  "rating:2026-12-26:CMI:M2": {
+    "page": "442b69da-11c0-81eb-a675-f551b511733a",
+    "priority": 1
+  },
+  "rating:2026-12-26:GEV:M2": {
+    "page": "442b69da-11c0-81f2-ae6b-ef824cd4eb87",
+    "priority": 1
+  },
+  "rating:2026-12-26:GEV:M3": {
+    "page": "442b69da-11c0-8192-9ea3-f33091825625",
+    "priority": 1
+  },
+  "rating:2026-12-26:HPE:M2": {
+    "page": "442b69da-11c0-81c5-b1be-caf11cf77d58",
+    "priority": 1
+  },
+  "rating:2026-12-26:RMBS:M2": {
+    "page": "442b69da-11c0-8138-b92e-e2942f993016",
+    "priority": 1
+  },
+  "rating:2026-12-26:TT:M2": {
+    "page": "442b69da-11c0-8177-8d83-e6f972a75c26",
     "priority": 1
   }
 }

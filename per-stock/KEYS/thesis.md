@@ -1,16 +1,16 @@
-# KEYS — {Company Name}
+# KEYS — Keysight Technologies
 
 **Layer:** {e.g., Power Generation / IPPs}
 **Last reviewed:** 2026-05-25
 **Current conviction:** {✗ / ? / ✓ / ✓✓ / ✓✓✓}
 **Current position size:** {0% / X% of portfolio}
-**Thesis-break trigger:** {what single development would force exit}
+**Thesis-break trigger:** Orders ($8,126M in FY2026, up 49%) fall year over year for two straight quarters, OR backlog ($3,560M at 2026-10-31) falls two straight quarters on AI-customer cancellations. (draft, awaiting Dom's review)
 
 ---
 
-## 1. One-line thesis [STALE - revisit]
+## 1. One-line thesis
 
-> {Single sentence: why does this stock exist in the portfolio, and what is the AI-specific exposure?}
+> Keysight makes the electronic test equipment used to design and build chips, optical links and networks, and AI customers from chip designers to hyperscalers now drive its fastest growth. It is owned because faster data links need more testing at every step, orders grew about half in its last fiscal year, no customer is a tenth of sales, and it holds more cash than debt. The main risk is that an AI spending slowdown leaves it with cancelled orders, excess inventory and spare factory space, while about a sixth of sales comes from China.
 
 ---
 

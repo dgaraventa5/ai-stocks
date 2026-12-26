@@ -404,10 +404,18 @@
   "question:-:test-apply-ratings-exit-pending": {
     "kind": "question",
     "raised": "2026-12-19",
-    "source": "pytest 2026-12-19: 1 failed, 1175 passed; green on 2026-12-20 without the re-score",
-    "text": "A test blocks any scheduled run that starts an exit clock on the weakest holding: tests/test_apply_ratings.py::test_a_change_that_would_move_the_portfolio_is_proposed_not_applied picks the weakest holding (GEV on 12-19) and expects flooring its ratings to change the portfolio, but an exit-pending holding changes nothing, so it fails. It parked the 12-19 weekly scan (PR 491, now closed; its research landed with the 12-20 rating-research run, its re-score and 266 measured momentum changes did not). The next full re-score will hit it again. Needs a code fix in an attended session (pick a holding with no exit clock).",
+    "source": "pytest 2026-12-26: 1,249 passed, 1 skipped",
+    "text": "Resolved, nothing to decide: PR 501 (2026-12-23) fixed the test that blocked scheduled runs while the weakest holding was on an exit clock. The 2026-12-26 full re-score passed all tests with GEV on its clock. Safe to close.",
     "ticker": "",
-    "updated": "2026-12-20",
+    "updated": "2026-12-26",
+    "urgent": false
+  },
+  "question:-:thesis-triggers": {
+    "kind": "question",
+    "raised": "2026-12-26",
+    "source": "scripts/thesis_watch.py, 2026-12-26",
+    "text": "Thesis-break triggers: drafts are now in thesis.md for APH, KEYS, LRCX, NVT, POWL and TER; edit or accept them. ANT has none, and Claude did not draft one because it is made by Anthropic: what single development would make you sell ANT?",
+    "ticker": "",
     "urgent": false
   },
   "question:ALAB:exit-no-ticket": {

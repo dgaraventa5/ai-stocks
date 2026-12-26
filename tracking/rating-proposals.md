@@ -702,3 +702,45 @@ Event: 10-K FY2026 filed 2026-12-17, acc. 0001601046-26-000049, Item 7 Liquidity
 Why: Band 4 (active expansion): 'we expect capital expenditures to be approximately 275 million in 2027 compared to 139 million in 2026, with increasing capacity and technology investments'; Item 1A says the company is expanding manufacturing capacity. Not 5: no multi-year program or customer commitments. FY26 capex itself was below depreciation, so the step-up is guided, not yet spent. Left for Dom because it would change what the portfolio holds.
 Effect if approved: Total 70.49 → 71.49, rank 27 → 24; membership change: YES. Single change in isolation.
 Status: PROPOSED
+
+## 2026-12-26 — GEV — M2 Relative Strength 1 → 2  (confidence High)
+Event: Yahoo adjusted closes, 2026-12-26
+Why: -16.3 points vs XLI over six months. Left for Dom because it would change what the portfolio holds.
+Effect if approved: Total 69.42 → 69.92, rank 36 → 30; membership change: YES. Single change in isolation.
+Status: PROPOSED
+
+## 2026-12-26 — GEV — M3 Insider Activity 4 → 5  (confidence High)
+Event: Yahoo insider transactions (Form 4), 2026-12-26
+Why: 1 insider(s) bought on the open market in 12 months. Left for Dom because it would change what the portfolio holds.
+Effect if approved: Total 69.42 → 69.92, rank 36 → 30; membership change: YES. Single change in isolation.
+Status: PROPOSED
+
+## 2026-12-26 — CMI — M1 EPS Revisions 5 → 2  (confidence High)
+Event: Yahoo analyst estimates, 2026-12-26
+Why: Next-year EPS consensus -2.0% in 90 days; 1 up, 8 down in 30 days. Left for Dom because it would change what the portfolio holds.
+Effect if approved: Total 70.88 → 69.38, rank 25 → 36; membership change: YES. Single change in isolation.
+Status: PROPOSED
+
+## 2026-12-26 — CMI — M2 Relative Strength 5 → 1  (confidence High)
+Event: Yahoo adjusted closes, 2026-12-26
+Why: -27.0 points vs XLI over six months. Left for Dom because it would change what the portfolio holds.
+Effect if approved: Total 70.88 → 68.88, rank 25 → 43; membership change: YES. Single change in isolation.
+Status: PROPOSED
+
+## 2026-12-26 — TT — M2 Relative Strength 3 → 2  (confidence High)
+Event: Yahoo adjusted closes, 2026-12-26
+Why: -10.7 points vs XLI over six months. Left for Dom because it would change what the portfolio holds.
+Effect if approved: Total 70.43 → 69.93, rank 27 → 29; membership change: YES. Single change in isolation.
+Status: PROPOSED
+
+## 2026-12-26 — HPE — M2 Relative Strength 3 → 5  (confidence High)
+Event: Yahoo adjusted closes, 2026-12-26
+Why: +43.7 points vs SMH over six months. Left for Dom because it would change what the portfolio holds.
+Effect if approved: Total 68.23 → 69.23, rank 48 → 37; membership change: YES. Single change in isolation.
+Status: PROPOSED
+
+## 2026-12-26 — RMBS — M2 Relative Strength 1 → 4  (confidence High)
+Event: Yahoo adjusted closes, 2026-12-26
+Why: +8.7 points vs SMH over six months. Left for Dom because it would change what the portfolio holds.
+Effect if approved: Total 69.63 → 71.13, rank 33 → 25; membership change: YES. Single change in isolation.
+Status: PROPOSED

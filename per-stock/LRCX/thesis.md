@@ -4,7 +4,7 @@
 **Last reviewed:** 2026-05-17
 **Current conviction:** {✗ / ? / ✓ / ✓✓ / ✓✓✓}
 **Current position size:** {0% / X% of portfolio}
-**Thesis-break trigger:** {what single development would force exit}
+**Thesis-break trigger:** Enacted export rules bar sales or servicing for a large part of China (about 35% of September-quarter 2026 revenue) without other regions filling the gap, OR revenue guidance ($8.6B for the December quarter) is cut because memory makers delay AI-driven orders. (draft, awaiting Dom's review)
 
 ---
 
