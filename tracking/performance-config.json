@@ -1532,9 +1532,75 @@
         "ANT": "\u2713"
       },
       "cash": 0.02
+    },
+    {
+      "date": "2026-12-26",
+      "reason": "membership: +KEYS; tier: NVDA \u2713\u2713\u2192\u2713\u2713\u2713, GEV \u2713\u2713\u2192\u2713",
+      "kind": "membership",
+      "allocations": {
+        "STX": 308.95,
+        "EME": 308.95,
+        "PLTR": 308.95,
+        "FIX": 308.95,
+        "POWL": 308.95,
+        "ASML": 308.95,
+        "ANT": 308.95,
+        "CRDO": 308.95,
+        "RDDT": 308.95,
+        "NVT": 308.95,
+        "APH": 308.95,
+        "LRCX": 308.95,
+        "ALAB": 308.95,
+        "META": 308.95,
+        "TSM": 308.95,
+        "APP": 308.95,
+        "WDC": 308.95,
+        "VRT": 308.95,
+        "MU": 308.95,
+        "NVDA": 308.95,
+        "MSFT": 308.95,
+        "SNDK": 308.95,
+        "AVGO": 308.95,
+        "TER": 308.95,
+        "ANET": 308.95,
+        "GEV": 308.95,
+        "KEYS": 308.95
+      },
+      "tiers": {
+        "STX": "\u2713\u2713",
+        "EME": "\u2713\u2713",
+        "PLTR": "\u2713\u2713",
+        "FIX": "\u2713\u2713",
+        "POWL": "\u2713\u2713",
+        "ASML": "\u2713\u2713",
+        "ANT": "\u2713",
+        "CRDO": "\u2713\u2713",
+        "RDDT": "\u2713\u2713",
+        "NVT": "\u2713\u2713",
+        "APH": "\u2713\u2713",
+        "LRCX": "\u2713\u2713",
+        "ALAB": "\u2713\u2713",
+        "META": "\u2713\u2713",
+        "TSM": "\u2713\u2713",
+        "APP": "\u2713\u2713",
+        "WDC": "\u2713\u2713",
+        "VRT": "\u2713\u2713",
+        "MU": "\u2713\u2713\u2713",
+        "NVDA": "\u2713\u2713\u2713",
+        "MSFT": "\u2713\u2713",
+        "SNDK": "\u2713\u2713",
+        "AVGO": "\u2713\u2713",
+        "TER": "\u2713\u2713",
+        "ANET": "\u2713\u2713",
+        "GEV": "\u2713",
+        "KEYS": "\u2713\u2713"
+      },
+      "cash": -0.07
     }
   ],
-  "exit_pending": {},
+  "exit_pending": {
+    "GEV": "2026-12-26"
+  },
   "shadow_events": {
     "BAND_TOP": [
       {
@@ -1915,6 +1981,26 @@
           "ASML",
           "EME",
           "WDC"
+        ]
+      },
+      {
+        "date": "2026-12-26",
+        "roster": [
+          "MU",
+          "NVDA",
+          "TSM",
+          "FIX",
+          "SNDK",
+          "CRDO",
+          "AVGO",
+          "MSFT",
+          "ANET",
+          "PLTR",
+          "META",
+          "EME",
+          "VRT",
+          "WDC",
+          "APH"
         ]
       }
     ],
@@ -2367,6 +2453,21 @@
           "RDDT",
           "LRCX",
           "GEV"
+        ]
+      },
+      {
+        "date": "2026-12-26",
+        "roster": [
+          "ASML",
+          "STX",
+          "APP",
+          "ALAB",
+          "KEYS",
+          "NVT",
+          "RDDT",
+          "POWL",
+          "CMI",
+          "TER"
         ]
       }
     ],
@@ -2909,6 +3010,26 @@
           "NXT",
           "GMED",
           "KEYS"
+        ]
+      },
+      {
+        "date": "2026-12-26",
+        "roster": [
+          "LITE",
+          "TT",
+          "LRCX",
+          "CAMT",
+          "VST",
+          "RMBS",
+          "GEV",
+          "HPE",
+          "GMED",
+          "AAON",
+          "AMAT",
+          "KLAC",
+          "SYM",
+          "DELL",
+          "ONTO"
         ]
       }
     ],
@@ -3760,6 +3881,67 @@
           "VRT": 0.03,
           "WDC": 0.03
         }
+      },
+      {
+        "date": "2026-12-26",
+        "roster": [
+          "ALAB",
+          "ANET",
+          "ANT",
+          "APH",
+          "APP",
+          "ASML",
+          "AVGO",
+          "CRDO",
+          "EME",
+          "FIX",
+          "GEV",
+          "KEYS",
+          "LRCX",
+          "META",
+          "MSFT",
+          "MU",
+          "NVDA",
+          "NVT",
+          "PLTR",
+          "POWL",
+          "RDDT",
+          "SNDK",
+          "STX",
+          "TER",
+          "TSM",
+          "VRT",
+          "WDC"
+        ],
+        "weights": {
+          "ALAB": 0.03,
+          "ANET": 0.034976,
+          "ANT": 0.031095,
+          "APH": 0.042288,
+          "APP": 0.03,
+          "ASML": 0.046004,
+          "AVGO": 0.039125,
+          "CRDO": 0.03,
+          "EME": 0.049998,
+          "FIX": 0.031436,
+          "GEV": 0.037673,
+          "KEYS": 0.042121,
+          "LRCX": 0.03,
+          "META": 0.0595,
+          "MSFT": 0.076132,
+          "MU": 0.03,
+          "NVDA": 0.03,
+          "NVT": 0.033624,
+          "PLTR": 0.043936,
+          "POWL": 0.030809,
+          "RDDT": 0.031095,
+          "SNDK": 0.03,
+          "STX": 0.03,
+          "TER": 0.03,
+          "TSM": 0.040188,
+          "VRT": 0.03,
+          "WDC": 0.03
+        }
       }
     ],
     "MODEL_TOP25": [
@@ -4424,6 +4606,36 @@
           "LRCX",
           "GEV"
         ]
+      },
+      {
+        "date": "2026-12-26",
+        "roster": [
+          "MU",
+          "NVDA",
+          "TSM",
+          "FIX",
+          "SNDK",
+          "CRDO",
+          "AVGO",
+          "MSFT",
+          "ANET",
+          "PLTR",
+          "META",
+          "EME",
+          "VRT",
+          "WDC",
+          "APH",
+          "ASML",
+          "STX",
+          "APP",
+          "ALAB",
+          "KEYS",
+          "NVT",
+          "RDDT",
+          "POWL",
+          "CMI",
+          "TER"
+        ]
       }
     ],
     "VQR70_TOP15": [
@@ -4643,6 +4855,26 @@
           "VST",
           "ANET",
           "AVGO"
+        ]
+      },
+      {
+        "date": "2026-12-26",
+        "roster": [
+          "MU",
+          "FIX",
+          "CRDO",
+          "EME",
+          "MSFT",
+          "NVDA",
+          "TSM",
+          "WDC",
+          "ASML",
+          "VRT",
+          "AVGO",
+          "TER",
+          "META",
+          "TT",
+          "VST"
         ]
       }
     ],
@@ -5052,6 +5284,36 @@
           "FORM",
           "APH",
           "PLTR",
+          "ISRG"
+        ]
+      },
+      {
+        "date": "2026-12-26",
+        "roster": [
+          "MU",
+          "FIX",
+          "CRDO",
+          "EME",
+          "MSFT",
+          "NVDA",
+          "TSM",
+          "WDC",
+          "ASML",
+          "VRT",
+          "AVGO",
+          "TER",
+          "META",
+          "TT",
+          "VST",
+          "STX",
+          "ANET",
+          "CAMT",
+          "FORM",
+          "GOOGL",
+          "APH",
+          "GEV",
+          "NVT",
+          "KLAC",
           "ISRG"
         ]
       }

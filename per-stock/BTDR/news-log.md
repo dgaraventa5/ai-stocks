@@ -10,3 +10,4 @@ Per CLAUDE.md §6: append every material development with date, source, and a on
 
 - **2026-10-24** (weekly scan, SEC EDGAR) — 6-K 2026-10-19 (Ex.99.1): new Malaysia data-services agreements 67MW (A901, Q2 2027) + 60MW (A103, Q1 2028); >70% of A201 contracted (>$1.7B over 5 yrs); AI Cloud backlog ~$2.9B, ARR ~$86M; 200 acres added at Rockdale.
 - **2026-11-16** ⚠️ (weekly scan 2026-11-21; 6-K, acc. 0001213900-26-120577) — CTO Yuling Ma resigned effective 2026-11-30 for personal reasons (no disagreement stated); no successor named.
+- **2026-12-23** (weekly scan 2026-12-26; [6-K, acc. 0001213900-26-132446](https://www.sec.gov/Archives/edgar/data/1899123/000121390026132446/ea0315379-6k_bitdeer.htm)) — Refiled 2023–2025 accounts under US GAAP. Subsequent events: about $336.5M outstanding on affiliate BIT Group asset-backed loans at 9.0% plus a reference rate; 121 MW (IT) Tydal lease, ~$4.7B over 16 years.
