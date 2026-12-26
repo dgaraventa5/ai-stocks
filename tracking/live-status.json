@@ -1,11 +1,12 @@
 {
-  "as_of": "2026-12-24",
+  "as_of": "2026-12-25",
   "halted": false,
   "positions": 17,
-  "open_orders": 1,
+  "open_orders": 0,
   "drift_flags": [
     "ALAB",
     "ANET",
+    "ANT",
     "APH",
     "APP",
     "ASML",
