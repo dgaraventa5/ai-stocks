@@ -58,5 +58,37 @@
   "rating:2026-12-26:TT:M2": {
     "page": "442b69da-11c0-8177-8d83-e6f972a75c26",
     "priority": 1
+  },
+  "rating:2026-12-27:TT:D4": {
+    "page": "443b69da-11c0-8110-8a1f-f1be47a869e7",
+    "priority": 3
+  },
+  "rating:2026-12-27:TT:D5": {
+    "page": "443b69da-11c0-8140-abea-e72529724b42",
+    "priority": 3
+  },
+  "rating:2026-12-27:TT:R2": {
+    "page": "443b69da-11c0-81d5-965e-c5c49fb38896",
+    "priority": 1
+  },
+  "rating:2026-12-27:TT:R4": {
+    "page": "443b69da-11c0-8199-b408-e8f68e81566e",
+    "priority": 3
+  },
+  "rating:2026-12-27:VST:D2": {
+    "page": "443b69da-11c0-8134-a2c2-fbf2ec279514",
+    "priority": 3
+  },
+  "rating:2026-12-27:VST:R4": {
+    "page": "443b69da-11c0-8181-a1ab-f282f0151a0e",
+    "priority": 3
+  },
+  "rating:2026-12-27:WYFI:R1": {
+    "page": "443b69da-11c0-814b-965a-d273f052ca14",
+    "priority": 3
+  },
+  "rating:2026-12-27:WYFI:R2": {
+    "page": "443b69da-11c0-8111-80fe-f6f57ead38e6",
+    "priority": 3
   }
 }

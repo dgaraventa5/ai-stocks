@@ -3,7 +3,7 @@
   "definition": "Rule-35 entry holds. A ticker listed here may not ENTER the portfolio while its hold is live (expires is inclusive; a missing or unreadable expiry fails closed). Holds never affect scores, ranks, or names already held. Human-written in the session that writes the briefing recording the event; the scripts never edit this file.",
   "when_to_add": "The context briefing records an unresolved event the score cannot see: a new government enforcement action, a securities case filed in the last 90 days, a guidance cut, or a transformative transaction announced since the last reported quarter.",
   "expiry": "A set date, normally just after the next earnings report or other resolving event. An expired hold is simply inactive; replace or remove the entry when re-ruling.",
-  "updated": "2026-12-24"
+  "updated": "2026-12-27"
  },
  "GOOGL": {
   "reason": "Securities class action Stewart v. Alphabet, 3:26-cv-11290 (N.D. Cal., filed 2026-10-02; inside the 90-day window to 2026-12-31) alleging the Gemini 3.5 Pro delay was not disclosed - allegation only; complaint stage, lead-plaintiff motions due 2026-12-01. Not counted: California DMV Waymo freeway order (eff. 2026-11-11) and EU Advocate General opinion reviving the EUR1.49B AdSense fine (2026-11-12), both immaterial at Alphabet scale",
@@ -53,5 +53,19 @@
   "set": "2026-12-20",
   "expires": "2027-02-12",
   "review_event": "Q4 2026 results (expected early February 2027, unconfirmed), which must show the slipped Power Systems shipments recovered"
+ },
+ "TT": {
+  "reason": "Transaction announced since the last reported quarter: agreement signed 2026-12-19 (8-K 2026-12-21) to buy Baltimore Aircoil from Amsted for $6.75B cash, to be paid with cash and new debt; company puts net debt/adj. EBITDA at ~1.9x at close against ~0.65x now (briefing arithmetic). HSR and other approvals pending, close expected late Q2 2027; debt terms undisclosed. Judgment call: about 8% of market value, but leverage roughly triples",
+  "source": "8-K Items 1.01/7.01 acc. 0001628280-26-080525; per-stock/TT/context-2026-12-27.md",
+  "set": "2026-12-27",
+  "expires": "2027-02-05",
+  "review_event": "Q4 2026 results and 2027 guidance (expected late January 2027, unconfirmed; Q4 2025 printed 2026-01-29), the first with the deal in view"
+ },
+ "WYFI": {
+  "reason": "Guidance cut 2026-12-23: cloud contracted value expected materially below, and annualized cloud revenue at full deployment substantially below, prior disclosures; no replacement figure and no contracts named. Also a $500M shelf with a $200M at-the-market program, and $100M of parent bridge loans due by 2027-02-20 unless extended",
+  "source": "8-K Item 8.01 acc. 0001213900-26-132512; S-3 acc. 0001213900-26-132489; per-stock/WYFI/context-2026-12-27.md",
+  "set": "2026-12-27",
+  "expires": "2027-04-02",
+  "review_event": "Q4 2026 results (date unannounced; the FY2025 10-K was filed 2026-03-26)"
  }
 }
