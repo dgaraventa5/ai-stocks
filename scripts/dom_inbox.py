@@ -285,6 +285,26 @@ def portfolio_context(root: Path = ROOT) -> tuple[set, dict, list[str]]:
     return held, ranks, problems
 
 
+def live_effects(props: list[dict], root: Path = ROOT, today: dt.date | None = None
+                 ) -> tuple[dict[str, bool], set, list[str]]:
+    """({proposal id: changes the holdings as of today}, names that only an
+    entry hold or a stale briefing keeps out, problems). The YES/no written
+    with a proposal ages: ranks move, holds are added, briefings go stale. An
+    id left out could not be re-checked and keeps its written line."""
+    try:
+        sys.path.insert(0, str(Path(__file__).resolve().parent))
+        import apply_ratings as ar
+        book = ar.Book(root, today)
+        scored = book.totals()
+        moves = {proposal_id(p): ar.effect(book, book.with_changes([p]))[1]
+                 for p in props if p['ticker'] in scored}
+        entered, _, waiting = ar.outlook(book)
+        return moves, set(entered) | set(waiting), []
+    except (Exception, SystemExit) as e:                    # noqa: BLE001
+        return {}, set(), [f'could not re-check the portfolio effect of open '
+                           f'items ({type(e).__name__})']
+
+
 def priority(item: dict, held: set, ranks: dict) -> int:
     t = item.get('ticker')
     if item.get('moves_membership') or item.get('urgent'):
@@ -300,6 +320,9 @@ def collect(root: Path = ROOT, today: dt.date | None = None) -> dict:
     today = today or dt.date.today()
     props = parse_proposals((root / 'tracking/rating-proposals.md').read_text())
     held, ranks, problems = portfolio_context(root)
+    moves_now, at_the_line, unchecked = live_effects(
+        [p for p in props if is_open(p)], root, today)
+    problems = problems + unchecked
     items = []
     for p in props:
         if not is_open(p):
@@ -312,11 +335,16 @@ def collect(root: Path = ROOT, today: dt.date | None = None) -> dict:
             'title': f"{p['ticker']} {p['dim']} {p['name']} {p['old']} → {p['new']}"
                      f"{' (' + p['confidence'] + ')' if p['confidence'] else ''}{cond}",
             'raised': p['date'], 'expires': str(exp), 'effect': eff,
-            'moves_membership': moves, 'detail': p['why'],
+            'moves_membership': moves_now.get(proposal_id(p), moves),
+            'detail': p['why'],
             'source': f"tracking/rating-proposals.md:{p['line']}"})
     try:
         holds = json.loads((root / '00-master/entry-holds.json').read_text())
-        items += hold_items(holds, today)
+        for it in hold_items(holds, today):
+            if it['ticker'] in at_the_line:
+                it.update(moves_membership=True,
+                          effect='ranks high enough to enter once the hold is gone')
+            items.append(it)
     except (OSError, ValueError) as e:
         problems.append(f'could not read entry holds ({type(e).__name__})')
     asks = _load(root / 'tracking/dom-asks.json')

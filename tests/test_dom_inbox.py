@@ -190,6 +190,7 @@ def test_collect_reports_unreadable_portfolio_instead_of_hiding_it(tmp_path, mon
 def test_collect_uses_injected_portfolio_context(tmp_path, monkeypatch):
     root = _repo(tmp_path)
     monkeypatch.setattr(d, 'portfolio_context', lambda root: ({'AAA'}, {'CCC': 10}, []))
+    monkeypatch.setattr(d, 'live_effects', lambda *a: ({}, set(), []))
     c = d.collect(root, TODAY)
     pri = {i['ticker']: i['priority'] for i in c['items']}
     assert pri['AAA'] == 2 and pri['CCC'] == 2 and pri['DDD'] == 3
