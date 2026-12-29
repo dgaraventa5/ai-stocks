@@ -3,14 +3,14 @@
   "definition": "Rule-35 entry holds. A ticker listed here may not ENTER the portfolio while its hold is live (expires is inclusive; a missing or unreadable expiry fails closed). Holds never affect scores, ranks, or names already held. Human-written in the session that writes the briefing recording the event; the scripts never edit this file.",
   "when_to_add": "The context briefing records an unresolved event the score cannot see: a new government enforcement action, a securities case filed in the last 90 days, a guidance cut, or a transformative transaction announced since the last reported quarter.",
   "expiry": "A set date, normally just after the next earnings report or other resolving event. An expired hold is simply inactive; replace or remove the entry when re-ruling.",
-  "updated": "2026-12-27"
+  "updated": "2026-12-28"
  },
  "GOOGL": {
-  "reason": "Securities class action Stewart v. Alphabet, 3:26-cv-11290 (N.D. Cal., filed 2026-10-02; inside the 90-day window to 2026-12-31) alleging the Gemini 3.5 Pro delay was not disclosed - allegation only; complaint stage, lead-plaintiff motions due 2026-12-01. Not counted: California DMV Waymo freeway order (eff. 2026-11-11) and EU Advocate General opinion reviving the EUR1.49B AdSense fine (2026-11-12), both immaterial at Alphabet scale",
-  "source": "per-stock/GOOGL/context-2026-11-01.md; per-stock/GOOGL/news-log.md 2026-11-17",
-  "set": "2026-11-19",
-  "expires": "2026-12-31",
-  "review_event": "Stewart turns 90 days 2026-12-31; lead-plaintiff appointment after 2026-12-01; Q4 2026 results expected ~2027-02-03 (unconfirmed)"
+  "reason": "Government action: State of Rhode Island et al. v. OpenAI Foundation et al., 1:26-cv-00944 (D.R.I., filed 2026-12-16), names Google LLC and Alphabet and seeks a preliminary injunction on high-risk model training and release - allegations only, complaint not obtained. Also pending: securities class action Stewart v. Alphabet, 3:26-cv-11290 (N.D. Cal., filed 2026-10-02), amended complaint 2026-11-19 reportedly widened the class period",
+  "source": "per-stock/GOOGL/context-2026-12-20.md (sections 3.2-3.3)",
+  "set": "2026-12-28",
+  "expires": "2027-02-10",
+  "review_event": "Q4 2026 results (expected ~2027-02-03, unconfirmed); a ruling or hearing date on the Rhode Island injunction motion. Renewed by Dom 2026-12-28"
  },
  "SPCX": {
   "reason": "Transactions since the last reported quarter (Q3, q/e 2026-09-30): binding ~$40B Apollo GPU master finance lease commitment 2026-10-24, and ~$8B Grain 800 MHz spectrum purchase (~2026-10-08, FCC approval pending) absent from the Q3 10-Q; SpaceX-Tesla combination under special-committee review with talks reported progressing (no terms filed); Virginia AG notice of violation over Grok (2026-10-19); OpenAI model withdrawal from Cursor (proposed 2026-11-12, effect unconfirmed). Cursor itself is now in a reported quarter (consolidated from 2026-08-14)",

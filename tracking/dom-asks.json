@@ -314,7 +314,9 @@
     "urgent": false
   },
   "hold_candidate:GOOGL": {
+    "closed": "2026-12-28",
     "kind": "hold_candidate",
+    "note": "Dom 2026-12-28: renewed to 2027-02-10 on the Rhode Island suit.",
     "raised": "2026-12-20",
     "source": "per-stock/GOOGL/context-2026-12-20.md; FTC proposed stipulated order 5:26-cv-16100 (N.D. Cal.)",
     "text": "GOOGL entry hold lapses 2026-12-31 with its event unresolved (Stewart v. Alphabet still pending; amended complaint 11-19 widened the class period) and a new government action not covered by it: Rhode Island et al. v. OpenAI Foundation et al., 1:26-cv-00944 (D.R.I., filed 2026-12-16), names Google and Alphabet and seeks a preliminary injunction on high-risk model training and release. The FTC children-privacy order (1.0B USD penalty) is settled on filing but not yet entered by the court. Renew or let lapse? GOOGL is not held and ranks about 55, so nothing is waiting on it.",
@@ -383,7 +385,9 @@
     "urgent": false
   },
   "question:-:site-deploy-pandas": {
+    "closed": "2026-12-28",
     "kind": "question",
+    "note": "Dom 2026-12-28: already fixed by PR 510; the last four site deploys succeeded.",
     "raised": "2026-12-24",
     "source": "gh run 51706972212, 51762005808",
     "text": "Resolved, nothing to decide: PR #510 (2026-12-24) fixed the pandas import that was blocking the site, and the last two deploys succeeded. Safe to close.",
@@ -402,7 +406,9 @@
     "urgent": false
   },
   "question:-:test-apply-ratings-exit-pending": {
+    "closed": "2026-12-28",
     "kind": "question",
+    "note": "Dom 2026-12-28: already fixed by PR 501.",
     "raised": "2026-12-19",
     "source": "pytest 2026-12-26: 1,249 passed, 1 skipped",
     "text": "Resolved, nothing to decide: PR 501 (2026-12-23) fixed the test that blocked scheduled runs while the weakest holding was on an exit clock. The 2026-12-26 full re-score passed all tests with GEV on its clock. Safe to close.",
@@ -413,9 +419,10 @@
   "question:-:thesis-triggers": {
     "kind": "question",
     "raised": "2026-12-26",
-    "source": "scripts/thesis_watch.py, 2026-12-26",
-    "text": "Thesis-break triggers: drafts are now in thesis.md for APH, KEYS, LRCX, NVT, POWL and TER; edit or accept them. ANT has none, and Claude did not draft one because it is made by Anthropic: what single development would make you sell ANT?",
+    "source": "scripts/thesis_watch.py, 2026-12-28",
+    "text": "ANT has no thesis-break trigger, and Claude did not draft one because it is made by Anthropic: what single development would make you sell ANT? (The APH, KEYS, LRCX, NVT, POWL and TER triggers were accepted 2026-12-28.)",
     "ticker": "",
+    "updated": "2026-12-28",
     "urgent": false
   },
   "question:ALAB:exit-no-ticket": {

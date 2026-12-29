@@ -4,7 +4,7 @@
 **Last reviewed:** 2026-05-17
 **Current conviction:** {✗ / ? / ✓ / ✓✓ / ✓✓✓}
 **Current position size:** {0% / X% of portfolio}
-**Thesis-break trigger:** Backlog ($2.7B at FY2026 year-end) falls two straight quarters, OR gross margin (31.3% in FY2026) falls below 28% for two straight quarters, OR the data-center campus order of more than $400M is cancelled. (draft, awaiting Dom's review)
+**Thesis-break trigger:** Backlog ($2.7B at FY2026 year-end) falls two straight quarters, OR gross margin (31.3% in FY2026) falls below 28% for two straight quarters, OR the data-center campus order of more than $400M is cancelled.
 
 ---
 

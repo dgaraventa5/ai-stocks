@@ -4,7 +4,7 @@
 **Last reviewed:** 2026-05-17
 **Current conviction:** {✗ / ? / ✓ / ✓✓ / ✓✓✓}
 **Current position size:** {0% / X% of portfolio}
-**Thesis-break trigger:** AI-driven revenue (more than 60% of total in Q3 2026) falls year over year for two straight quarters, OR a large custom-AI-chip customer moves its test volume to Advantest. (draft, awaiting Dom's review)
+**Thesis-break trigger:** AI-driven revenue (more than 60% of total in Q3 2026) falls year over year for two straight quarters, OR a large custom-AI-chip customer moves its test volume to Advantest.
 
 ---
 

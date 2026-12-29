@@ -4,7 +4,7 @@
 **Last reviewed:** 2026-05-17
 **Current conviction:** {✗ / ? / ✓ / ✓✓ / ✓✓✓}
 **Current position size:** {0% / X% of portfolio}
-**Thesis-break trigger:** IT datacom sales (48% of sales in Q3 2026, up 117%) fall sequentially for two straight quarters, OR a major AI platform replaces in-rack copper with optics that Amphenol does not supply. (draft, awaiting Dom's review)
+**Thesis-break trigger:** IT datacom sales (48% of sales in Q3 2026, up 117%) fall sequentially for two straight quarters, OR a major AI platform replaces in-rack copper with optics that Amphenol does not supply.
 
 ---
 

@@ -689,106 +689,106 @@ _All 2026-12-14 proposals together: none changes membership or tier. No change p
 Event: 10-Q Q3 2026 filed 2026-11-05, acc. 0000026172-26-000037, MD&A Liquidity, Capital Expenditures
 Why: Band 4 (active expansion): 'We continue to invest in new product lines and targeted capacity expansions. We plan to spend an estimated 1.35 billion to 1.45 billion in 2026 on capital expenditures.' Nine-month capex 741M vs 691M (+7%), below depreciation of 851M. The band-5 case (450M / +20 GW generator program, customer commitments) is in secondary Analyst Day summaries only, in no filing. Second reader read band 3 (steady-state) on the filed company-wide numbers. Left for Dom because the second reader said 3, not 4.
 Effect if approved: Total 70.37 → 69.37, rank 27 → 35; membership change: no. Single change in isolation.
-Status: PROPOSED
+Status: APPROVED by Dom 2026-12-28 via inbox, applied
 
 ## 2026-12-20 — CMI — R4 Regulatory Risk 4 → 3  (confidence Medium)
 Event: 10-Q Q3 2026 filed 2026-11-05, acc. 0000026172-26-000037, Note 11 Legal Proceedings
 Why: Band 3 (pending matters disclosed): 'we became subject to shareholder, consumer and third-party litigation regarding the matters covered by the Settlement Agreements'; consent-decree obligations continue; new Electrolyzer Matter (Sept 2026 stop-use, cost not estimable). Second reader read band 2 because the company says these 'could have a material adverse impact' and withholds the immaterial statement it gives for ordinary suits. Matters pending; no accrual disclosed. Left for Dom because the second reader said 2, not 3.
 Effect if approved: Total 70.37 → 69.62, rank 27 → 31; membership change: no. Single change in isolation.
-Status: PROPOSED
+Status: APPROVED by Dom 2026-12-28 via inbox, applied at 2 (not 3), matching the second reader
 
 ## 2026-12-20 — KEYS — D4 Capacity 3 → 4  (confidence Medium)
 Event: 10-K FY2026 filed 2026-12-17, acc. 0001601046-26-000049, Item 7 Liquidity, cash requirements; Item 1A AI-investment risk factor
 Why: Band 4 (active expansion): 'we expect capital expenditures to be approximately 275 million in 2027 compared to 139 million in 2026, with increasing capacity and technology investments'; Item 1A says the company is expanding manufacturing capacity. Not 5: no multi-year program or customer commitments. FY26 capex itself was below depreciation, so the step-up is guided, not yet spent. Left for Dom because it would change what the portfolio holds.
 Effect if approved: Total 70.49 → 71.49, rank 27 → 24; membership change: YES. Single change in isolation.
-Status: PROPOSED
+Status: APPROVED by Dom 2026-12-28 via inbox, applied
 
 ## 2026-12-26 — GEV — M2 Relative Strength 1 → 2  (confidence High)
 Event: Yahoo adjusted closes, 2026-12-26
 Why: -16.3 points vs XLI over six months. Left for Dom because it would change what the portfolio holds.
 Effect if approved: Total 69.42 → 69.92, rank 36 → 30; membership change: YES. Single change in isolation.
-Status: PROPOSED
+Status: DECLINED by Dom 2026-12-28 via inbox — re-measured 2026-12-28, the reading no longer clears band 2
 
 ## 2026-12-26 — GEV — M3 Insider Activity 4 → 5  (confidence High)
 Event: Yahoo insider transactions (Form 4), 2026-12-26
 Why: 1 insider(s) bought on the open market in 12 months. Left for Dom because it would change what the portfolio holds.
 Effect if approved: Total 69.42 → 69.92, rank 36 → 30; membership change: YES. Single change in isolation.
-Status: PROPOSED
+Status: APPROVED by Dom 2026-12-28 via inbox, applied
 
 ## 2026-12-26 — CMI — M1 EPS Revisions 5 → 2  (confidence High)
 Event: Yahoo analyst estimates, 2026-12-26
 Why: Next-year EPS consensus -2.0% in 90 days; 1 up, 8 down in 30 days. Left for Dom because it would change what the portfolio holds.
 Effect if approved: Total 70.88 → 69.38, rank 25 → 36; membership change: YES. Single change in isolation.
-Status: PROPOSED
+Status: APPROVED by Dom 2026-12-28 via inbox, applied
 
 ## 2026-12-26 — CMI — M2 Relative Strength 5 → 1  (confidence High)
 Event: Yahoo adjusted closes, 2026-12-26
 Why: -27.0 points vs XLI over six months. Left for Dom because it would change what the portfolio holds.
 Effect if approved: Total 70.88 → 68.88, rank 25 → 43; membership change: YES. Single change in isolation.
-Status: PROPOSED
+Status: APPROVED by Dom 2026-12-28 via inbox, applied
 
 ## 2026-12-26 — TT — M2 Relative Strength 3 → 2  (confidence High)
 Event: Yahoo adjusted closes, 2026-12-26
 Why: -10.7 points vs XLI over six months. Left for Dom because it would change what the portfolio holds.
 Effect if approved: Total 70.43 → 69.93, rank 27 → 29; membership change: YES. Single change in isolation.
-Status: PROPOSED
+Status: APPROVED by Dom 2026-12-28 via inbox, applied
 
 ## 2026-12-26 — HPE — M2 Relative Strength 3 → 5  (confidence High)
 Event: Yahoo adjusted closes, 2026-12-26
 Why: +43.7 points vs SMH over six months. Left for Dom because it would change what the portfolio holds.
 Effect if approved: Total 68.23 → 69.23, rank 48 → 37; membership change: YES. Single change in isolation.
-Status: PROPOSED
+Status: APPROVED by Dom 2026-12-28 via inbox, applied
 
 ## 2026-12-26 — RMBS — M2 Relative Strength 1 → 4  (confidence High)
 Event: Yahoo adjusted closes, 2026-12-26
 Why: +8.7 points vs SMH over six months. Left for Dom because it would change what the portfolio holds.
 Effect if approved: Total 69.63 → 71.13, rank 33 → 25; membership change: YES. Single change in isolation.
-Status: PROPOSED
+Status: APPROVED by Dom 2026-12-28 via inbox, applied at 3 (not 4), today's re-measurement
 
 ## 2026-12-27 — VST — D2 Supply Chain Position 5 → 4  (confidence Medium)
 Event: 8-K 2026-12-22 acc. 0001140361-26-049274; 10-Q Q3 2026 filed 2026-11-09, acc. 0001692819-26-000025; per-stock/VST/context-2026-12-27.md
 Why: Band 4 (upstream, 2-4 viable competitors, pricing firming, tight capacity): 12,529 MW cleared PJM at 337.83 per MW-day, the price cap, but Constellation and Talen sell the same product. Second reader read band 3: wholesale prices 'generally move with natural gas prices' and most of the ~50 GW fleet is gas and coal. Left for Dom because the second reader said 3, not 4.
 Effect if approved: Total 69.69 → 68.69, rank 30 → 37; membership change: no. Single change in isolation.
-Status: PROPOSED
+Status: APPROVED by Dom 2026-12-28 via inbox, applied
 
 ## 2026-12-27 — VST — R4 Regulatory Risk 4 → 2  (confidence Medium)
 Event: 10-Q Q3 2026 filed 2026-11-09, acc. 0001692819-26-000025, Moss Landing 300 Battery Fire note; per-stock/VST/context-2026-12-27.md
 Why: Band 2 (material litigation or active regulatory investigations): 'We are also responding to various regulatory bodies, including the California Public Utilities Commission, the EPA, and others investigating the incident. Several lawsuits have been filed'. Case for 3: booked costs (175M cleanup, 269M write-down) are small against 7.1-7.5B of EBITDA. Both readings 2; investigations still open. Left for Dom because the event behind it is not final yet.
 Effect if approved: Total 67.44 → 65.94, rank 45 → 61; membership change: no. Single change in isolation.
-Status: PROPOSED
+Status: APPROVED by Dom 2026-12-28 via inbox, applied
 
 ## 2026-12-27 — TT — D4 Capacity 5 → 4  (confidence Medium)
 Event: 10-Q Q3 2026 filed 2026-10-29, acc. 0001628280-26-068122, Investing Activities; per-stock/TT/context-2026-12-27.md
 Why: Band 4 (active expansion): applied capacity about 4x in four years (conference transcript, not a filing) and 822.9M of acquisitions. Second reader read band 3: nine-month capex 264.2M vs 277.2M a year earlier, about 1.5% of revenue, no buildout program in the filings. Baltimore Aircoil not counted (pending). Left for Dom because the second reader said 3, not 4.
 Effect if approved: Total 70.43 → 69.43, rank 27 → 30; membership change: no. Single change in isolation.
-Status: PROPOSED
+Status: APPROVED by Dom 2026-12-28 via inbox, applied at 3 (not 4), matching the second reader
 
 ## 2026-12-27 — TT — D5 AI Buildout Tie 4 → 3  (confidence Low)
 Event: 10-Q Q3 2026 filed 2026-10-29, acc. 0001628280-26-068122 (no hyperscaler share disclosed); per-stock/TT/context-2026-12-27.md
 Why: Band 3 (selling to hyperscalers but not concentrated): management says it works with all of them, with capacity agreements with some (transcript). Data centers were about 10% of sales (Barclays via press, January). Band 4 needs an anchor at 15-30% or several at 5-15%; nothing shows either. Both readings 3, but no filing sentence decides it. Left for Dom because confidence is below medium.
 Effect if approved: Total 70.43 → 69.43, rank 27 → 30; membership change: no. Single change in isolation.
-Status: PROPOSED
+Status: APPROVED by Dom 2026-12-28 via inbox, applied
 
 ## 2026-12-27 — TT — R2 Geographic Risk 4 → 5  (confidence Medium)
 Event: 10-K FY2025 acc. 0001628280-26-005731; 10-Q Q3 2026 filed 2026-10-29, acc. 0001628280-26-068122, segment note; per-stock/TT/context-2026-12-27.md
 Why: Band 5 (no single shock impairs >10% of revenue): 'Approximately 75% of our net revenues in 2025 were derived inside the U.S.' Worst shock: a US-China trade break, about 1.8% of revenue, and all of Asia Pacific is only 5.3%. Band 4 needs >25% shipped to a risk geography. 3 of 38 plants are in China. Both readings 5. Left for Dom because it would change what the portfolio holds.
 Effect if approved: Total 70.43 → 71.18, rank 27 → 24; membership change: YES. Single change in isolation.
-Status: PROPOSED
+Status: APPROVED by Dom 2026-12-28 via inbox, applied
 
 ## 2026-12-27 — TT — R4 Regulatory Risk 4 → 3  (confidence Medium)
 Event: 10-Q Q3 2026 filed 2026-10-29, acc. 0001628280-26-068122, Note 18 and Part II Item 1; per-stock/TT/context-2026-12-27.md
 Why: Band 3 (pending matters disclosed but immaterial): 'pending legal matters are not expected to have a material adverse impact'. Second reader read band 2: Note 18 carves asbestos out of that opinion; the court's non-binding estimate is 742.5M against a 545M plan. HVAC price-fixing class actions (E.D. Mich. 2:26-cv-10949) are allegations with a dismissal motion pending. Left for Dom because the second reader said 2, not 3.
 Effect if approved: Total 70.43 → 69.68, rank 27 → 29; membership change: no. Single change in isolation.
-Status: PROPOSED
+Status: APPROVED by Dom 2026-12-28 via inbox, applied
 
 ## 2026-12-27 — WYFI — R1 Customer Concentration 1 → 2  (confidence Medium)
 Event: 10-Q Q3 2026 filed 2026-11-10, acc. 0001213900-26-117728; 8-K 2026-12-23 acc. 0001213900-26-132512; per-stock/WYFI/context-2026-12-27.md
 Why: Band 2 (top customer 40-60%): Nscale's 865M lease is about 55% of pre-cut backlog (forward reading governs); the largest customer was about 39% of nine-month revenue. The former anchor behind the old rating has left. Both readings 2, but the 12-23 cloud cut is not quantified and can raise Nscale's share. Left for Dom because the event behind it is not final yet.
 Effect if approved: Total 46.12 → 46.88, rank 172 → 167; membership change: no. Single change in isolation.
-Status: PROPOSED
+Status: APPROVED by Dom 2026-12-28 via inbox, applied
 
 ## 2026-12-27 — WYFI — R2 Geographic Risk 5 → 3  (confidence Low)
 Event: 10-K FY2025 acc. 0001213900-26-034341, geographic note; 8-K 2026-12-23 acc. 0001213900-26-132512; per-stock/WYFI/context-2026-12-27.md
 Why: Band 3, closest fit (one concentration leg plus a policy overhang): Iceland was 69.2M of 79.2M FY2025 revenue (87%); worst shock is US limits on GPU cloud services run from overseas, and the 8-K blames 'evolving regulatory requirements' without naming the rule. Both readings 3. Left for Dom because confidence is below medium.
 Effect if approved: Total 46.12 → 44.62, rank 172 → 174; membership change: no. Single change in isolation.
-Status: PROPOSED
+Status: APPROVED by Dom 2026-12-28 via inbox, applied
