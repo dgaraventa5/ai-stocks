@@ -77,7 +77,10 @@ executor run, less any buy `scripts/ticket_data_check.py` leaves off.
   `--final` means the event is over: not for a pending ruling, vote, deal or
   investigation. The script applies the change, or writes the proposal for
   Dom itself when the readings differ, the evidence is thin, or the change
-  would alter the holdings. Do not re-run it to get a different answer, and
+  would alter the holdings. That test matches `refresh_targets.py`: a name
+  kept out by the entry gate is not an entry, and a Frontier Lab Sleeve name
+  is not an exit. A change that lifts a name whose only block is a stale
+  briefing still goes to Dom, because the next briefing would let it in. Do not re-run it to get a different answer, and
   do not append proposals by hand.
 - Re-score once after all changes: `python3 scripts/recalc_watchlist.py --sync`.
 - **Undo:** the weekly report lists every change applied that week

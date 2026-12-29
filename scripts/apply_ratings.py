@@ -48,6 +48,7 @@ UNDO_HOLDS_DAYS = 60            # an undone value is not re-applied for this lon
 # Claude is made by Anthropic, so it checks facts on ANT but never rates it
 # (rule 38 amendment, 2026-11-21).
 CONFLICTED = {"ANT"}
+CHANGES_HOLDINGS = "it would change what the portfolio holds"
 PRIMARY = re.compile(r"\b\d{10}-?\d{2}-?\d{6}\b|sec\.gov|\b(10-K|10-Q|8-K|20-F|6-K)\b", re.I)
 
 
@@ -76,13 +77,14 @@ def refusal(c: dict) -> str:
 class Book:
     """The Watchlist's inputs in memory, re-scorable after a rating change."""
 
-    def __init__(self, root: Path):
+    def __init__(self, root: Path, today: dt.date | None = None):
         import recalc_watchlist as rw
+        from frontier_lab_sleeve import merged
         from openpyxl import load_workbook
         from portfolio_sizing import is_tradable
         from portfolio_theses import portfolio_tickers
         from refresh_targets import load_params
-        self.rw = rw
+        self.rw, self.root, self.today = rw, root, today or dt.date.today()
         self.rows, self.metrics, self.weights = rw.load_inputs(str(root / BOOK_REL))
         self.index = {r["ticker"]: r for r in self.rows}
         cfg = json.loads((root / "tracking/portfolio-config.json").read_text())
@@ -90,6 +92,10 @@ class Book:
         if sel.get("mode") != "rank":
             raise SystemExit("apply_ratings only understands rank selection")
         self.tradable = is_tradable if sel.get("tradable_only") else (lambda t: True)
+        # Days a briefing stays fresh enough to enter on; None = gate off (rule 35).
+        self.gate_days = (int(sel.get("entry_gate_days", 30))
+                          if sel.get("entry_gate") else None)
+        self.sleeve = merged(cfg.get("frontier_lab_sleeve"))
         wb = load_workbook(root / "00-master/portfolio.xlsx", data_only=True)
         params = load_params(wb["Sizing Rules"])
         self.n, self.m = int(params["Entry rank"]), int(params["Exit rank"])
@@ -116,13 +122,17 @@ class Book:
         new.rows = [new.index[r["ticker"]] for r in self.rows]
         return new
 
-    def totals(self) -> dict[str, float]:
+    def scores(self) -> dict[str, dict]:
+        """Ticker -> its recalc row, for every name that has a total."""
         out = {}
         for r in self.rows:
-            t = self.rw._assemble(r, self.metrics[r["row"]], self.weights)["TOTAL"]
-            if t is not None:
-                out[r["ticker"]] = t
+            x = self.rw._assemble(r, self.metrics[r["row"]], self.weights)
+            if x["TOTAL"] is not None:
+                out[r["ticker"]] = x
         return out
+
+    def totals(self) -> dict[str, float]:
+        return {t: x["TOTAL"] for t, x in self.scores().items()}
 
 
 def ranked(book: Book) -> list[str]:
@@ -133,11 +143,80 @@ def ranked(book: Book) -> list[str]:
     return rank_by_score(live, book.held)
 
 
+def outlook(book: Book) -> tuple[list[str], list[str], dict[str, str]]:
+    """What refresh_targets would do now, decided with its own helpers:
+    (names entering, holdings whose exit clock runs or that leave the sleeve,
+    {name inside the entry line but held back by the rule-35 gate: why}).
+
+    Left out because each errs toward asking Dom: the max-positions ceiling and
+    Override=EXCLUDE (a barred name still counts as an entry), and the
+    stale-price check (it needs the network)."""
+    from entry_gate import entry_block
+    from frontier_lab_sleeve import (extra_holders, meets_entry, meets_hold,
+                                     pick_entrants)
+    from portfolio_sizing import topn_membership
+    scores, order = book.scores(), ranked(book)
+    rank = {t: i + 1 for i, t in enumerate(order)}
+    _, qualified, exiting = topn_membership(book.held, order, book.n, book.m)
+    waiting: dict[str, str] = {}
+
+    def blocked(t: str) -> bool:
+        why = (None if book.gate_days is None else
+               entry_block(t, str(book.today), book.root, book.gate_days))
+        if why:
+            waiting[t] = why
+        return bool(why)
+
+    entered = [t for t in qualified if not blocked(t)]
+    if book.sleeve["enabled"]:                                      # rule 41
+        exiting = [t for t in exiting
+                   if t not in rank or not meets_hold(scores[t], book.sleeve)]
+        inside = [t for t in book.held if t not in exiting] + entered
+        slots = int(book.sleeve["slots"]) - len(extra_holders(
+            inside, scores, lambda t: t in rank and rank[t] <= book.m, book.sleeve))
+        labs = [scores[t] for t in order if t not in book.held
+                and t not in qualified and meets_entry(scores[t], book.sleeve)]
+        for x in pick_entrants(labs, len(labs)):
+            if slots <= 0:
+                break
+            if not blocked(x["ticker"]):
+                entered.append(x["ticker"])
+                slots -= 1
+    return sorted(entered), sorted(exiting), waiting
+
+
 def signature(book: Book) -> tuple:
     """What the model would do now: who may enter, whose exit clock runs."""
-    from portfolio_sizing import topn_membership
-    _, entered, exiting = topn_membership(book.held, ranked(book), book.n, book.m)
-    return tuple(sorted(entered)), tuple(exiting)
+    entered, exiting, _ = outlook(book)
+    return tuple(entered), tuple(exiting)
+
+
+def _dom_reviews_first(book: Book, ticker: str) -> bool:
+    """True when Dom is still to be asked before this held-back name can enter:
+    its hold has an expiry, and the inbox has not yet raised it. A stale
+    briefing has no such stop: any run may refresh it, and the name goes in."""
+    from dom_inbox import HOLD_WARN_DAYS
+    from entry_gate import load_holds
+    try:
+        expires = dt.date.fromisoformat(load_holds(book.root)[ticker]["expires"])
+    except (KeyError, TypeError, ValueError):
+        return False
+    return (expires - book.today).days > HOLD_WARN_DAYS
+
+
+def effect(before: Book, after: Book) -> tuple[str, bool]:
+    """(why Dom must decide this change or '', whether holdings change now).
+
+    A change that lifts a held-back name inside the entry line moves nothing
+    today, but the name enters when the block goes. It passes only if Dom will
+    be asked about that block first; otherwise the rating is his to decide."""
+    b, a = outlook(before), outlook(after)
+    if a[:2] != b[:2]:
+        return CHANGES_HOLDINGS, True
+    for t in sorted(set(a[2]) - set(b[2])):
+        if not _dom_reviews_first(after, t):
+            return f"{t} would enter once this clears: {a[2][t]}", False
+    return "", False
 
 
 # ── the change log ──────────────────────────────────────────────────────────
@@ -226,7 +305,7 @@ def apply(changes: list[dict], today: dt.date | None = None, check=refusal,
     """Apply what a run may apply; propose the rest. Returns
     {'applied': [...], 'needs_dom': [...]}."""
     today = today or dt.date.today()
-    book, history = Book(ROOT), _history()
+    book, history = Book(ROOT, today), _history()
     todo, needs = [], []
     for c in changes:
         c = {**c, "old": book.rating(c["ticker"], c["dim"])}
@@ -234,19 +313,20 @@ def apply(changes: list[dict], today: dt.date | None = None, check=refusal,
             continue
         why = check(c)
         if why:
-            needs.append((c, why, signature(book.with_changes([c])) != signature(book)))
+            needs.append((c, why, effect(book, book.with_changes([c]))[1]))
         else:
             todo.append(c)
     # One at a time only if the batch as a whole moves the portfolio line, so
     # the names that do not touch it still go through.
-    before, ok = signature(book), todo
-    if signature(book.with_changes(todo)) != before:
+    ok = todo
+    if effect(book, book.with_changes(todo))[0]:
         ok = []
         for c in todo:
-            if signature(book.with_changes(ok + [c])) == before:
-                ok.append(c)
+            why, moves = effect(book, book.with_changes(ok + [c]))
+            if why:
+                needs.append((c, why, moves))
             else:
-                needs.append((c, "it would change what the portfolio holds", True))
+                ok.append(c)
     if not dry_run:
         if ok:
             _write(ok, today, AUTO_TYPE)

@@ -9,6 +9,7 @@ import pytest
 from openpyxl import load_workbook
 
 import apply_ratings as ar
+from frontier_lab_sleeve import is_foundation_model
 
 ROOT = Path(__file__).resolve().parent.parent
 TODAY = dt.date(2026, 12, 19)
@@ -145,7 +146,9 @@ def test_an_already_exiting_holding_is_not_the_membership_probe(repo, monkeypatc
     the weakest holding then left membership unchanged and the live test
     failed. The probe must skip a name whose exit clock is already running."""
     book = ar.Book(repo)
-    weakest = [t for t in ar.ranked(book) if t in book.held][-1]
+    # A Frontier Lab Sleeve name (rule 41) ranks last but has no rank clock.
+    weakest = [t for t in ar.ranked(book) if t in book.held
+               and not is_foundation_model(book.index[t]["layer"])][-1]
     real_ranked = ar.ranked
 
     def ranked_already_exiting(b):
