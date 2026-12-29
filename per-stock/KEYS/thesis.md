@@ -4,7 +4,7 @@
 **Last reviewed:** 2026-05-25
 **Current conviction:** {✗ / ? / ✓ / ✓✓ / ✓✓✓}
 **Current position size:** {0% / X% of portfolio}
-**Thesis-break trigger:** Orders ($8,126M in FY2026, up 49%) fall year over year for two straight quarters, OR backlog ($3,560M at 2026-10-31) falls two straight quarters on AI-customer cancellations. (draft, awaiting Dom's review)
+**Thesis-break trigger:** Orders ($8,126M in FY2026, up 49%) fall year over year for two straight quarters, OR backlog ($3,560M at 2026-10-31) falls two straight quarters on AI-customer cancellations.
 
 ---
 

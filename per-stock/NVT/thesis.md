@@ -4,7 +4,7 @@
 **Last reviewed:** 2026-11-20 (section 1 written on portfolio entry, rule 39; from context-2026-10-30.md and context-2026-06-22.md)
 **Current conviction:** {✗ / ? / ✓ / ✓✓ / ✓✓✓}
 **Current position size:** {0% / X% of portfolio}
-**Thesis-break trigger:** Backlog ($2.6B in Q3 2026) falls two straight quarters, OR organic sales growth (44% in Q3 2026) drops below 10% on weaker data-center orders. (draft, awaiting Dom's review)
+**Thesis-break trigger:** Backlog ($2.6B in Q3 2026) falls two straight quarters, OR organic sales growth (44% in Q3 2026) drops below 10% on weaker data-center orders.
 
 ---
 
