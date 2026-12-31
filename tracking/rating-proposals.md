@@ -792,3 +792,9 @@ Event: 10-K FY2025 acc. 0001213900-26-034341, geographic note; 8-K 2026-12-23 ac
 Why: Band 3, closest fit (one concentration leg plus a policy overhang): Iceland was 69.2M of 79.2M FY2025 revenue (87%); worst shock is US limits on GPU cloud services run from overseas, and the 8-K blames 'evolving regulatory requirements' without naming the rule. Both readings 3. Left for Dom because confidence is below medium.
 Effect if approved: Total 46.12 → 44.62, rank 172 → 174; membership change: no. Single change in isolation.
 Status: APPROVED by Dom 2026-12-28 via inbox, applied
+
+## 2026-12-30 — RMBS — R4 Regulatory Risk 4 → 1  (confidence Medium)
+Event: 10-Q filed 2026-10-26, acc. 0001193125-26-431941, Part II Item 1A (DOJ Antitrust Division criminal grand jury subpoena); context-2026-12-30.md
+Why: Band 1 names DOJ antitrust: Rambus has been answering a US criminal antitrust grand jury subpoena since Q1 2026, and Korea has a parallel criminal price-fixing probe. No charges in either. The case for 2: the filing does not say whether Rambus is a target. The old 4 rested on 'no material disclosed overhang'. Left for Dom because the event behind it is not final yet.
+Effect if approved: Total 70.63 → 68.38, rank 24 → 38; membership change: no. Single change in isolation.
+Status: PROPOSED

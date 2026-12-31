@@ -3,7 +3,7 @@
   "definition": "Rule-35 entry holds. A ticker listed here may not ENTER the portfolio while its hold is live (expires is inclusive; a missing or unreadable expiry fails closed). Holds never affect scores, ranks, or names already held. Human-written in the session that writes the briefing recording the event; the scripts never edit this file.",
   "when_to_add": "The context briefing records an unresolved event the score cannot see: a new government enforcement action, a securities case filed in the last 90 days, a guidance cut, or a transformative transaction announced since the last reported quarter.",
   "expiry": "A set date, normally just after the next earnings report or other resolving event. An expired hold is simply inactive; replace or remove the entry when re-ruling.",
-  "updated": "2026-12-28"
+  "updated": "2026-12-30"
  },
  "GOOGL": {
   "reason": "Government action: State of Rhode Island et al. v. OpenAI Foundation et al., 1:26-cv-00944 (D.R.I., filed 2026-12-16), names Google LLC and Alphabet and seeks a preliminary injunction on high-risk model training and release - allegations only, complaint not obtained. Also pending: securities class action Stewart v. Alphabet, 3:26-cv-11290 (N.D. Cal., filed 2026-10-02), amended complaint 2026-11-19 reportedly widened the class period",
@@ -67,5 +67,12 @@
   "set": "2026-12-27",
   "expires": "2027-04-02",
   "review_event": "Q4 2026 results (date unannounced; the FY2025 10-K was filed 2026-03-26)"
+ },
+ "RMBS": {
+  "reason": "Government enforcement: US DOJ Antitrust Division criminal investigation (federal grand jury subpoena, responding since Q1 2026) and a Korean criminal price-fixing probe of Rambus, Renesas and Montage (offices raided 2026-07-15; case transferred to the Serious Crime Investigation Agency 2026-12-29). No charges reported in either",
+  "source": "10-Q acc. 0001193125-26-431941 Item 1A; per-stock/RMBS/context-2026-12-30.md",
+  "set": "2026-12-30",
+  "expires": "2027-02-05",
+  "review_event": "Q4 2026 results (expected 2027-02-01, unconfirmed: Yahoo) and the FY2026 10-K legal disclosures; any charge, plea, settlement or closure in either country"
  }
 }

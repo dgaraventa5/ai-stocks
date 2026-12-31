@@ -2,5 +2,9 @@
  "GOOGL": {
   "added": "2026-12-29",
   "why": "8-K Item 1.05 2026-12-29: code of two Gemini 4 models copied in a cyber intrusion"
+ },
+ "SPCX": {
+  "added": "2026-12-30",
+  "why": "NYT 2026-12-30: SpaceX engineers used Anthropic models for over a year to train Grok; Anthropic complained, access suspended then restored (Reuters)"
  }
 }
