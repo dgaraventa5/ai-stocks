@@ -797,4 +797,4 @@ Status: APPROVED by Dom 2026-12-28 via inbox, applied
 Event: 10-Q filed 2026-10-26, acc. 0001193125-26-431941, Part II Item 1A (DOJ Antitrust Division criminal grand jury subpoena); context-2026-12-30.md
 Why: Band 1 names DOJ antitrust: Rambus has been answering a US criminal antitrust grand jury subpoena since Q1 2026, and Korea has a parallel criminal price-fixing probe. No charges in either. The case for 2: the filing does not say whether Rambus is a target. The old 4 rested on 'no material disclosed overhang'. Left for Dom because the event behind it is not final yet.
 Effect if approved: Total 70.63 → 68.38, rank 24 → 38; membership change: no. Single change in isolation.
-Status: PROPOSED
+Status: APPROVED by Dom 2026-12-31 via inbox, applied
