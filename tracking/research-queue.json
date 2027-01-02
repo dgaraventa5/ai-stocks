@@ -1,7 +1,15 @@
 {
+ "ASML": {
+  "added": "2027-01-01",
+  "why": "Export Controls Modernization Act (S.6088) reported to become law 2027-01-01: confirm enactment, then re-rate R2 (immersion DUV and China servicing, Sec. 3)"
+ },
  "GOOGL": {
   "added": "2026-12-29",
   "why": "8-K Item 1.05 2026-12-29: code of two Gemini 4 models copied in a cyber intrusion"
+ },
+ "LRCX": {
+  "added": "2027-01-01",
+  "why": "Export Controls Modernization Act (S.6088) reported to become law 2027-01-01: confirm enactment, then re-rate R2 (China tool sales and servicing, Sec. 3)"
  },
  "SPCX": {
   "added": "2026-12-30",
